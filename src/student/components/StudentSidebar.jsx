@@ -71,6 +71,7 @@ const StudentLayout = () => {
       icon: <Person />,
       path: "/student/profile",
     },
+    
   ];
 
   const logout = () => {

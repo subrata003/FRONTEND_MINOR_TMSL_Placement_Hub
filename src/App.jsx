@@ -117,6 +117,7 @@ import Interviews from "./student/pages/Interviews";
 import Results from "./student/pages/Results";
 import Profile from "./student/pages/Profile";
 import Applyform from "./student/pages/Applyform"
+import Eligibility from "./student/pages/Eligibility";
 
 function App() {
   return (
@@ -210,7 +211,10 @@ function App() {
           <Route
             path="profile"
             element={<Profile />}
+
           />
+                  <Route path="/student/eligibility" element={<Eligibility />} />
+        <Route path="/student/apply" element={<Applyform />} />
         </Route>
 
         {/* ================= DEFAULT ================= */}

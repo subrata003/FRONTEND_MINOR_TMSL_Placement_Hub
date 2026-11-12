@@ -1,13 +1,15 @@
 import React from 'react'
-import Applyform from './Applyform'
 
 const Dashboard = () => {
   return (
-   <Applyform />
+    <div>
+      
+    </div>
   )
 }
 
 export default Dashboard
+
 
 
 // import {
