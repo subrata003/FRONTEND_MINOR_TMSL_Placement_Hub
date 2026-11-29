@@ -1,714 +1,6 @@
-// import { useState } from "react";
-
-// import {
-//   Box,
-//   Card,
-//   CardContent,
-//   TextField,
-//   Button,
-//   Typography,
-//   MenuItem,
-//   Alert,
-//   InputAdornment,
-//   IconButton,
-// } from "@mui/material";
-
-// import {
-//   Person,
-//   Email,
-//   Lock,
-//   Visibility,
-//   VisibilityOff,
-//   School,
-// } from "@mui/icons-material";
-
-// import { useNavigate } from "react-router-dom";
-// import { addStudent } from '../../public/data/User';
-// const Register = () => {
-//   const navigate = useNavigate();
-
-//   const [formData, setFormData] = useState({
-//     name: "",
-//     email: "",
-//     role: "student",
-//     password: "",
-//     confirmPassword: "",
-//   });
-
-//   const [showPassword, setShowPassword] = useState(false);
-//   const [showConfirmPassword, setShowConfirmPassword] =
-//     useState(false);
-
-//   const [error, setError] = useState("");
-//   const [success, setSuccess] = useState("");
-
-//   const handleChange = (e) => {
-//     setFormData({
-//       ...formData,
-//       [e.target.name]: e.target.value,
-//     });
-//   };
-
-//   const handleRegister = (e) => {
-//     e.preventDefault();
-
-//     setError("");
-//     setSuccess("");
-
-//     if (
-//       !formData.name ||
-//       !formData.email ||
-//       !formData.password ||
-//       !formData.confirmPassword
-//     ) {
-//       setError("Please fill all fields");
-//       return;
-//     }
-
-//     if (formData.password.length < 8) {
-//       setError("Password must contain at least 8 characters");
-//       return;
-//     }
-
-//     if (formData.password !== formData.confirmPassword) {
-//       setError("Passwords do not match");
-//       return;
-//     }
-
-//     addStudent({
-//       name: formData.name,
-//       email: formData.email,
-//       role: "student",
-//       password: formData.password,
-//     });
-
-//     setSuccess(
-//       "Registration successful. You can now login."
-//     );
-
-//     setTimeout(() => {
-//       navigate("/");
-//     }, 1500);
-//   };
-
-//   return (
-//     <Box
-//       sx={{
-//         minHeight: "100vh",
-//         display: "flex",
-//         justifyContent: "center",
-//         alignItems: "center",
-//         background:
-//           "linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%)",
-//         px: 2,
-//         py: 4,
-//       }}
-//     >
-//       <Card
-//         sx={{
-//           width: "100%",
-//           maxWidth: 480,
-//           borderRadius: 4,
-//           boxShadow: "0 15px 40px rgba(0,0,0,0.10)",
-//         }}
-//       >
-//         <CardContent sx={{ p: 4 }}>
-//           <Box
-//             sx={{
-//               display: "flex",
-//               justifyContent: "center",
-//               mb: 2,
-//             }}
-//           >
-//             <Box
-//               sx={{
-//                 width: 60,
-//                 height: 60,
-//                 borderRadius: 3,
-//                 display: "flex",
-//                 justifyContent: "center",
-//                 alignItems: "center",
-//                 background: "#2563eb",
-//                 color: "white",
-//               }}
-//             >
-//               <School sx={{ fontSize: 35 }} />
-//             </Box>
-//           </Box>
-
-//           <Typography
-//             variant="h4"
-//             fontWeight="700"
-//             textAlign="center"
-//           >
-//             Student Registration
-//           </Typography>
-
-//           <Typography
-//             textAlign="center"
-//             color="text.secondary"
-//             sx={{ mt: 1, mb: 3 }}
-//           >
-//             Create your Placement Hub account
-//           </Typography>
-
-//           {error && (
-//             <Alert severity="error" sx={{ mb: 2 }}>
-//               {error}
-//             </Alert>
-//           )}
-
-//           {success && (
-//             <Alert severity="success" sx={{ mb: 2 }}>
-//               {success}
-//             </Alert>
-//           )}
-
-//           <Box component="form" onSubmit={handleRegister}>
-//             <TextField
-//               fullWidth
-//               label="Full Name"
-//               name="name"
-//               value={formData.name}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Person />
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <TextField
-//               fullWidth
-//               label="Email Address"
-//               name="email"
-//               type="email"
-//               value={formData.email}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Email />
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             {/* Role */}
-//             <TextField
-//               fullWidth
-//               select
-//               label="Role"
-//               name="role"
-//               value="student"
-//               margin="normal"
-//               disabled
-//             >
-//               <MenuItem value="student">
-//                 Student
-//               </MenuItem>
-//             </TextField>
-
-//             <TextField
-//               fullWidth
-//               label="Password"
-//               name="password"
-//               type={showPassword ? "text" : "password"}
-//               value={formData.password}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               helperText="Minimum 8 characters"
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Lock />
-//                   </InputAdornment>
-//                 ),
-//                 endAdornment: (
-//                   <InputAdornment position="end">
-//                     <IconButton
-//                       onClick={() =>
-//                         setShowPassword(!showPassword)
-//                       }
-//                     >
-//                       {showPassword ? (
-//                         <VisibilityOff />
-//                       ) : (
-//                         <Visibility />
-//                       )}
-//                     </IconButton>
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <TextField
-//               fullWidth
-//               label="Confirm Password"
-//               name="confirmPassword"
-//               type={
-//                 showConfirmPassword ? "text" : "password"
-//               }
-//               value={formData.confirmPassword}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Lock />
-//                   </InputAdornment>
-//                 ),
-//                 endAdornment: (
-//                   <InputAdornment position="end">
-//                     <IconButton
-//                       onClick={() =>
-//                         setShowConfirmPassword(
-//                           !showConfirmPassword
-//                         )
-//                       }
-//                     >
-//                       {showConfirmPassword ? (
-//                         <VisibilityOff />
-//                       ) : (
-//                         <Visibility />
-//                       )}
-//                     </IconButton>
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <Button
-//               type="submit"
-//               fullWidth
-//               variant="contained"
-//               size="large"
-//               sx={{
-//                 mt: 3,
-//                 py: 1.4,
-//                 borderRadius: 2,
-//                 textTransform: "none",
-//                 fontWeight: 600,
-//               }}
-//             >
-//               Register
-//             </Button>
-
-//             <Button
-//               fullWidth
-//               onClick={() => navigate("/")}
-//               sx={{
-//                 mt: 1,
-//                 textTransform: "none",
-//               }}
-//             >
-//               Already have an account? Login
-//             </Button>
-//           </Box>
-//         </CardContent>
-//       </Card>
-//     </Box>
-//   );
-// };
-
-// export default Register;
 
 // import { useState } from "react";
-// import {
-//   Box,
-//   Card,
-//   CardContent,
-//   TextField,
-//   Button,
-//   Typography,
-//   MenuItem,
-//   Alert,
-//   InputAdornment,
-//   IconButton,
-// } from "@mui/material";
 
-// import {
-//   Person,
-//   Email,
-//   Lock,
-//   Visibility,
-//   VisibilityOff,
-//   School,
-// } from "@mui/icons-material";
-
-// import { useNavigate } from "react-router-dom";
-
-// const Register = () => {
-//   const navigate = useNavigate();
-
-//   const [formData, setFormData] = useState({
-//     name: "",
-//     email: "",
-//     role: "student",
-//     password: "",
-//     confirmPassword: "",
-//   });
-
-//   const [showPassword, setShowPassword] = useState(false);
-//   const [showConfirmPassword, setShowConfirmPassword] =
-//     useState(false);
-
-//   const [error, setError] = useState("");
-//   const [success, setSuccess] = useState("");
-//   const [loading, setLoading] = useState(false);
-
-//   const handleChange = (e) => {
-//     setFormData({
-//       ...formData,
-//       [e.target.name]: e.target.value,
-//     });
-//   };
-
-//  const handleRegister = async (e) => {
-//   e.preventDefault();
-
-//   setError("");
-//   setSuccess("");
-
-//   if (
-//     !formData.name.trim() ||
-//     !formData.email.trim() ||
-//     !formData.password ||
-//     !formData.confirmPassword
-//   ) {
-//     setError("Please fill all fields");
-//     return;
-//   }
-
-//   if (formData.password.length < 8) {
-//     setError("Password must contain at least 8 characters");
-//     return;
-//   }
-
-//   if (formData.password !== formData.confirmPassword) {
-//     setError("Passwords do not match");
-//     return;
-//   }
-
-//   const registerData = {
-//     name: formData.name.trim(),
-//     email: formData.email.trim().toLowerCase(),
-//     role: "student",
-//     password: formData.password,
-//   };
-
-//   try {
-//     setLoading(true);
-
-//     console.log("Sending Registration Data:", registerData);
-
-//     const response = await fetch(
-//       "http://localhost:8080/api/auth/register",
-//       {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//           Accept: "application/json",
-//         },
-//         body: JSON.stringify(registerData),
-//       }
-//     );
-
-//     // Read response safely
-//     const responseText = await response.text();
-
-//     let data = {};
-
-//     try {
-//       data = responseText ? JSON.parse(responseText) : {};
-//     } catch {
-//       throw new Error(
-//         "Backend returned an invalid response: " + responseText
-//       );
-//     }
-
-//     console.log("API Status:", response.status);
-//     console.log("API Response:", data);
-
-//     if (!response.ok) {
-//       throw new Error(
-//         data.message ||
-//         data.error ||
-//         `Registration failed. HTTP ${response.status}`
-//       );
-//     }
-
-//     setSuccess(
-//       data.message || "Registration successful!"
-//     );
-
-//     setFormData({
-//       name: "",
-//       email: "",
-//       role: "student",
-//       password: "",
-//       confirmPassword: "",
-//     });
-
-//     setTimeout(() => {
-//       navigate("/");
-//     }, 1500);
-
-//   } catch (error) {
-//     console.error("Registration Error:", error);
-
-//     setError(
-//       error.message.includes("Failed to fetch")
-//         ? "Cannot connect to backend. Check your server and CORS settings."
-//         : error.message
-//     );
-
-//   } finally {
-//     setLoading(false);
-//   }
-// };
-
-//   return (
-//     <Box
-//       sx={{
-//         minHeight: "100vh",
-//         display: "flex",
-//         justifyContent: "center",
-//         alignItems: "center",
-//         background:
-//           "linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%)",
-//         px: 2,
-//         py: 4,
-//       }}
-//     >
-//       <Card
-//         sx={{
-//           width: "100%",
-//           maxWidth: 480,
-//           borderRadius: 4,
-//           boxShadow: "0 15px 40px rgba(0,0,0,0.10)",
-//         }}
-//       >
-//         <CardContent sx={{ p: 4 }}>
-//           <Box
-//             sx={{
-//               display: "flex",
-//               justifyContent: "center",
-//               mb: 2,
-//             }}
-//           >
-//             <Box
-//               sx={{
-//                 width: 60,
-//                 height: 60,
-//                 borderRadius: 3,
-//                 display: "flex",
-//                 justifyContent: "center",
-//                 alignItems: "center",
-//                 background: "#2563eb",
-//                 color: "white",
-//               }}
-//             >
-//               <School sx={{ fontSize: 35 }} />
-//             </Box>
-//           </Box>
-
-//           <Typography
-//             variant="h4"
-//             fontWeight="700"
-//             textAlign="center"
-//           >
-//             Student Registration
-//           </Typography>
-
-//           <Typography
-//             textAlign="center"
-//             color="text.secondary"
-//             sx={{ mt: 1, mb: 3 }}
-//           >
-//             Create your Placement Hub account
-//           </Typography>
-
-//           {error && (
-//             <Alert severity="error" sx={{ mb: 2 }}>
-//               {error}
-//             </Alert>
-//           )}
-
-//           {success && (
-//             <Alert severity="success" sx={{ mb: 2 }}>
-//               {success}
-//             </Alert>
-//           )}
-
-//           <Box component="form" onSubmit={handleRegister}>
-//             <TextField
-//               fullWidth
-//               label="Full Name"
-//               name="name"
-//               value={formData.name}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Person />
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <TextField
-//               fullWidth
-//               label="Email Address"
-//               name="email"
-//               type="email"
-//               value={formData.email}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Email />
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <TextField
-//               fullWidth
-//               select
-//               label="Role"
-//               name="role"
-//               value="student"
-//               margin="normal"
-//               disabled
-//             >
-//               <MenuItem value="student">
-//                 Student
-//               </MenuItem>
-//             </TextField>
-
-//             <TextField
-//               fullWidth
-//               label="Password"
-//               name="password"
-//               type={showPassword ? "text" : "password"}
-//               value={formData.password}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               helperText="Minimum 8 characters"
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Lock />
-//                   </InputAdornment>
-//                 ),
-//                 endAdornment: (
-//                   <InputAdornment position="end">
-//                     <IconButton
-//                       type="button"
-//                       onClick={() =>
-//                         setShowPassword(!showPassword)
-//                       }
-//                     >
-//                       {showPassword ? (
-//                         <VisibilityOff />
-//                       ) : (
-//                         <Visibility />
-//                       )}
-//                     </IconButton>
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <TextField
-//               fullWidth
-//               label="Confirm Password"
-//               name="confirmPassword"
-//               type={
-//                 showConfirmPassword ? "text" : "password"
-//               }
-//               value={formData.confirmPassword}
-//               onChange={handleChange}
-//               margin="normal"
-//               required
-//               InputProps={{
-//                 startAdornment: (
-//                   <InputAdornment position="start">
-//                     <Lock />
-//                   </InputAdornment>
-//                 ),
-//                 endAdornment: (
-//                   <InputAdornment position="end">
-//                     <IconButton
-//                       type="button"
-//                       onClick={() =>
-//                         setShowConfirmPassword(
-//                           !showConfirmPassword
-//                         )
-//                       }
-//                     >
-//                       {showConfirmPassword ? (
-//                         <VisibilityOff />
-//                       ) : (
-//                         <Visibility />
-//                       )}
-//                     </IconButton>
-//                   </InputAdornment>
-//                 ),
-//               }}
-//             />
-
-//             <Button
-//               type="submit"
-//               fullWidth
-//               variant="contained"
-//               size="large"
-//               disabled={loading}
-//               sx={{
-//                 mt: 3,
-//                 py: 1.4,
-//                 borderRadius: 2,
-//                 textTransform: "none",
-//                 fontWeight: 600,
-//               }}
-//             >
-//               {loading ? "Registering..." : "Register"}
-//             </Button>
-
-//             <Button
-//               fullWidth
-//               onClick={() => navigate("/")}
-//               sx={{
-//                 mt: 1,
-//                 textTransform: "none",
-//               }}
-//             >
-//               Already have an account? Login
-//             </Button>
-//           </Box>
-//         </CardContent>
-//       </Card>
-//     </Box>
-//   );
-// };
-
-// export default Register;
-
-// import { useState } from "react";
 // import {
 //   Box,
 //   Card,
@@ -734,9 +26,13 @@
 
 // import { useNavigate } from "react-router-dom";
 
+// // Registration API
+// const API_URL = "http://localhost:8080/api/auth/register";
+
 // const Register = () => {
 //   const navigate = useNavigate();
 
+//   // Form State
 //   const [formData, setFormData] = useState({
 //     name: "",
 //     rollNumber: "",
@@ -754,14 +50,9 @@
 //   const [success, setSuccess] = useState("");
 //   const [loading, setLoading] = useState(false);
 
-//   // Handle input changes
+//   // Handle Input Changes
 //   const handleChange = (e) => {
 //     const { name, value } = e.target;
-
-//     // Roll number accepts digits only
-//     if (name === "rollNumber" && !/^\d*$/.test(value)) {
-//       return;
-//     }
 
 //     setFormData((prev) => ({
 //       ...prev,
@@ -769,14 +60,14 @@
 //     }));
 //   };
 
-//   // Registration handler
+//   // Registration API Function
 //   const handleRegister = async (e) => {
 //     e.preventDefault();
 
 //     setError("");
 //     setSuccess("");
 
-//     // Required field validation
+//     // Required Field Validation
 //     if (
 //       !formData.name.trim() ||
 //       !formData.rollNumber.trim() ||
@@ -784,36 +75,37 @@
 //       !formData.password ||
 //       !formData.confirmPassword
 //     ) {
-//       setError("Please fill all fields");
+//       setError("Please fill all fields.");
 //       return;
 //     }
 
-//     // Roll number validation
-//     if (!/^\d+$/.test(formData.rollNumber)) {
-//       setError("Roll number must contain numbers only");
+//     // Email Validation
+//     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+//     if (!emailRegex.test(formData.email.trim())) {
+//       setError("Please enter a valid email address.");
 //       return;
 //     }
 
-//     // Email validation
-//     if (
-//       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
-//     ) {
-//       setError("Please enter a valid email address");
+//     // Roll Number Validation
+//     if (formData.rollNumber.trim().length < 2) {
+//       setError("Please enter a valid roll number.");
 //       return;
 //     }
 
-//     // Password validation
+//     // Password Validation
 //     if (formData.password.length < 8) {
-//       setError("Password must contain at least 8 characters");
+//       setError("Password must contain at least 8 characters.");
 //       return;
 //     }
 
-//     // Confirm password validation
+//     // Confirm Password Validation
 //     if (formData.password !== formData.confirmPassword) {
-//       setError("Passwords do not match");
+//       setError("Passwords do not match.");
 //       return;
 //     }
 
+//     // Data Sent to Backend
 //     const registerData = {
 //       name: formData.name.trim(),
 //       rollNumber: formData.rollNumber.trim(),
@@ -825,23 +117,19 @@
 //     try {
 //       setLoading(true);
 
-//       console.log("Sending Registration Data:", {
-//         ...registerData,
-//         password: "[HIDDEN]",
+//       // API Request
+//       const response = await fetch(API_URL, {
+//         method: "POST",
+
+//         headers: {
+//           "Content-Type": "application/json",
+//           Accept: "application/json",
+//         },
+
+//         body: JSON.stringify(registerData),
 //       });
 
-//       const response = await fetch(
-//         "http://localhost:8080/api/auth/register",
-//         {
-//           method: "POST",
-//           headers: {
-//             "Content-Type": "application/json",
-//             Accept: "application/json",
-//           },
-//           body: JSON.stringify(registerData),
-//         }
-//       );
-
+//       // Read Backend Response
 //       const responseText = await response.text();
 
 //       let data = {};
@@ -850,29 +138,28 @@
 //         data = responseText ? JSON.parse(responseText) : {};
 //       } catch {
 //         throw new Error(
-//           "Backend returned an invalid response"
+//           "Invalid response received from backend."
 //         );
 //       }
 
-//       console.log("API Status:", response.status);
-//       console.log("API Response:", data);
+//       console.log("Registration Status:", response.status);
+//       console.log("Registration Response:", data);
 
+//       // Check API Response
 //       if (!response.ok) {
 //         throw new Error(
 //           data.message ||
 //           data.error ||
 //           `Registration failed. HTTP ${response.status}`
-          
 //         );
-        
-        
 //       }
 
+//       // Success Message
 //       setSuccess(
-//         data.message || "Registration successful!"
+//         data.message || "Student registered successfully!"
 //       );
 
-//       // Reset form
+//       // Reset Form
 //       setFormData({
 //         name: "",
 //         rollNumber: "",
@@ -882,19 +169,21 @@
 //         confirmPassword: "",
 //       });
 
-//       // Navigate to login
+//       // Navigate to Login
 //       setTimeout(() => {
 //         navigate("/");
 //       }, 1500);
 
-//     } catch (error) {
-//       console.error("Registration Error:", error);
+//     } catch (err) {
+//       console.error("Registration Error:", err);
 
-//       setError(
-//         error.message.includes("Failed to fetch")
-//           ? "Cannot connect to backend. Check your server and CORS settings."
-//           : error.message
-//       );
+//       if (err.message === "Failed to fetch") {
+//         setError(
+//           "Cannot connect to backend. Please check your backend server and CORS settings."
+//         );
+//       } else {
+//         setError(err.message);
+//       }
 
 //     } finally {
 //       setLoading(false);
@@ -965,13 +254,14 @@
 //             Create your Placement Hub account
 //           </Typography>
 
-//           {/* Messages */}
+//           {/* Error Message */}
 //           {error && (
 //             <Alert severity="error" sx={{ mb: 2 }}>
 //               {error}
 //             </Alert>
 //           )}
 
+//           {/* Success Message */}
 //           {success && (
 //             <Alert severity="success" sx={{ mb: 2 }}>
 //               {success}
@@ -1004,15 +294,11 @@
 //               fullWidth
 //               label="Roll Number"
 //               name="rollNumber"
-//               type="text"
 //               value={formData.rollNumber}
 //               onChange={handleChange}
 //               margin="normal"
 //               required
-//               inputProps={{
-//                 inputMode: "numeric",
-//                 pattern: "[0-9]*",
-//               }}
+//               placeholder="Enter your roll number"
 //               InputProps={{
 //                 startAdornment: (
 //                   <InputAdornment position="start">
@@ -1046,6 +332,7 @@
 //               fullWidth
 //               select
 //               label="Role"
+//               name="role"
 //               value="student"
 //               margin="normal"
 //               disabled
@@ -1072,6 +359,7 @@
 //                     <Lock />
 //                   </InputAdornment>
 //                 ),
+
 //                 endAdornment: (
 //                   <InputAdornment position="end">
 //                     <IconButton
@@ -1109,6 +397,7 @@
 //                     <Lock />
 //                   </InputAdornment>
 //                 ),
+
 //                 endAdornment: (
 //                   <InputAdornment position="end">
 //                     <IconButton
@@ -1176,10 +465,11 @@ import {
   TextField,
   Button,
   Typography,
-  MenuItem,
-  Alert,
   InputAdornment,
   IconButton,
+  Alert,
+  Divider,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -1188,37 +478,35 @@ import {
   Lock,
   Visibility,
   VisibilityOff,
-  School,
+  Layers,
+  GitHub,
+  Google,
   Badge,
 } from "@mui/icons-material";
 
 import { useNavigate } from "react-router-dom";
-
-// Registration API
-const API_URL = "http://localhost:8080/api/auth/register";
+import { registerStudent } from "../api/api";
 
 const Register = () => {
   const navigate = useNavigate();
 
-  // Form State
   const [formData, setFormData] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     rollNumber: "",
     email: "",
-    role: "student",
     password: "",
     confirmPassword: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Handle Input Changes
+  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -1228,116 +516,115 @@ const Register = () => {
     }));
   };
 
-  // Registration API Function
+  // Input styling
+  const inputStyle = {
+    "& .MuiOutlinedInput-root": {
+      backgroundColor: "rgba(255,255,255,0.09)",
+      borderRadius: "13px",
+      color: "#fff",
+      height: 54,
+      "& fieldset": {
+        borderColor: "rgba(255,255,255,0.08)",
+      },
+      "&:hover fieldset": {
+        borderColor: "#8050ed",
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: "#8b5cf6",
+      },
+    },
+    "& .MuiInputBase-input": {
+      color: "#fff",
+    },
+    "& .MuiInputAdornment-root": {
+      color: "#aaa8c3",
+    },
+  };
+
+  // Registration API
   const handleRegister = async (e) => {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    // Required Field Validation
+    const {
+      firstName,
+      lastName,
+      rollNumber,
+      email,
+      password,
+      confirmPassword,
+    } = formData;
+
+    // Required validation
     if (
-      !formData.name.trim() ||
-      !formData.rollNumber.trim() ||
-      !formData.email.trim() ||
-      !formData.password ||
-      !formData.confirmPassword
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !rollNumber.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmPassword
     ) {
       setError("Please fill all fields.");
       return;
     }
 
-    // Email Validation
+    // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailRegex.test(formData.email.trim())) {
+    if (!emailRegex.test(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
 
-    // Roll Number Validation
-    if (formData.rollNumber.trim().length < 2) {
+    // Roll number validation
+    if (rollNumber.trim().length < 2) {
       setError("Please enter a valid roll number.");
       return;
     }
 
-    // Password Validation
-    if (formData.password.length < 8) {
+    // Password validation
+    if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
     }
 
-    // Confirm Password Validation
-    if (formData.password !== formData.confirmPassword) {
+    // Confirm password validation
+    if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    // Data Sent to Backend
+    // Existing backend data structure
     const registerData = {
-      name: formData.name.trim(),
-      rollNumber: formData.rollNumber.trim(),
-      email: formData.email.trim().toLowerCase(),
+      name: `${firstName.trim()} ${lastName.trim()}`,
+      rollNumber: rollNumber.trim(),
+      email: email.trim().toLowerCase(),
       role: "student",
-      password: formData.password,
+      password: password,
     };
 
     try {
       setLoading(true);
 
-      // API Request
-      const response = await fetch(API_URL, {
-        method: "POST",
+      const data = await registerStudent(registerData);
 
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-
-        body: JSON.stringify(registerData),
-      });
-
-      // Read Backend Response
-      const responseText = await response.text();
-
-      let data = {};
-
-      try {
-        data = responseText ? JSON.parse(responseText) : {};
-      } catch {
-        throw new Error(
-          "Invalid response received from backend."
-        );
-      }
-
-      console.log("Registration Status:", response.status);
-      console.log("Registration Response:", data);
-
-      // Check API Response
-      if (!response.ok) {
-        throw new Error(
-          data.message ||
-          data.error ||
-          `Registration failed. HTTP ${response.status}`
-        );
-      }
-
-      // Success Message
       setSuccess(
         data.message || "Student registered successfully!"
       );
 
-      // Reset Form
+      // Reset form
       setFormData({
-        name: "",
+        firstName: "",
+        lastName: "",
         rollNumber: "",
         email: "",
-        role: "student",
         password: "",
         confirmPassword: "",
       });
 
-      // Navigate to Login
+      // Navigate to login
       setTimeout(() => {
         navigate("/");
       }, 1500);
@@ -1345,14 +632,11 @@ const Register = () => {
     } catch (err) {
       console.error("Registration Error:", err);
 
-      if (err.message === "Failed to fetch") {
-        setError(
-          "Cannot connect to backend. Please check your backend server and CORS settings."
-        );
-      } else {
-        setError(err.message);
-      }
-
+      setError(
+        err.message === "Failed to fetch"
+          ? "Cannot connect to backend. Please check your server and CORS settings."
+          : err.message
+      );
     } finally {
       setLoading(false);
     }
@@ -1365,108 +649,169 @@ const Register = () => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        background:
-          "linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%)",
         px: 2,
         py: 4,
+        background:
+          "radial-gradient(circle at 20% 20%, #21143f 0%, transparent 40%), linear-gradient(135deg, #0c0b1b, #080b19 70%, #10142a)",
       }}
     >
       <Card
         sx={{
           width: "100%",
           maxWidth: 480,
-          borderRadius: 4,
-          boxShadow: "0 15px 40px rgba(0,0,0,0.10)",
+          borderRadius: "24px",
+          background: "rgba(26, 25, 49, 0.88)",
+          border: "1px solid rgba(139,92,246,0.22)",
+          boxShadow: "0 20px 70px rgba(0,0,0,0.5)",
+          color: "#fff",
         }}
       >
-        <CardContent sx={{ p: 4 }}>
-
+        <CardContent
+          sx={{
+            p: { xs: 3, sm: 5 },
+            "&:last-child": { pb: 5 },
+          }}
+        >
           {/* Logo */}
           <Box
             sx={{
               display: "flex",
               justifyContent: "center",
-              mb: 2,
+              mb: 3,
             }}
           >
             <Box
               sx={{
-                width: 60,
-                height: 60,
-                borderRadius: 3,
+                width: 54,
+                height: 54,
+                borderRadius: "17px",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                background: "#2563eb",
-                color: "white",
+                background: "linear-gradient(135deg,#8738f4,#5739e8)",
+                boxShadow: "0 0 30px rgba(124,58,237,0.55)",
               }}
             >
-              <School sx={{ fontSize: 35 }} />
+              <Layers sx={{ fontSize: 30, color: "#fff" }} />
             </Box>
           </Box>
 
           {/* Heading */}
           <Typography
             variant="h4"
-            fontWeight="700"
+            fontWeight={800}
             textAlign="center"
+            sx={{ color: "#fff", fontSize: 29 }}
           >
-            Student Registration
+            Create account
           </Typography>
 
           <Typography
             textAlign="center"
-            color="text.secondary"
-            sx={{ mt: 1, mb: 3 }}
+            sx={{ color: "#aaa8c3", mt: 1, mb: 3 }}
           >
-            Create your Placement Hub account
+            Join thousands of users today — it's free
           </Typography>
 
-          {/* Error Message */}
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
             </Alert>
           )}
 
-          {/* Success Message */}
           {success && (
             <Alert severity="success" sx={{ mb: 2 }}>
               {success}
             </Alert>
           )}
 
+          
+
+          {/* Divider */}
+          <Divider
+            sx={{
+              mb: 3,
+              color: "#aaa8c3",
+              "&::before, &::after": {
+                borderColor: "rgba(255,255,255,0.12)",
+              },
+            }}
+          >
+            <Typography sx={{ color: "#aaa8c3", fontSize: 12 }}>
+              or sign up with email
+            </Typography>
+          </Divider>
+
           {/* Registration Form */}
           <Box component="form" onSubmit={handleRegister}>
-
-            {/* Full Name */}
-            <TextField
-              fullWidth
-              label="Full Name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              margin="normal"
-              required
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Person />
-                  </InputAdornment>
-                ),
+            {/* First and Last Name */}
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1.5,
+                flexDirection: { xs: "column", sm: "row" },
               }}
-            />
+            >
+              <Box sx={{ flex: 1 }}>
+                <Typography sx={labelStyle}>
+                  FIRST NAME
+                </Typography>
+
+                <TextField
+                  fullWidth
+                  placeholder="John"
+                  name="firstName"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  required
+                  sx={inputStyle}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Person />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Box>
+
+              <Box sx={{ flex: 1 }}>
+                <Typography sx={labelStyle}>
+                  LAST NAME
+                </Typography>
+
+                <TextField
+                  fullWidth
+                  placeholder="Doe"
+                  name="lastName"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  required
+                  sx={inputStyle}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Person />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Box>
+            </Box>
 
             {/* Roll Number */}
+            <Typography sx={{ ...labelStyle, mt: 2.5 }}>
+              ROLL NUMBER
+            </Typography>
+
             <TextField
               fullWidth
-              label="Roll Number"
+              placeholder="Enter your roll number"
               name="rollNumber"
               value={formData.rollNumber}
               onChange={handleChange}
-              margin="normal"
               required
-              placeholder="Enter your roll number"
+              sx={inputStyle}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -1477,15 +822,20 @@ const Register = () => {
             />
 
             {/* Email */}
+            <Typography sx={{ ...labelStyle, mt: 2.5 }}>
+              EMAIL ADDRESS
+            </Typography>
+
             <TextField
               fullWidth
-              label="Email Address"
+              placeholder="you@example.com"
               name="email"
               type="email"
               value={formData.email}
               onChange={handleChange}
-              margin="normal"
               required
+              autoComplete="email"
+              sx={inputStyle}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -1495,39 +845,27 @@ const Register = () => {
               }}
             />
 
-            {/* Role */}
-            <TextField
-              fullWidth
-              select
-              label="Role"
-              name="role"
-              value="student"
-              margin="normal"
-              disabled
-            >
-              <MenuItem value="student">
-                Student
-              </MenuItem>
-            </TextField>
-
             {/* Password */}
+            <Typography sx={{ ...labelStyle, mt: 2.5 }}>
+              PASSWORD
+            </Typography>
+
             <TextField
               fullWidth
-              label="Password"
+              placeholder="Min. 8 characters"
               name="password"
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={handleChange}
-              margin="normal"
               required
-              helperText="Minimum 8 characters"
+              autoComplete="new-password"
+              sx={inputStyle}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
                     <Lock />
                   </InputAdornment>
                 ),
-
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
@@ -1535,12 +873,9 @@ const Register = () => {
                       onClick={() =>
                         setShowPassword((prev) => !prev)
                       }
+                      sx={{ color: "#aaa8c3" }}
                     >
-                      {showPassword ? (
-                        <VisibilityOff />
-                      ) : (
-                        <Visibility />
-                      )}
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -1548,24 +883,26 @@ const Register = () => {
             />
 
             {/* Confirm Password */}
+            <Typography sx={{ ...labelStyle, mt: 2.5 }}>
+              CONFIRM PASSWORD
+            </Typography>
+
             <TextField
               fullWidth
-              label="Confirm Password"
+              placeholder="Re-enter your password"
               name="confirmPassword"
-              type={
-                showConfirmPassword ? "text" : "password"
-              }
+              type={showConfirmPassword ? "text" : "password"}
               value={formData.confirmPassword}
               onChange={handleChange}
-              margin="normal"
               required
+              autoComplete="new-password"
+              sx={inputStyle}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
                     <Lock />
                   </InputAdornment>
                 ),
-
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
@@ -1573,6 +910,7 @@ const Register = () => {
                       onClick={() =>
                         setShowConfirmPassword((prev) => !prev)
                       }
+                      sx={{ color: "#aaa8c3" }}
                     >
                       {showConfirmPassword ? (
                         <VisibilityOff />
@@ -1589,37 +927,61 @@ const Register = () => {
             <Button
               type="submit"
               fullWidth
-              variant="contained"
-              size="large"
               disabled={loading}
               sx={{
                 mt: 3,
-                py: 1.4,
-                borderRadius: 2,
+                py: 1.6,
+                borderRadius: "13px",
+                color: "#fff",
+                fontSize: 16,
+                fontWeight: 700,
                 textTransform: "none",
-                fontWeight: 600,
+                background: "linear-gradient(100deg,#8738f4,#5140e9)",
+                boxShadow: "0 7px 25px rgba(124,58,237,0.35)",
+                "&:hover": {
+                  background: "linear-gradient(100deg,#7026df,#4030d9)",
+                },
               }}
             >
-              {loading ? "Registering..." : "Register"}
+              {loading ? (
+                <CircularProgress size={24} color="inherit" />
+              ) : (
+                "Create account"
+              )}
             </Button>
+          </Box>
 
-            {/* Login Button */}
-            <Button
-              fullWidth
+          {/* Login Navigation */}
+          <Typography
+            textAlign="center"
+            sx={{ color: "#aaa8c3", mt: 3, fontSize: 13 }}
+          >
+            Already have an account?{" "}
+            <Box
+              component="span"
               onClick={() => navigate("/")}
               sx={{
-                mt: 1,
-                textTransform: "none",
+                color: "#a78bfa",
+                fontWeight: 700,
+                cursor: "pointer",
+                "&:hover": { color: "#c4b5fd" },
               }}
             >
-              Already have an account? Login
-            </Button>
-
-          </Box>
+              Sign in
+            </Box>
+          </Typography>
         </CardContent>
       </Card>
     </Box>
   );
+};
+
+// Common label styling
+const labelStyle = {
+  color: "#aaa8c3",
+  fontSize: 12,
+  fontWeight: 700,
+  mb: 1,
 };
 
 export default Register;

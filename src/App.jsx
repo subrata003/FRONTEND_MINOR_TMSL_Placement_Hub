@@ -104,7 +104,10 @@ import AdminDashboard from "./admin/pages/AdminDashboard";
 import ManageStudents from "./admin/pages/ManageStudents";
 import JobManagement from "./admin/pages/JobManagement";
 import ApplicationManagement from "./admin/pages/ApplicationManagement";
-import PlacementManagement from "./admin/pages/PlacementManagement";
+import Interview from "./admin/pages/Interview";
+import Reports from "./admin/pages/Reports";
+
+// import PlacementManagement from "./admin/pages/Reports";
 
 // Student Layout
 import StudentSidebar from "./student/components/StudentSidebar";
@@ -116,8 +119,9 @@ import Applications from "./student/pages/Applications";
 import Interviews from "./student/pages/Interviews";
 import Results from "./student/pages/Results";
 import Profile from "./student/pages/Profile";
-import Applyform from "./student/pages/Applyform"
+// import Applyform from "./student/pages/Applyform"
 import Eligibility from "./student/pages/Eligibility";
+import Company from "./admin/pages/Company";
 
 function App() {
   return (
@@ -171,10 +175,18 @@ function App() {
             path="applications"
             element={<ApplicationManagement />}
           />
+          <Route
+  path="companies"
+  element={<Company />}
+/>
+<Route
+  path="Interview"
+  element={<Interview />}
+/>
 
           <Route
-            path="placements"
-            element={<PlacementManagement />}
+            path="Reports"
+            element={<Reports />}
           /> 
         </Route> 
 
@@ -213,8 +225,8 @@ function App() {
             element={<Profile />}
 
           />
-                  <Route path="/student/eligibility" element={<Eligibility />} />
-        <Route path="/student/apply" element={<Applyform />} />
+                  {/* <Route path="/student/eligibility" element={<Eligibility />} /> */}
+        {/* <Route path="/student/apply" element={<Applyform />} /> */}
         </Route>
 
         {/* ================= DEFAULT ================= */}

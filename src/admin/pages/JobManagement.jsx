@@ -1,10 +1,10 @@
 import React from 'react'
-import ManagePlacement from './ManagePlacement'
+import ManageJobs from './ManageJobs'
 
 const JobManagement = () => {
   return (
     <div>
-      <ManagePlacement/>
+      <ManageJobs/>
       
     </div>
   )
