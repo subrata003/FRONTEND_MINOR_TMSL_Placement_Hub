@@ -386,6 +386,23 @@ export const cancelInterview = (id) =>
   API.delete(`/interviews/${id}`);
 
 
+
+ // ================= DASHBOARD APIs =================
+
+// Student Dashboard
+export const fetchStudentDashboard = async () => {
+  const response = await API.get("/dashboard/student");
+  return response.data;
+};
+
+// Student Jobs with eligibility and application status
+export const fetchStudentJobs = async () => {
+  const response = await API.get("/jobs/");
+  return response.data;
+};
+
+
+
 // ================= DEFAULT EXPORT =================
 
 export default API;
