@@ -650,6 +650,7 @@
 
 
 
+
 import React, { useEffect, useMemo, useState } from "react";
 
 import {
@@ -679,6 +680,9 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import BusinessIcon from "@mui/icons-material/Business";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 
 import {
   fetchStudentDashboard,
@@ -696,56 +700,61 @@ const Dashboard = () => {
   // FETCH DASHBOARD DATA
   useEffect(() => {
     const loadDashboard = async () => {
-  try {
-    setLoading(true);
-    setError("");
+      try {
+        setLoading(true);
+        setError("");
 
-    const [dashboardData, jobsData] = await Promise.all([
-      fetchStudentDashboard(),
-      fetchStudentJobs(),
-    ]);
+        const [dashboardData, jobsResponse] = await Promise.all([
+        fetchStudentDashboard(),
+        fetchStudentJobs(),
+      ]);
 
-    console.log("Dashboard API:", dashboardData);
-    console.log("Jobs API:", jobsData);
+      // Handle different API response structures
+      const payload = jobsResponse?.data ?? jobsResponse;
 
-    const jobList = Array.isArray(jobsData)
-      ? jobsData
-      : Array.isArray(jobsData?.jobs)
-      ? jobsData.jobs
-      : Array.isArray(jobsData?.data)
-      ? jobsData.data
-      : [];
+      const jobList = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.jobs)
+        ? payload.jobs
+        : Array.isArray(payload?.data)
+        ? payload.data
+        : [];
 
-    console.log("Extracted jobs:", jobList);
+      console.log("Jobs response:", jobsResponse);
+      console.log("Final jobs list:", jobList);
 
-    setDashboard(dashboardData);
-    setJobs(jobList);
+      setDashboard(dashboardData);
+      setJobs(jobList);
 
-  } catch (err) {
-    console.error("Dashboard error:", err);
+        console.log("Dashboard API:", dashboardData);
+        console.log("Jobs API:", jobList);
+      } catch (err) {
+        console.error("Dashboard error:", err);
 
-    setError(
-      err.response?.data?.message ||
-      err.message ||
-      "Failed to load dashboard"
-    );
-  } finally {
-    setLoading(false);
-  }
-};
+        setError(
+          err.response?.data?.message ||
+          err.message ||
+          "Failed to load dashboard."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-loadDashboard();
-}, []);
+    loadDashboard();
+  }, []);
 
-  // UPDATE CURRENT TIME EVERY MINUTE
+  // UPDATE CURRENT TIME
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(Date.now()), 60000);
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 60000);
+
     return () => clearInterval(timer);
   }, []);
 
-  
-// FILTER ELIGIBLE JOBS
-const eligibleJobs = useMemo(() => {
+  // ELIGIBLE JOBS
+  const eligibleJobs = useMemo(() => {
   return jobs
     .filter((job) => {
       return (
@@ -754,36 +763,68 @@ const eligibleJobs = useMemo(() => {
       );
     })
     .sort((a, b) => {
-      const dateA = a.deadline
-        ? new Date(a.deadline).getTime()
-        : Infinity;
+      if (!a.deadline) return 1;
+      if (!b.deadline) return -1;
 
-      const dateB = b.deadline
-        ? new Date(b.deadline).getTime()
-        : Infinity;
-
-      return dateA - dateB;
+      return (
+        new Date(a.deadline).getTime() -
+        new Date(b.deadline).getTime()
+      );
     });
 }, [jobs]);
 
+// ELIGIBLE JOBS WHERE STUDENT HAS NOT APPLIED
+const unappliedEligibleJobs = useMemo(() => {
+  return eligibleJobs.filter((job) => {
+    const status = String(job.applicationStatus || "")
+      .trim()
+      .toLowerCase();
 
-  const getHoursLeft = (deadline) =>
-    (new Date(deadline).getTime() - currentTime) /
-    (1000 * 60 * 60);
+    const alreadyApplied =
+      job.applied === true ||
+      job.hasApplied === true ||
+      (status !== "" &&
+        !["not applied", "not_applied", "not-applied"].includes(status));
 
-  // JOBS EXPIRING WITHIN 3 DAYS
-  const urgentJobs = eligibleJobs.filter((job) => {
-    const hoursLeft = getHoursLeft(job.deadline);
-    return hoursLeft > 0 && hoursLeft <= 72;
+    return !alreadyApplied;
   });
+}, [eligibleJobs]);
 
-  const nearestDeadline = eligibleJobs[0];
+  // HOURS LEFT
+  const getHoursLeft = (deadline) => {
+    return (
+      (new Date(deadline).getTime() - currentTime) /
+      (1000 * 60 * 60)
+    );
+  };
 
-  const nearestDeadlineHours = nearestDeadline
-    ? getHoursLeft(nearestDeadline.deadline)
-    : null;
+  // SHOW ALERT ONLY FOR UNAPPLIED ELIGIBLE JOBS
+const urgentJobs = unappliedEligibleJobs.filter((job) => {
+  if (!job.deadline) return false;
 
-  // SHOW POPUP ONCE PER JOB WHEN 24 HOURS OR LESS REMAIN
+  const hoursLeft = getHoursLeft(job.deadline);
+
+  return hoursLeft > 0 && hoursLeft <= 72;
+});
+
+  // NEAREST DEADLINE AMONG UNAPPLIED ELIGIBLE JOBS
+const nearestDeadline = unappliedEligibleJobs
+  .filter((job) => {
+    if (!job.deadline) return false;
+
+    return getHoursLeft(job.deadline) > 0;
+  })
+  .sort(
+    (a, b) =>
+      new Date(a.deadline).getTime() -
+      new Date(b.deadline).getTime()
+  )[0];
+
+const nearestDeadlineHours = nearestDeadline
+  ? getHoursLeft(nearestDeadline.deadline)
+  : null;
+
+  // POPUP FOR 24-HOUR DEADLINE
   useEffect(() => {
     if (
       !nearestDeadline ||
@@ -833,16 +874,6 @@ const eligibleJobs = useMemo(() => {
     } left`;
   };
 
-  // ALERT COLOR
-  const getDeadlineSeverity = (deadline) => {
-    const hours = getHoursLeft(deadline);
-
-    if (hours <= 24) return "error";
-    if (hours <= 48) return "warning";
-
-    return "info";
-  };
-
   // APPLICATION STATUS COUNTS
   const getStatusCount = (status) => {
     const entries = Object.entries(dashboard?.byStatus || {});
@@ -875,37 +906,51 @@ const eligibleJobs = useMemo(() => {
     }, 0);
   };
 
-  // REUSABLE STAT CARD
+  // STAT CARD
   const StatCard = ({ title, value, icon, color, subtitle }) => (
     <Card
-      elevation={0}
-      sx={{
-        height: "100%",
-        border: "1px solid #E8EDF3",
-        borderRadius: 3,
-        transition: "0.3s",
-        "&:hover": {
-          transform: "translateY(-4px)",
-          boxShadow: "0 8px 25px rgba(0,0,0,0.06)",
-        },
-      }}
-    >
-      <CardContent>
+        elevation={0}
+        sx={{
+          height: "100%",
+          width: "100%",
+          border: "1px solid #E5EAF2",
+          borderRadius: 3,
+          bgcolor: "#FFFFFF",
+          transition: "0.25s",
+          "&:hover": {
+            transform: "translateY(-3px)",
+            boxShadow: "0 8px 22px rgba(15,23,42,0.06)",
+          },
+        }}
+      >
+      <CardContent sx={{ p: 2.5 }}>
         <Stack
           direction="row"
           justifyContent="space-between"
           alignItems="center"
         >
           <Box>
-            <Typography color="text.secondary" fontSize={13}>
+            <Typography
+              color="text.secondary"
+              fontSize={13}
+              fontWeight={500}
+            >
               {title}
             </Typography>
 
-            <Typography variant="h4" fontWeight={700} mt={1}>
+            <Typography
+              variant="h4"
+              fontWeight={700}
+              color="#172554"
+              mt={1}
+            >
               {value ?? 0}
             </Typography>
 
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
               {subtitle}
             </Typography>
           </Box>
@@ -913,7 +958,7 @@ const eligibleJobs = useMemo(() => {
           <Avatar
             sx={{
               bgcolor: `${color}18`,
-              color,
+              color: color,
               width: 48,
               height: 48,
             }}
@@ -954,7 +999,7 @@ const eligibleJobs = useMemo(() => {
 
   const totalApplications = Number(dashboard.applications || 0);
 
-  // CHART DATA
+  // APPLICATION CHART DATA
   const statusData = [
     {
       name: "Selected",
@@ -1000,27 +1045,32 @@ const eligibleJobs = useMemo(() => {
       : "#E5E7EB";
 
   return (
-    <Box
+      <Box
       sx={{
         p: { xs: 2, md: 3 },
-        bgcolor: "#F8FAFC",
+        background: "linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%)",
         minHeight: "100vh",
       }}
     >
       {/* PAGE HEADING */}
       <Box mb={3}>
-        <Typography variant="h4" fontWeight={700} color="#172554">
-          Dashboard
-        </Typography>
+      <Typography
+        variant="h4"
+        fontWeight={700}
+        color="#172554"
+        sx={{ fontSize: { xs: 25, md: 30 } }}
+      >
+        Dashboard
+      </Typography>
 
-        <Typography color="text.secondary" mt={0.5}>
-          Welcome back! Here's your placement overview.
-        </Typography>
-      </Box>
+      <Typography color="text.secondary" mt={0.5} fontSize={14}>
+        Welcome back! Here's your placement overview.
+      </Typography>
+    </Box>
 
-      {/* DEADLINE ALERTS */}
+      {/* DEADLINE ALERTS - ALWAYS RED */}
       {urgentJobs.length > 0 && (
-        <Stack spacing={1.2} mb={3}>
+        <Stack spacing={1.5} mb={3}>
           {urgentJobs.map((job) => {
             const hoursLeft = getHoursLeft(job.deadline);
             const daysLeft = Math.ceil(hoursLeft / 24);
@@ -1028,17 +1078,25 @@ const eligibleJobs = useMemo(() => {
             return (
               <Alert
                 key={job._id}
-                severity={getDeadlineSeverity(job.deadline)}
+                severity="error"
                 icon={<NotificationsActiveIcon />}
                 sx={{
                   borderRadius: 2,
+                  bgcolor: "#FFF1F2",
+                  color: "#991B1B",
+                  border: "1px solid #FECDD3",
                   alignItems: "center",
+                  "& .MuiAlert-icon": {
+                    color: "#DC2626",
+                  },
+                  "& .MuiAlert-message": {
+                    fontSize: 13,
+                  },
                 }}
               >
                 <strong>
-                  {daysLeft === 1
-                    ? "Urgent: application deadline is within 1 day!"
-                    : `Application deadline approaching: ${daysLeft} days left.`}
+                  Application deadline approaching: {daysLeft} day
+                  {daysLeft === 1 ? "" : "s"} left.
                 </strong>{" "}
                 Apply for <strong>{job.title}</strong> (
                 {job.company?.name || "Company"}) by{" "}
@@ -1050,14 +1108,22 @@ const eligibleJobs = useMemo(() => {
         </Stack>
       )}
 
-      {/* 24-HOUR DEADLINE POPUP */}
+      {/* DEADLINE POPUP */}
       <Dialog
         open={openPopup}
         onClose={() => setOpenPopup(false)}
         maxWidth="xs"
         fullWidth
+        PaperProps={{
+          sx: { borderRadius: 3 },
+        }}
       >
-        <DialogTitle sx={{ color: "#DC2626", fontWeight: 700 }}>
+        <DialogTitle
+          sx={{
+            color: "#DC2626",
+            fontWeight: 700,
+          }}
+        >
           <NotificationsActiveIcon
             sx={{ mr: 1, verticalAlign: "middle" }}
           />
@@ -1091,7 +1157,7 @@ const eligibleJobs = useMemo(() => {
           )}
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpenPopup(false)}>
             Close
           </Button>
@@ -1107,336 +1173,561 @@ const eligibleJobs = useMemo(() => {
         </DialogActions>
       </Dialog>
 
-      {/* PLACEMENT OVERVIEW */}
-      <Typography variant="h6" fontWeight={700} mb={2}>
-        Placement Overview
-      </Typography>
+      
+    {/* PLACEMENT OVERVIEW */}
+    <Typography
+      variant="h6"
+      fontWeight={700}
+      color="#172554"
+      mb={2}
+    >
+      Placement Overview
+    </Typography>
 
-      <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Total Open Jobs"
-            value={dashboard.openJobs}
-            icon={<WorkOutlinedIcon />}
-            color="#2563EB"
-            subtitle="Available opportunities"
-          />
-        </Grid>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "1fr",
+          sm: "repeat(2, 1fr)",
+          lg: "repeat(4, 1fr)",
+        },
+        gap: 2,
+        width: "100%",
+        mb: 3,
+      }}
+    >
+      <StatCard
+        title="Total Open Jobs"
+        value={dashboard.openJobs}
+        icon={<WorkOutlinedIcon />}
+        color="#2563EB"
+        subtitle="Available opportunities"
+      />
 
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Eligible Jobs"
-            value={eligibleJobs.length}
-            icon={<CheckCircleOutlinedIcon />}
-            color="#16A34A"
-            subtitle="You can apply"
-          />
-        </Grid>
+      <StatCard
+        title="Eligible Jobs"
+        value={eligibleJobs.length}
+        icon={<CheckCircleOutlinedIcon />}
+        color="#16A34A"
+        subtitle="You can apply"
+      />
 
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Not Yet Applied"
-            value={dashboard.notAppliedEligible ?? eligibleJobs.length}
-            icon={<PendingActionsIcon />}
-            color="#EA580C"
-            subtitle="Applications remaining"
-          />
-        </Grid>
+      <StatCard
+        title="Not Yet Applied"
+        value={dashboard.notAppliedEligible ?? eligibleJobs.length}
+        icon={<PendingActionsIcon />}
+        color="#EA580C"
+        subtitle="Applications remaining"
+      />
 
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Total Applications"
-            value={totalApplications}
-            icon={<DescriptionOutlinedIcon />}
-            color="#7C3AED"
-            subtitle="Applications submitted"
-          />
-        </Grid>
-      </Grid>
+      <StatCard
+        title="Total Applications"
+        value={totalApplications}
+        icon={<DescriptionOutlinedIcon />}
+        color="#7C3AED"
+        subtitle="Applications submitted"
+      />
+    </Box>
 
-      {/* APPLICATION STATUS DOUGHNUT + UPCOMING INTERVIEWS */}
-      <Grid container spacing={3} mb={3}>
-        {/* APPLICATION STATUS DOUGHNUT */}
-        <Grid item xs={12} md={6}>
-          <Card
-            elevation={0}
-            sx={{ borderRadius: 3, height: "100%" }}
+      
+{/* APPLICATION STATUS + UPCOMING INTERVIEWS */}
+<Box
+  sx={{
+    display: "grid",
+    gridTemplateColumns: {
+      xs: "1fr",
+      md: "1.4fr 1fr",
+    },
+    gap: 2,
+    width: "100%",
+    mb: 3,
+    alignItems: "stretch",
+  }}
+>
+  
+
+{/* APPLICATION STATUS */}
+<Card
+  elevation={0}
+  sx={{
+    border: "1px solid #E8EDF5",
+    borderRadius: 3,
+    bgcolor: "#FFFFFF",
+    minHeight: 300,
+    height: "100%",
+  }}
+>
+  <CardContent sx={{ p: 3 }}>
+    <Typography
+      variant="h6"
+      fontWeight={700}
+      color="#172554"
+      mb={3}
+    >
+      Application Status
+    </Typography>
+
+    <Stack
+      direction={{ xs: "column", sm: "row" }}
+      alignItems="center"
+      justifyContent="center"
+      spacing={{ xs: 3, sm: 5 }}
+      sx={{ py: 1 }}
+    >
+      {/* DONUT CHART */}
+      <Box
+        sx={{
+          width: 155,
+          height: 155,
+          minWidth: 155,
+          borderRadius: "50%",
+          background: donutBackground,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Box
+          sx={{
+            width: 105,
+            height: 105,
+            borderRadius: "50%",
+            bgcolor: "#FFFFFF",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Typography
+            variant="h4"
+            fontWeight={700}
+            color="#172554"
           >
-            <CardContent>
-              <Typography variant="h6" fontWeight={700} mb={2}>
-                Application Status
-              </Typography>
+            {chartTotal}
+          </Typography>
 
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Applications
+          </Typography>
+        </Box>
+      </Box>
+
+      {/* STATUS LEGEND */}
+      <Box
+        sx={{
+          width: { xs: "100%", sm: 210 },
+          maxWidth: 230,
+        }}
+      >
+        <Stack spacing={2}>
+          {statusData.map((item) => (
+            <Stack
+              key={item.name}
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              sx={{ width: "100%" }}
+            >
               <Stack
-                direction={{ xs: "column", sm: "row" }}
-                spacing={3}
+                direction="row"
                 alignItems="center"
-                justifyContent="center"
-                sx={{ py: 1 }}
+                spacing={1.5}
               >
                 <Box
                   sx={{
-                    width: 190,
-                    height: 190,
+                    width: 11,
+                    height: 11,
                     borderRadius: "50%",
-                    background: donutBackground,
-                    display: "grid",
-                    placeItems: "center",
+                    bgcolor: item.color,
                     flexShrink: 0,
                   }}
+                />
+
+                <Typography
+                  fontSize={14}
+                  color="#475569"
+                  fontWeight={500}
                 >
-                  <Box
-                    sx={{
-                      width: 125,
-                      height: 125,
-                      borderRadius: "50%",
-                      bgcolor: "white",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Typography variant="h4" fontWeight={700}>
-                      {chartTotal}
-                    </Typography>
-
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                    >
-                      Tracked
-                    </Typography>
-                  </Box>
-                </Box>
-
-                <Stack spacing={2} sx={{ minWidth: 145 }}>
-                  {statusData.map((item) => (
-                    <Stack
-                      key={item.name}
-                      direction="row"
-                      alignItems="center"
-                      justifyContent="space-between"
-                      spacing={2}
-                    >
-                      <Stack
-                        direction="row"
-                        alignItems="center"
-                        spacing={1}
-                      >
-                        <Box
-                          sx={{
-                            width: 11,
-                            height: 11,
-                            borderRadius: "50%",
-                            bgcolor: item.color,
-                          }}
-                        />
-
-                        <Typography variant="body2">
-                          {item.name}
-                        </Typography>
-                      </Stack>
-
-                      <Typography fontWeight={700}>
-                        {item.count}
-                      </Typography>
-                    </Stack>
-                  ))}
-
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    Total applications: {totalApplications}
-                  </Typography>
-                </Stack>
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        {/* UPCOMING INTERVIEWS */}
-        <Grid item xs={12} md={6}>
-          <Card
-            elevation={0}
-            sx={{ borderRadius: 3, height: "100%" }}
-          >
-            <CardContent>
-              <Stack
-                direction="row"
-                spacing={1}
-                alignItems="center"
-                mb={2}
-              >
-                <EventAvailableIcon color="primary" />
-
-                <Typography variant="h6" fontWeight={700}>
-                  Upcoming Interviews
+                  {item.name}
                 </Typography>
               </Stack>
 
-              <Typography
-                variant="h3"
-                color="primary"
-                fontWeight={700}
+              <Box
+                sx={{
+                  minWidth: 34,
+                  height: 28,
+                  px: 1,
+                  borderRadius: 2,
+                  bgcolor: `${item.color}15`,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                {dashboard.upcomingInterviews ?? 0}
-              </Typography>
+                <Typography
+                  fontSize={13}
+                  fontWeight={700}
+                  color={item.color}
+                >
+                  {item.count}
+                </Typography>
+              </Box>
+            </Stack>
+          ))}
+        </Stack>
 
-              <Typography
-                color="text.secondary"
-                variant="body2"
-              >
-                Upcoming scheduled interviews
-              </Typography>
+        <Divider sx={{ my: 2.5 }} />
 
-              <Button
-                href="/student/interviews"
-                endIcon={<ArrowForwardIcon />}
-                sx={{ mt: 2 }}
-              >
-                View Interviews
-              </Button>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Typography fontSize={13} color="text.secondary">
+            Total Applications
+          </Typography>
+
+          <Typography
+            fontWeight={700}
+            fontSize={15}
+            color="#172554"
+          >
+            {totalApplications}
+          </Typography>
+        </Box>
+      </Box>
+    </Stack>
+  </CardContent>
+</Card>
+
+
+
+   
+
+  {/* UPCOMING INTERVIEWS */}
+  <Card
+    elevation={0}
+    sx={{
+      border: "1px solid #E5EAF2",
+      borderRadius: 3,
+      height: "100%",
+      bgcolor: "#FFFFFF",
+    }}
+  >
+    <CardContent sx={{ p: 3 }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        alignItems="center"
+        mb={2}
+      >
+        <Avatar
+          sx={{
+            bgcolor: "#DBEAFE",
+            color: "#2563EB",
+            width: 42,
+            height: 42,
+          }}
+        >
+          <EventAvailableIcon />
+        </Avatar>
+
+        <Typography variant="h6" fontWeight={700}>
+          Upcoming Interviews
+        </Typography>
+      </Stack>
+
+      <Typography
+        variant="h3"
+        fontWeight={700}
+        color="#2563EB"
+      >
+        {dashboard.upcomingInterviews ?? 0}
+      </Typography>
+
+      <Typography color="text.secondary" mt={0.5}>
+        Upcoming scheduled interviews
+      </Typography>
+
+      <Button
+        href="/student/interviews"
+        endIcon={<ArrowForwardIcon />}
+        sx={{ mt: 2, fontWeight: 600 }}
+      >
+        View Interviews
+      </Button>
+    </CardContent>
+  </Card>
+</Box>
+
 
       
-{/* ELIGIBLE JOBS */}
-<Card elevation={0} sx={{ borderRadius: 3 }}>
-  <CardContent>
-    <Typography variant="h6" fontWeight={700} mb={2}>
+{/* ELIGIBLE JOBS SECTION */}
+<Card
+  elevation={0}
+  sx={{
+    border: "1px solid #E5EAF2",
+    borderRadius: 3,
+    bgcolor: "#FFFFFF",
+    mb: 3,
+  }}
+>
+  <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+
+   {/* SECTION HEADER */}
+<Box
+  sx={{
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "100%",
+    mb: 3,
+    flexWrap: "wrap",
+    gap: 2,
+  }}
+>
+  <Box sx={{ flex: 1 }}>
+    <Typography
+      variant="h6"
+      fontWeight={700}
+      color="#172554"
+    >
       Eligible Jobs
     </Typography>
 
+    <Typography variant="body2" color="text.secondary">
+      Exciting opportunities based on your profile
+    </Typography>
+  </Box>
+
+  <Chip
+    label={`${eligibleJobs.length} Available`}
+    sx={{
+      bgcolor: "#DCFCE7",
+      color: "#15803D",
+      fontWeight: 700,
+      borderRadius: 2,
+    }}
+  />
+</Box>
+
+    {/* JOB CARDS */}
     {eligibleJobs.length > 0 ? (
-      <Grid container spacing={2}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(auto-fit, minmax(260px, 1fr))",
+          },
+          gap: 2.5,
+        }}
+      >
         {eligibleJobs.map((job) => {
           const hoursLeft = getHoursLeft(job.deadline);
 
           return (
-            <Grid item xs={12} md={6} key={job._id}>
-              <Card
-                variant="outlined"
+            <Card
+              key={job._id}
+              elevation={0}
+              sx={{
+                border: "1px solid #E2E8F0",
+                borderRadius: 3,
+                transition: "all 0.25s ease",
+                display: "flex",
+                flexDirection: "column",
+                "&:hover": {
+                  borderColor: "#93B4F5",
+                  transform: "translateY(-4px)",
+                  boxShadow: "0 8px 22px rgba(30,64,175,0.09)",
+                },
+              }}
+            >
+              <CardContent
                 sx={{
-                  height: "100%",
-                  borderRadius: 3,
-                  borderColor: "#E2E8F0",
-                  transition: "0.3s",
-                  "&:hover": {
-                    boxShadow: "0 5px 18px rgba(0,0,0,0.07)",
-                    transform: "translateY(-3px)",
-                  },
+                  p: 2.5,
+                  display: "flex",
+                  flexDirection: "column",
+                  flexGrow: 1,
                 }}
               >
-                <CardContent>
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="flex-start"
-                    mb={2}
-                  >
+                {/* COMPANY AND ELIGIBILITY */}
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="flex-start"
+                  spacing={1}
+                  mb={1}
+                >
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography
+                      fontSize={17}
+                      fontWeight={700}
+                      color="#172554"
+                      sx={{
+                        textTransform: "capitalize",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {job.company?.name || "Company"}
+                    </Typography>
+
+                    <Typography
+                      color="text.secondary"
+                      fontSize={13}
+                    >
+                      {job.title || "Job Role"}
+                    </Typography>
+                  </Box>
+
+                  <Chip
+                    label="Eligible"
+                    size="small"
+                    sx={{
+                      bgcolor: "#DCFCE7",
+                      color: "#15803D",
+                      fontWeight: 700,
+                    }}
+                  />
+                </Stack>
+
+                <Divider sx={{ my: 1.5 }} />
+
+                {/* JOB INFORMATION */}
+                <Stack spacing={2} sx={{ mb: 2.5 }}>
+
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <CurrencyRupeeIcon
+                      sx={{ color: "#2563EB", fontSize: 20 }}
+                    />
                     <Box>
-                      <Typography fontWeight={700} variant="h6">
-                        <Chip
-                          label={
-                            job.applicationStatus
-                              ? "Applied"
-                              : "Eligible"
-                          }
-                          color={
-                            job.applicationStatus
-                              ? "info"
-                              : "success"
-                          }
-                          size="small"
-                        />
+                      <Typography variant="caption" color="text.secondary">
+                        Package
+                      </Typography>
+                      <Typography fontWeight={600} fontSize={14}>
+                        {job.package ?? "N/A"} LPA
                       </Typography>
                     </Box>
+                  </Stack>
 
-                    <Chip
-                      label="Eligible"
-                      color="success"
-                      size="small"
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <LocationOnIcon
+                      sx={{ color: "#2563EB", fontSize: 20 }}
                     />
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">
+                        Location
+                      </Typography>
+                      <Typography fontWeight={600} fontSize={14}>
+                        {job.location || "Not specified"}
+                      </Typography>
+                    </Box>
                   </Stack>
 
-                  <Divider sx={{ mb: 2 }} />
-
-                  <Stack spacing={1}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <CalendarMonthIcon
-                        fontSize="small"
-                        color="action"
-                      />
-                      <Typography variant="body2">
-                        Last Date: {formatDate(job.deadline)}
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <WorkOutlinedIcon
+                      sx={{ color: "#2563EB", fontSize: 20 }}
+                    />
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">
+                        Job Type
                       </Typography>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <NotificationsActiveIcon
-                        fontSize="small"
-                        color="action"
-                      />
-                      <Typography
-                        variant="body2"
-                        color={
-                          hoursLeft <= 24
-                            ? "error"
-                            : hoursLeft <= 72
-                            ? "warning.main"
-                            : "text.secondary"
-                        }
-                        fontWeight={600}
-                      >
-                        {getCountdown(job.deadline)}
+                      <Typography fontWeight={600} fontSize={14}>
+                        {job.jobType || "Full-time"}
                       </Typography>
-                    </Stack>
+                    </Box>
                   </Stack>
 
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    href="/student/jobs"
-                    sx={{ mt: 2, borderRadius: 2 }}
-                  >
-                    Apply Now
-                  </Button>
-                </CardContent>
-              </Card>
-            </Grid>
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <CalendarMonthIcon
+                      sx={{ color: "#2563EB", fontSize: 20 }}
+                    />
+                    <Box>
+                      <Typography variant="caption" color="text.secondary">
+                        Application Deadline
+                      </Typography>
+                      <Typography fontWeight={600} fontSize={14}>
+                        {formatDate(job.deadline)}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </Stack>
+
+                {/* DEADLINE COUNTDOWN */}
+                <Box
+                  sx={{
+                    bgcolor:
+                      hoursLeft <= 24 ? "#FEF2F2" :
+                      hoursLeft <= 72 ? "#FFF7ED" : "#EFF6FF",
+                    borderRadius: 2,
+                    p: 1.5,
+                    mb: 2.5,
+                  }}
+                >
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <NotificationsActiveIcon
+                      fontSize="small"
+                      sx={{
+                        color:
+                          hoursLeft <= 24 ? "#DC2626" :
+                          hoursLeft <= 72 ? "#EA580C" : "#2563EB",
+                      }}
+                    />
+
+                    <Typography
+                      fontSize={13}
+                      fontWeight={700}
+                      color={
+                        hoursLeft <= 24 ? "#DC2626" :
+                        hoursLeft <= 72 ? "#C2410C" : "#1D4ED8"
+                      }
+                    >
+                      {getCountdown(job.deadline)}
+                    </Typography>
+                  </Stack>
+                </Box>
+
+                {/* APPLY BUTTON */}
+                <Button
+                  fullWidth
+                  variant="contained"
+                  href="/student/jobs"
+                  endIcon={<ArrowForwardIcon />}
+                  sx={{
+                    mt: "auto",
+                    py: 1.2,
+                    borderRadius: 2,
+                    bgcolor: "#172F73",
+                    fontWeight: 700,
+                    textTransform: "none",
+                    "&:hover": {
+                      bgcolor: "#1E40AF",
+                    },
+                  }}
+                >
+                  Apply Now
+                </Button>
+              </CardContent>
+            </Card>
           );
         })}
-      </Grid>
-    ) : (
-      <Box
-        sx={{
-          textAlign: "center",
-          py: 5,
-          bgcolor: "#F8FAFC",
-          borderRadius: 2,
-        }}
-      >
-        <WorkOutlinedIcon
-          sx={{ fontSize: 45, color: "#94A3B8", mb: 1 }}
-        />
-
-        <Typography fontWeight={600}>
-          No Eligible Jobs Available
-        </Typography>
-
-        <Typography variant="body2" color="text.secondary" mt={0.5}>
-          Eligible job opportunities will appear here when available.
-        </Typography>
       </Box>
+    ) : (
+      <Alert severity="info">
+        No eligible jobs available at the moment.
+      </Alert>
     )}
   </CardContent>
 </Card>
+</Box>
 
-    </Box>
   );
 };
 
