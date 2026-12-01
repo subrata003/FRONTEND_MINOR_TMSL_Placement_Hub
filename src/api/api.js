@@ -389,6 +389,12 @@ export const cancelInterview = (id) =>
 
  // ================= DASHBOARD APIs =================
 
+ // Admin Dashboard
+export const fetchAdminDashboard = async () => {
+  const response = await API.get("/dashboard/admin");
+  return response.data;
+};
+
 // Student Dashboard
 export const fetchStudentDashboard = async () => {
   const response = await API.get("/dashboard/student");
