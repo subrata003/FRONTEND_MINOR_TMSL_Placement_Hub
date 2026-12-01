@@ -283,7 +283,7 @@ const AdminSidebar = () => {
       <Box
         sx={{
           width: 250,
-          background: "#102d78",
+          background: "#02022a",
           borderRight: "none",
           display: "flex",
           flexDirection: "column",
@@ -300,7 +300,7 @@ const AdminSidebar = () => {
         <Box
           sx={{
             p: 2,
-            background: "#102d78",
+            background: "#061335",
             color: "#ffffff",
             minHeight: 75,
             display: "flex",
@@ -346,12 +346,12 @@ const AdminSidebar = () => {
                   color: "#b8c8ed",
 
                   "&.Mui-selected": {
-                    background: "#25468f",
+                    background: "#051b49",
                     color: "#ffffff",
                   },
 
                   "&.Mui-selected:hover": {
-                    background: "#25468f",
+                    background: "#051b49",
                     color: "#ffffff",
                   },
 
