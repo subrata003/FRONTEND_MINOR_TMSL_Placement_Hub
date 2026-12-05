@@ -97,6 +97,7 @@ import {
 // Login / Register
 import Login from "./loginpage/Login";
 import Register from "./loginpage/Register";
+import ForgotPassword from "./loginpage/ForgotPassword";
 
 // Admin
 import AdminSidebar from './admin/components/AdminSidebar'
@@ -122,6 +123,7 @@ import Profile from "./student/pages/Profile";
 // import Applyform from "./student/pages/Applyform"
 import Eligibility from "./student/pages/Eligibility";
 import Company from "./admin/pages/Company";
+import Notifications from "./student/pages/Notifications";
 
 function App() {
   return (
@@ -134,6 +136,10 @@ function App() {
           path="/"
           element={<Login />}
         />
+        <Route
+  path="/forgot-password"
+  element={<ForgotPassword />}
+/>
 
         {/* ================= REGISTER ================= */}
         <Route
@@ -225,9 +231,16 @@ function App() {
             element={<Profile />}
 
           />
+                  <Route
+  path="notifications"
+  element={<Notifications />}
+/>
+          
+          
                   {/* <Route path="/student/eligibility" element={<Eligibility />} /> */}
         {/* <Route path="/student/apply" element={<Applyform />} /> */}
         </Route>
+  
 
         {/* ================= DEFAULT ================= */}
         <Route

@@ -1576,7 +1576,7 @@ const ManageJobs = () => {
           minCgpa: Number(form.minCgpa),
           minPercentage: Number(form.minPercentage),
           maxBacklogs: Number(form.maxBacklogs),
-          degrees: ["MCA", "BCA", "B.Tech", "M.Tech"],
+          degrees: ["MCA", "BCA", "B.Tech", "M.Tech "],
           branches: [],
           passingYear: Number(form.passingYear),
         },

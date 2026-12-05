@@ -1,7 +1,3 @@
-
-
-
-
 import React, { useEffect, useState, useCallback } from "react";
 import API from "../../api/api.js";
 

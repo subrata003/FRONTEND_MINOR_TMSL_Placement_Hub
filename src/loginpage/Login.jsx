@@ -1,5 +1,4 @@
 // import { useState } from "react";
-
 // import {
 //   Box,
 //   Card,
@@ -12,6 +11,8 @@
 //   Alert,
 //   Divider,
 //   CircularProgress,
+//   Checkbox,
+//   FormControlLabel,
 // } from "@mui/material";
 
 // import {
@@ -19,74 +20,63 @@
 //   Lock,
 //   Visibility,
 //   VisibilityOff,
-//   School,
+//   Layers,
+ 
 // } from "@mui/icons-material";
+// import { useNavigate, useLocation } from "react-router-dom";
 
-// import { useNavigate } from "react-router-dom";
+// // import { useNavigate } from "react-router-dom";
+// import { loginUser } from "../api/api";
 
 // const Login = () => {
 //   const navigate = useNavigate();
+//   const location = useLocation();
 
-//   const [email, setEmail] = useState("");
+ 
 //   const [password, setPassword] = useState("");
 
 //   const [showPassword, setShowPassword] = useState(false);
+//   const [rememberMe, setRememberMe] = useState(false);
+
 //   const [error, setError] = useState("");
 //   const [loading, setLoading] = useState(false);
+//   const [email, setEmail] = useState(
+//   location.state?.email || ""
+// );
 
 //   const handleLogin = async (e) => {
 //     e.preventDefault();
-
 //     setError("");
 
 //     if (!email.trim() || !password) {
-//       setError("Please enter email and password");
+//       setError("Please enter email and password.");
 //       return;
 //     }
 
 //     try {
 //       setLoading(true);
 
-//       const response = await fetch(
-//         "http://localhost:8080/api/auth/login",
-//         {
-//           method: "POST",
-//           headers: {
-//             "Content-Type": "application/json",
-//           },
-//           body: JSON.stringify({
-//             email: email.trim().toLowerCase(),
-//             password: password,
-//           }),
-//         }
-//       );
+//       const data = await loginUser({
+//         email: email.trim().toLowerCase(),
+//         password,
+//       });
 
-//       const data = await response.json();
-
-//       if (!response.ok) {
-//         throw new Error(
-//           data.message || data.error || "Invalid email or password"
-//         );
-//       }
-
-//       // Get logged-in user from backend response
 //       const user = data.user || data.data?.user || data.data;
 
 //       if (!user) {
-//         throw new Error("User details not received from server");
+//         throw new Error("User details not received from server.");
 //       }
 
-//       // Determine role
 //       const role = String(user.role || "").toLowerCase();
 
 //       if (role !== "admin" && role !== "student") {
-//         throw new Error("Invalid user role");
+//         throw new Error("Invalid user role.");
 //       }
 
-//       // Save user information
+//       // Save logged-in user
 //       localStorage.setItem("loggedUser", JSON.stringify(user));
 
-//       // Save authentication token if backend provides it
+//       // Save authentication token
 //       const token =
 //         data.token ||
 //         data.accessToken ||
@@ -96,7 +86,7 @@
 //         localStorage.setItem("token", token);
 //       }
 
-//       // Navigate according to role
+//       // Role-based navigation
 //       if (role === "admin") {
 //         navigate("/admin/dashboard", { replace: true });
 //       } else {
@@ -116,6 +106,36 @@
 //     }
 //   };
 
+//   const inputStyle = {
+//     "& .MuiOutlinedInput-root": {
+//       backgroundColor: "rgba(255,255,255,0.09)",
+//       borderRadius: "13px",
+//       color: "#fff",
+//       height: 54,
+//       "& fieldset": {
+//         borderColor: "rgba(255,255,255,0.08)",
+//       },
+//       "&:hover fieldset": {
+//         borderColor: "#8050ed",
+//       },
+//       "&.Mui-focused fieldset": {
+//         borderColor: "#8b5cf6",
+//       },
+//     },
+//     "& .MuiInputLabel-root": {
+//       color: "#aaa8c3",
+//     },
+//     "& .MuiInputLabel-root.Mui-focused": {
+//       color: "#a78bfa",
+//     },
+//     "& .MuiInputBase-input": {
+//       color: "#fff",
+//     },
+//     "& .MuiInputAdornment-root": {
+//       color: "#aaa8c3",
+//     },
+//   };
+
 //   return (
 //     <Box
 //       sx={{
@@ -123,59 +143,68 @@
 //         display: "flex",
 //         justifyContent: "center",
 //         alignItems: "center",
-//         background:
-//           "linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%)",
 //         px: 2,
+//         py: 4,
+//         background:
+//           " #ffffff ",
 //       }}
 //     >
 //       <Card
 //         sx={{
 //           width: "100%",
-//           maxWidth: 430,
-//           borderRadius: 4,
-//           boxShadow: "0 15px 40px rgba(0,0,0,0.10)",
+//           maxWidth: 460,
+//           borderRadius: "24px",
+//           background: "rgba(236, 236, 244, 0.88)",
+//           border: "1px solid rgba(139,92,246,0.22)",
+//           boxShadow: "0 20px 70px rgba(0,0,0,0.5)",
+//           color: "#130202",
 //         }}
 //       >
-//         <CardContent sx={{ p: 4 }}>
-
+//         <CardContent
+//           sx={{
+//             p: { xs: 3, sm: 5 },
+//             "&:last-child": { pb: 5 },
+//           }}
+//         >
 //           {/* Logo */}
 //           <Box
 //             sx={{
 //               display: "flex",
 //               justifyContent: "center",
-//               mb: 2,
+//               mb: 3,
 //             }}
 //           >
 //             <Box
 //               sx={{
-//                 width: 65,
-//                 height: 65,
-//                 borderRadius: 3,
+//                 width: 54,
+//                 height: 54,
+//                 borderRadius: "17px",
 //                 display: "flex",
-//                 alignItems: "center",
 //                 justifyContent: "center",
-//                 background: "#2563eb",
-//                 color: "white",
+//                 alignItems: "center",
+//                 background: "linear-gradient(135deg,#8738f4,#5739e8)",
+//                 boxShadow: "0 0 30px rgba(124,58,237,0.55)",
 //               }}
 //             >
-//               <School sx={{ fontSize: 38 }} />
+//               <Layers sx={{ fontSize: 30, color: "#fff" }} />
 //             </Box>
 //           </Box>
 
+//           {/* Heading */}
 //           <Typography
 //             variant="h4"
-//             fontWeight="700"
+//             fontWeight={800}
 //             textAlign="center"
+//             sx={{ color: "#fff", fontSize: 29 }}
 //           >
-//             Placement Hub
+//             Welcome back
 //           </Typography>
 
 //           <Typography
-//             color="text.secondary"
 //             textAlign="center"
-//             sx={{ mt: 1, mb: 3 }}
+//             sx={{ color: "#aaa8c3", mt: 1, mb: 3 }}
 //           >
-//             Login to your account
+//             Sign in to continue to your account
 //           </Typography>
 
 //           {error && (
@@ -184,18 +213,45 @@
 //             </Alert>
 //           )}
 
-//           <Box component="form" onSubmit={handleLogin}>
+          
 
-//             {/* Email */}
+//           {/* Divider */}
+//           <Divider
+//             sx={{
+//               color: "#aaa8c3",
+//               mb: 3,
+//               "&::before, &::after": {
+//                 borderColor: "rgba(255,255,255,0.12)",
+//               },
+//             }}
+//           >
+//             <Typography sx={{ color: "#aaa8c3", fontSize: 12 }}>
+//               or continue with email
+//             </Typography>
+//           </Divider>
+
+//           {/* Login Form */}
+//           <Box component="form" onSubmit={handleLogin}>
+//             <Typography
+//               sx={{
+//                 color: "#aaa8c3",
+//                 fontSize: 12,
+//                 fontWeight: 700,
+//                 mb: 1,
+//               }}
+//             >
+//               EMAIL ADDRESS
+//             </Typography>
+
 //             <TextField
 //               fullWidth
-//               label="Email Address"
+//               placeholder="you@example.com"
 //               type="email"
 //               value={email}
 //               onChange={(e) => setEmail(e.target.value)}
-//               margin="normal"
 //               required
 //               autoComplete="email"
+//               sx={inputStyle}
 //               InputProps={{
 //                 startAdornment: (
 //                   <InputAdornment position="start">
@@ -205,16 +261,27 @@
 //               }}
 //             />
 
-//             {/* Password */}
+//             <Typography
+//               sx={{
+//                 color: "#aaa8c3",
+//                 fontSize: 12,
+//                 fontWeight: 700,
+//                 mt: 2.5,
+//                 mb: 1,
+//               }}
+//             >
+//               PASSWORD
+//             </Typography>
+
 //             <TextField
 //               fullWidth
-//               label="Password"
+//               placeholder="Enter your password"
 //               type={showPassword ? "text" : "password"}
 //               value={password}
 //               onChange={(e) => setPassword(e.target.value)}
-//               margin="normal"
 //               required
 //               autoComplete="current-password"
+//               sx={inputStyle}
 //               InputProps={{
 //                 startAdornment: (
 //                   <InputAdornment position="start">
@@ -225,69 +292,117 @@
 //                   <InputAdornment position="end">
 //                     <IconButton
 //                       type="button"
-//                       onClick={() =>
-//                         setShowPassword(!showPassword)
-//                       }
-//                       edge="end"
+//                       onClick={() => setShowPassword((prev) => !prev)}
+//                       sx={{ color: "#aaa8c3" }}
 //                     >
-//                       {showPassword ? (
-//                         <VisibilityOff />
-//                       ) : (
-//                         <Visibility />
-//                       )}
+//                       {showPassword ? <VisibilityOff /> : <Visibility />}
 //                     </IconButton>
 //                   </InputAdornment>
 //                 ),
 //               }}
 //             />
 
+//             {/* Remember and Forgot Password */}
+//             <Box
+//               sx={{
+//                 display: "flex",
+//                 justifyContent: "space-between",
+//                 alignItems: "center",
+//                 mt: 1,
+//                 mb: 2.5,
+//               }}
+//             >
+//               <FormControlLabel
+//                 control={
+//                   <Checkbox
+//                     size="small"
+//                     checked={rememberMe}
+//                     onChange={(e) => setRememberMe(e.target.checked)}
+//                     sx={{
+//                       color: "#625d83",
+//                       "&.Mui-checked": { color: "#8b5cf6" },
+//                     }}
+//                   />
+//                 }
+//                 label={
+//                   <Typography sx={{ fontSize: 12, color: "#aaa8c3" }}>
+//                     Remember me
+//                   </Typography>
+//                 }
+//               />
+
+//               {/* <Typography
+//                 sx={{
+//                   color: "#a78bfa",
+//                   fontSize: 12,
+//                   fontWeight: 600,
+//                   cursor: "pointer",
+//                 }}
+//               >
+//                 Forgot password?
+//               </Typography> */}
+//               <Typography
+//   onClick={() => navigate("/forgot-password")}
+//   sx={{
+//     color: "#a78bfa",
+//     fontSize: 12,
+//     fontWeight: 600,
+//     cursor: "pointer",
+//     "&:hover": {
+//       textDecoration: "underline",
+//     },
+//   }}
+// >
+//   Forgot password?
+// </Typography>
+//             </Box>
+
 //             {/* Login Button */}
 //             <Button
 //               type="submit"
 //               fullWidth
-//               variant="contained"
-//               size="large"
 //               disabled={loading}
 //               sx={{
-//                 mt: 3,
-//                 py: 1.4,
-//                 borderRadius: 2,
-//                 textTransform: "none",
+//                 py: 1.6,
+//                 borderRadius: "13px",
+//                 color: "#fff",
 //                 fontSize: 16,
-//                 fontWeight: 600,
+//                 fontWeight: 700,
+//                 textTransform: "none",
+//                 background: "linear-gradient(100deg,#8738f4,#5140e9)",
+//                 boxShadow: "0 7px 25px rgba(124,58,237,0.35)",
+//                 "&:hover": {
+//                   background: "linear-gradient(100deg,#7026df,#4030d9)",
+//                 },
 //               }}
 //             >
 //               {loading ? (
-//                 <CircularProgress size={25} color="inherit" />
+//                 <CircularProgress size={24} color="inherit" />
 //               ) : (
-//                 "Login"
+//                 "Sign in"
 //               )}
 //             </Button>
-
 //           </Box>
 
-//           <Divider sx={{ my: 3 }} />
-
+//           {/* Register Navigation */}
 //           <Typography
 //             textAlign="center"
-//             color="text.secondary"
+//             sx={{ color: "#aaa8c3", mt: 3, fontSize: 13 }}
 //           >
-//             Don't have an account?
+//             Don't have an account?{" "}
+//             <Box
+//               component="span"
+//               onClick={() => navigate("/register")}
+//               sx={{
+//                 color: "#a78bfa",
+//                 fontWeight: 700,
+//                 cursor: "pointer",
+//                 "&:hover": { color: "#c4b5fd" },
+//               }}
+//             >
+//               Create one free
+//             </Box>
 //           </Typography>
-
-//           <Button
-//             fullWidth
-//             variant="outlined"
-//             onClick={() => navigate("/register")}
-//             sx={{
-//               mt: 1,
-//               textTransform: "none",
-//               borderRadius: 2,
-//             }}
-//           >
-//             Create Student Account
-//           </Button>
-
 //         </CardContent>
 //       </Card>
 //     </Box>
@@ -296,7 +411,9 @@
 
 // export default Login;
 
+
 import { useState } from "react";
+
 import {
   Box,
   Card,
@@ -319,17 +436,16 @@ import {
   Visibility,
   VisibilityOff,
   Layers,
-  GitHub,
-  Google,
 } from "@mui/icons-material";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { loginUser } from "../api/api";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(location.state?.email || "");
   const [password, setPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
@@ -338,6 +454,7 @@ const Login = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Login Function
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -380,6 +497,13 @@ const Login = () => {
         localStorage.setItem("token", token);
       }
 
+      // Remember email if selected
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", email.trim());
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
+
       // Role-based navigation
       if (role === "admin") {
         navigate("/admin/dashboard", { replace: true });
@@ -393,40 +517,48 @@ const Login = () => {
       setError(
         err.message === "Failed to fetch"
           ? "Cannot connect to backend. Please start your server."
-          : err.message
+          : err.message || "Login failed. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  // Input Styling
   const inputStyle = {
     "& .MuiOutlinedInput-root": {
-      backgroundColor: "rgba(255,255,255,0.09)",
+      backgroundColor: "#f8fafc",
       borderRadius: "13px",
-      color: "#fff",
+      color: "#1e293b",
       height: 54,
+
       "& fieldset": {
-        borderColor: "rgba(255,255,255,0.08)",
+        borderColor: "#cbd5e1",
       },
+
       "&:hover fieldset": {
-        borderColor: "#8050ed",
+        borderColor: "#60a5fa",
       },
+
       "&.Mui-focused fieldset": {
-        borderColor: "#8b5cf6",
+        borderColor: "#2563eb",
       },
     },
+
     "& .MuiInputLabel-root": {
-      color: "#aaa8c3",
+      color: "#64748b",
     },
+
     "& .MuiInputLabel-root.Mui-focused": {
-      color: "#a78bfa",
+      color: "#2563eb",
     },
+
     "& .MuiInputBase-input": {
-      color: "#fff",
+      color: "#1e293b",
     },
+
     "& .MuiInputAdornment-root": {
-      color: "#aaa8c3",
+      color: "#64748b",
     },
   };
 
@@ -440,7 +572,7 @@ const Login = () => {
         px: 2,
         py: 4,
         background:
-          "radial-gradient(circle at 20% 20%, #21143f 0%, transparent 40%), linear-gradient(135deg, #0c0b1b, #080b19 70%, #10142a)",
+          "linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #dbeafe 100%)",
       }}
     >
       <Card
@@ -448,10 +580,10 @@ const Login = () => {
           width: "100%",
           maxWidth: 460,
           borderRadius: "24px",
-          background: "rgba(26, 25, 49, 0.88)",
-          border: "1px solid rgba(139,92,246,0.22)",
-          boxShadow: "0 20px 70px rgba(0,0,0,0.5)",
-          color: "#fff",
+          background: "#ffffff",
+          border: "1px solid #dbeafe",
+          boxShadow: "0 20px 60px rgba(37, 99, 235, 0.12)",
+          color: "#1e293b",
         }}
       >
         <CardContent
@@ -470,17 +602,18 @@ const Login = () => {
           >
             <Box
               sx={{
-                width: 54,
-                height: 54,
+                width: 58,
+                height: 58,
                 borderRadius: "17px",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                background: "linear-gradient(135deg,#8738f4,#5739e8)",
-                boxShadow: "0 0 30px rgba(124,58,237,0.55)",
+                background:
+                  "linear-gradient(135deg, #2563eb, #1d4ed8)",
+                boxShadow: "0 8px 25px rgba(37, 99, 235, 0.25)",
               }}
             >
-              <Layers sx={{ fontSize: 30, color: "#fff" }} />
+              <Layers sx={{ fontSize: 32, color: "#ffffff" }} />
             </Box>
           </Box>
 
@@ -489,46 +622,59 @@ const Login = () => {
             variant="h4"
             fontWeight={800}
             textAlign="center"
-            sx={{ color: "#fff", fontSize: 29 }}
+            sx={{
+              color: "#1e3a8a",
+              fontSize: 29,
+            }}
           >
             Welcome back
           </Typography>
 
           <Typography
             textAlign="center"
-            sx={{ color: "#aaa8c3", mt: 1, mb: 3 }}
+            sx={{
+              color: "#64748b",
+              mt: 1,
+              mb: 3,
+              fontSize: 14,
+            }}
           >
             Sign in to continue to your account
           </Typography>
 
+          {/* Error Message */}
           {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
+            <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
               {error}
             </Alert>
           )}
 
-          
-
           {/* Divider */}
           <Divider
             sx={{
-              color: "#aaa8c3",
+              color: "#64748b",
               mb: 3,
               "&::before, &::after": {
-                borderColor: "rgba(255,255,255,0.12)",
+                borderColor: "#dbeafe",
               },
             }}
           >
-            <Typography sx={{ color: "#aaa8c3", fontSize: 12 }}>
+            <Typography
+              sx={{
+                color: "#64748b",
+                fontSize: 12,
+              }}
+            >
               or continue with email
             </Typography>
           </Divider>
 
           {/* Login Form */}
           <Box component="form" onSubmit={handleLogin}>
+            {/* Email */}
             <Typography
               sx={{
-                color: "#aaa8c3",
+                color: "#475569",
                 fontSize: 12,
                 fontWeight: 700,
                 mb: 1,
@@ -555,9 +701,10 @@ const Login = () => {
               }}
             />
 
+            {/* Password */}
             <Typography
               sx={{
-                color: "#aaa8c3",
+                color: "#475569",
                 fontSize: 12,
                 fontWeight: 700,
                 mt: 2.5,
@@ -586,17 +733,23 @@ const Login = () => {
                   <InputAdornment position="end">
                     <IconButton
                       type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      sx={{ color: "#aaa8c3" }}
+                      onClick={() =>
+                        setShowPassword((prev) => !prev)
+                      }
+                      sx={{ color: "#64748b" }}
                     >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      {showPassword ? (
+                        <VisibilityOff />
+                      ) : (
+                        <Visibility />
+                      )}
                     </IconButton>
                   </InputAdornment>
                 ),
               }}
             />
 
-            {/* Remember and Forgot Password */}
+            {/* Remember Me and Forgot Password */}
             <Box
               sx={{
                 display: "flex",
@@ -604,6 +757,8 @@ const Login = () => {
                 alignItems: "center",
                 mt: 1,
                 mb: 2.5,
+                flexWrap: "wrap",
+                gap: 1,
               }}
             >
               <FormControlLabel
@@ -611,26 +766,39 @@ const Login = () => {
                   <Checkbox
                     size="small"
                     checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
+                    onChange={(e) =>
+                      setRememberMe(e.target.checked)
+                    }
                     sx={{
-                      color: "#625d83",
-                      "&.Mui-checked": { color: "#8b5cf6" },
+                      color: "#94a3b8",
+                      "&.Mui-checked": {
+                        color: "#2563eb",
+                      },
                     }}
                   />
                 }
                 label={
-                  <Typography sx={{ fontSize: 12, color: "#aaa8c3" }}>
+                  <Typography
+                    sx={{
+                      fontSize: 12,
+                      color: "#64748b",
+                    }}
+                  >
                     Remember me
                   </Typography>
                 }
               />
 
               <Typography
+                onClick={() => navigate("/forgot-password")}
                 sx={{
-                  color: "#a78bfa",
+                  color: "#2563eb",
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer",
+                  "&:hover": {
+                    textDecoration: "underline",
+                  },
                 }}
               >
                 Forgot password?
@@ -645,14 +813,23 @@ const Login = () => {
               sx={{
                 py: 1.6,
                 borderRadius: "13px",
-                color: "#fff",
+                color: "#ffffff",
                 fontSize: 16,
                 fontWeight: 700,
                 textTransform: "none",
-                background: "linear-gradient(100deg,#8738f4,#5140e9)",
-                boxShadow: "0 7px 25px rgba(124,58,237,0.35)",
+                background:
+                  "linear-gradient(100deg, #2563eb, #1d4ed8)",
+                boxShadow:
+                  "0 7px 25px rgba(37, 99, 235, 0.25)",
+
                 "&:hover": {
-                  background: "linear-gradient(100deg,#7026df,#4030d9)",
+                  background:
+                    "linear-gradient(100deg, #1d4ed8, #1e40af)",
+                },
+
+                "&:disabled": {
+                  background: "#93c5fd",
+                  color: "#ffffff",
                 },
               }}
             >
@@ -667,22 +844,31 @@ const Login = () => {
           {/* Register Navigation */}
           <Typography
             textAlign="center"
-            sx={{ color: "#aaa8c3", mt: 3, fontSize: 13 }}
+            sx={{
+              color: "#64748b",
+              mt: 3,
+              fontSize: 13,
+            }}
           >
             Don't have an account?{" "}
+
             <Box
               component="span"
               onClick={() => navigate("/register")}
               sx={{
-                color: "#a78bfa",
+                color: "#2563eb",
                 fontWeight: 700,
                 cursor: "pointer",
-                "&:hover": { color: "#c4b5fd" },
+                "&:hover": {
+                  color: "#1d4ed8",
+                  textDecoration: "underline",
+                },
               }}
             >
               Create one free
             </Box>
           </Typography>
+
         </CardContent>
       </Card>
     </Box>

@@ -1834,11 +1834,1863 @@
 
 // export default Profile;
 
+// import React, { useCallback, useEffect, useState } from "react";
+
+// import {
+//   Box,
+//   Paper,
+//   Typography,
+//   TextField,
+//   Button,
+//   Grid,
+//   Stack,
+//   Avatar,
+//   LinearProgress,
+//   CircularProgress,
+//   Chip,
+//   Divider,
+// } from "@mui/material";
+
+// import {
+//   Person,
+//   School,
+//   Save,
+//   UploadFile,
+//   Download,
+//   Refresh,
+//   AssignmentInd,
+//   Edit,
+//   Email,
+//   Phone,
+//   Badge,
+//   CalendarMonth,
+//   Percent,
+//   Business,
+//   Description,
+//   CheckCircle,
+//   Work,
+//   Close,
+// } from "@mui/icons-material";
+
+// import { ToastContainer, toast } from "react-toastify";
+// import "react-toastify/dist/ReactToastify.css";
+
+// // ================= API CONFIGURATION =================
+
+// const API_URL = "http://localhost:8080/api/students/me";
+// const RESUME_API = "http://localhost:8080/api/students/me/resume";
+
+// // ================= AUTH TOKEN =================
+
+// const getToken = () => {
+//   let loggedUser = {};
+
+//   try {
+//     loggedUser = JSON.parse(
+//       localStorage.getItem("loggedUser") || "{}"
+//     );
+//   } catch {
+//     loggedUser = {};
+//   }
+
+//   return (
+//     localStorage.getItem("token") ||
+//     localStorage.getItem("accessToken") ||
+//     loggedUser.token ||
+//     loggedUser.accessToken ||
+//     ""
+//   );
+// };
+
+// // ================= EMPTY PROFILE =================
+
+// const initialProfile = {
+//   name: "",
+//   rollNumber: "",
+//   phone: "",
+//   department: "",
+//   degree: "",
+//   passingYear: "",
+//   cgpa: "",
+//   percentage: "",
+//   tenthPercentage: "",
+//   twelfthPercentage: "",
+//   backlogs: 0,
+//   placementStatus: "Unplaced",
+//   placedCompany: "",
+//   placedPackage: "",
+//   resume: "",
+//   profileCompletion: 0,
+// };
+
+// // ================= COMPONENT =================
+
+// const Profile = () => {
+//   const [profile, setProfile] = useState(initialProfile);
+//   const [originalProfile, setOriginalProfile] = useState(initialProfile);
+
+//   const [loading, setLoading] = useState(true);
+//   const [saving, setSaving] = useState(false);
+//   const [uploading, setUploading] = useState(false);
+//   const [editing, setEditing] = useState(false);
+
+//   const [resumeFile, setResumeFile] = useState(null);
+
+//   // ================= RESPONSE HANDLER =================
+
+//   const getResponseData = async (response) => {
+//     const data = await response.json().catch(() => ({}));
+
+//     if (!response.ok) {
+//       throw new Error(
+//         data.message || `Request failed (${response.status})`
+//       );
+//     }
+
+//     return data;
+//   };
+
+//   // ================= GET PROFILE =================
+
+//   const fetchProfile = useCallback(async () => {
+//     try {
+//       setLoading(true);
+
+//       const token = getToken();
+
+//       if (!token) {
+//         throw new Error(
+//           "Authentication token not found. Please login again."
+//         );
+//       }
+
+//       const response = await fetch(API_URL, {
+//         method: "GET",
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
+
+//       const data = await getResponseData(response);
+
+//       const updatedProfile = {
+//         ...initialProfile,
+//         ...data,
+//         passingYear: data.passingYear ?? "",
+//         cgpa: data.cgpa ?? "",
+//         percentage: data.percentage ?? "",
+//         tenthPercentage: data.tenthPercentage ?? "",
+//         twelfthPercentage: data.twelfthPercentage ?? "",
+//         backlogs: data.backlogs ?? 0,
+//         placedPackage: data.placedPackage ?? "",
+//       };
+
+//       setProfile(updatedProfile);
+//       setOriginalProfile(updatedProfile);
+
+//     } catch (err) {
+//       toast.error(err.message || "Unable to load profile.");
+//     } finally {
+//       setLoading(false);
+//     }
+//   }, []);
+
+//   useEffect(() => {
+//     fetchProfile();
+//   }, [fetchProfile]);
+
+//   // ================= HANDLE INPUT =================
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+
+//     setProfile((prev) => ({
+//       ...prev,
+//       [name]: value,
+//     }));
+//   };
+
+//   // ================= EDIT DETAILS =================
+
+//   const handleEdit = () => {
+//     setOriginalProfile({ ...profile });
+//     setEditing(true);
+//   };
+
+//   // ================= CANCEL EDIT =================
+
+//   const handleCancel = () => {
+//     setProfile(originalProfile);
+//     setEditing(false);
+//   };
+
+//   // ================= UPDATE PROFILE =================
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+
+//     try {
+//       setSaving(true);
+
+//       const token = getToken();
+
+//       if (!token) {
+//         throw new Error("Please login again.");
+//       }
+
+//       const payload = {
+//         name: profile.name,
+//         rollNumber: profile.rollNumber,
+//         phone: profile.phone,
+//         department: profile.department,
+//         degree: profile.degree,
+//         passingYear: profile.passingYear,
+//         cgpa: profile.cgpa,
+//         percentage: profile.percentage,
+//         tenthPercentage: profile.tenthPercentage,
+//         twelfthPercentage: profile.twelfthPercentage,
+//         backlogs: profile.backlogs,
+//       };
+
+//       const response = await fetch(API_URL, {
+//         method: "PUT",
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify(payload),
+//       });
+
+//       const data = await getResponseData(response);
+
+//       const updatedProfile = {
+//         ...profile,
+//         ...data,
+//       };
+
+//       setProfile(updatedProfile);
+//       setOriginalProfile(updatedProfile);
+//       setEditing(false);
+
+//       toast.success("Profile updated successfully!", {
+//         position: "top-right",
+//         autoClose: 3000,
+//       });
+
+//     } catch (err) {
+//       toast.error(err.message || "Failed to update profile.");
+//     } finally {
+//       setSaving(false);
+//     }
+//   };
+
+//   // ================= SELECT RESUME =================
+
+//   const handleResumeChange = (e) => {
+//     const file = e.target.files?.[0];
+
+//     if (!file) return;
+
+//     if (file.type !== "application/pdf") {
+//       toast.error("Only PDF resume files are allowed.");
+//       e.target.value = "";
+//       return;
+//     }
+
+//     if (file.size > 5 * 1024 * 1024) {
+//       toast.error("Resume size must be less than 5 MB.");
+//       e.target.value = "";
+//       return;
+//     }
+
+//     setResumeFile(file);
+//   };
+
+//   // ================= UPLOAD RESUME =================
+
+//   const handleResumeUpload = async () => {
+//     if (!resumeFile) {
+//       toast.error("Please select a PDF resume first.");
+//       return;
+//     }
+
+//     try {
+//       setUploading(true);
+
+//       const token = getToken();
+
+//       if (!token) {
+//         throw new Error("Please login again.");
+//       }
+
+//       const formData = new FormData();
+
+//       formData.append("resume", resumeFile);
+
+//       const response = await fetch(RESUME_API, {
+//         method: "POST",
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//         body: formData,
+//       });
+
+//       const data = await getResponseData(response);
+
+//       setProfile((prev) => ({
+//         ...prev,
+//         ...data,
+//       }));
+
+//       setResumeFile(null);
+
+//       toast.success("Resume uploaded successfully!");
+
+//     } catch (err) {
+//       toast.error(err.message || "Resume upload failed.");
+//     } finally {
+//       setUploading(false);
+//     }
+//   };
+
+//   // ================= RESUME URL =================
+
+//   // const getResumeUrl = () => {
+//   //   if (!profile.resume) return "";
+
+//   //   if (profile.resume.startsWith("http")) {
+//   //     return profile.resume;
+//   //   }
+
+//   //   return `http://localhost:8080${
+//   //     profile.resume.startsWith("/") ? "" : "/"
+//   //   }${profile.resume}`;
+//   // };
+
+//   // ================= PROFILE FIELD COMPONENT =================
+
+//   const ProfileField = ({
+//     icon,
+//     label,
+//     name,
+//     value,
+//     type = "text",
+//     placeholder = "",
+//     inputProps = {},
+//   }) => (
+//     <Grid item xs={12} sm={6} md={4}>
+//       <Box
+//         sx={{
+//           minHeight: 75,
+//           height: "100%",
+//           display: "flex",
+//           alignItems: "center",
+//           gap: 1.5,
+//           p: 1.8,
+//           borderRadius: 3,
+//           border: "1px solid #D5DDE5",
+//           background: editing ? "#FFFFFF" : "#F8FAFC",
+//           transition: "all 0.2s",
+//           "&:hover": {
+//             borderColor: "#2563EB",
+//             boxShadow: "0 3px 12px rgba(37,99,235,0.08)",
+//           },
+//         }}
+//       >
+//         <Box
+//           sx={{
+//             color: "#64748B",
+//             display: "flex",
+//             alignItems: "center",
+//           }}
+//         >
+//           {icon}
+//         </Box>
+
+//         <Box sx={{ flex: 1, minWidth: 0 }}>
+//           <Typography
+//             variant="body2"
+//             color="#64748B"
+//             fontSize={13}
+//           >
+//             {label}
+//           </Typography>
+
+//           {editing ? (
+//             <TextField
+//               fullWidth
+//               size="small"
+//               variant="standard"
+//               type={type}
+//               name={name}
+//               value={value ?? ""}
+//               onChange={handleChange}
+//               placeholder={placeholder}
+//               InputProps={{
+//                 disableUnderline: false,
+//               }}
+//               inputProps={inputProps}
+//             />
+//           ) : (
+//             <Typography
+//               fontWeight={500}
+//               fontSize={14}
+//               color="#172033"
+//               sx={{
+//                 overflowWrap: "anywhere",
+//               }}
+//             >
+//               {value !== "" && value !== null && value !== undefined
+//                 ? value
+//                 : "Not added"}
+//             </Typography>
+//           )}
+//         </Box>
+//       </Box>
+//     </Grid>
+//   );
+
+//   // ================= LOADING =================
+
+//   if (loading) {
+//     return (
+//       <Box
+//         sx={{
+//           minHeight: "60vh",
+//           display: "flex",
+//           flexDirection: "column",
+//           alignItems: "center",
+//           justifyContent: "center",
+//           gap: 2,
+//         }}
+//       >
+//         <CircularProgress />
+//         <Typography color="text.secondary">
+//           Loading your profile...
+//         </Typography>
+
+//         <ToastContainer />
+//       </Box>
+//     );
+//   }
+
+//   const completion = Math.min(
+//     100,
+//     Math.max(0, Number(profile.profileCompletion) || 0)
+//   );
+
+//   // ================= MAIN UI =================
+
+//   return (
+//     <Box
+//       sx={{
+//         minHeight: "100vh",
+//         p: { xs: 1.5, sm: 2, md: 3 },
+//         background: "#F3F6FA",
+//       }}
+//     >
+//       <ToastContainer
+//         position="top-right"
+//         autoClose={3000}
+//         newestOnTop
+//         closeOnClick
+//         pauseOnHover
+//         theme="colored"
+//       />
+
+//       {/* MAIN PROFILE CONTAINER */}
+
+//       <Box
+//         sx={{
+//           maxWidth: 1450,
+//           mx: "auto",
+//           p: { xs: 2, sm: 2.5, md: 3.5 },
+//           borderRadius: 4,
+//           background: "linear-gradient(135deg, #EAF0F7, #DCE5EF)",
+//           border: "4px solid #FFFFFF",
+//           boxShadow: "0 12px 30px rgba(15,23,42,0.10)",
+//         }}
+//       >
+//         {/* PROFILE HEADER */}
+
+//         <Grid
+//           container
+//           spacing={3}
+//           alignItems="center"
+//           mb={3}
+//         >
+//           <Grid item xs={12} md={7}>
+//             <Stack
+//               direction="row"
+//               alignItems="center"
+//               spacing={2}
+//             >
+//               <Avatar
+//                 sx={{
+//                   width: { xs: 75, sm: 95 },
+//                   height: { xs: 75, sm: 95 },
+//                   bgcolor: "#2563EB",
+//                   border: "4px solid white",
+//                   boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+//                 }}
+//               >
+//                 <Person sx={{ fontSize: 55 }} />
+//               </Avatar>
+
+//               <Box sx={{ minWidth: 0 }}>
+//                 <Typography
+//                   variant="h4"
+//                   fontWeight={800}
+//                   color="#101828"
+//                   sx={{
+//                     fontSize: { xs: 21, sm: 28 },
+//                     overflowWrap: "anywhere",
+//                   }}
+//                 >
+//                   {profile.name || "Student Name"}
+//                 </Typography>
+
+//                 <Stack
+//                   direction="row"
+//                   spacing={1}
+//                   alignItems="center"
+//                   mt={0.5}
+//                 >
+//                   <Email
+//                     sx={{ fontSize: 17, color: "#64748B" }}
+//                   />
+
+//                   <Typography
+//                     variant="body2"
+//                     color="#475569"
+//                   >
+//                     {(() => {
+//                       try {
+//                         return JSON.parse(
+//                           localStorage.getItem("loggedUser") || "{}"
+//                         ).email || "Student Account";
+//                       } catch {
+//                         return "Student Account";
+//                       }
+//                     })()}
+//                   </Typography>
+//                 </Stack>
+
+//                 <Typography
+//                   variant="body2"
+//                   color="#64748B"
+//                   mt={0.5}
+//                 >
+//                   {profile.department || "Department not added"}
+//                   {" | Roll: "}
+//                   {profile.rollNumber || "Not added"}
+//                 </Typography>
+//               </Box>
+//             </Stack>
+//           </Grid>
+
+//           {/* PROFILE COMPLETION CARD */}
+
+//           <Grid item xs={12} md={5}>
+//             <Paper
+//               elevation={2}
+//               sx={{
+//                 p: 2.5,
+//                 borderRadius: 3,
+//                 Width: "90%",
+//                 background: "rgba(255,255,255,0.78)",
+//                 border: "1px solid #E2E8F0",
+//               }}
+//             >
+//               <Stack
+//                 direction="row"
+//                 justifyContent="space-between"
+//                 alignItems="center"
+//                 mb={1}
+//                 gap={1}
+//               >
+//                 <Typography
+//                   fontWeight={700}
+//                   fontSize={18}
+//                 >
+//                   Profile Completion: {completion}%
+//                 </Typography>
+
+
+//               </Stack>
+
+//               <LinearProgress
+//                 variant="determinate"
+//                 value={completion}
+//                 sx={{
+//                   height: 13,
+//                   borderRadius: 5,
+//                   bgcolor: "#DCE4ED",
+//                   "& .MuiLinearProgress-bar": {
+//                     borderRadius: 5,
+//                     background:
+//                       "linear-gradient(90deg,#2563EB,#10B981)",
+//                   },
+//                 }}
+//               />
+
+//               <Stack
+//                 direction="row"
+//                 alignItems="center"
+//                 spacing={0.8}
+//                 mt={1.5}
+//               >
+//                 <CheckCircle
+//                   sx={{ fontSize: 18, color: "#10B981" }}
+//                 />
+
+//                 <Typography
+//                   variant="body2"
+//                   color="#475569"
+//                 >
+//                   {completion >= 80
+//                     ? "Profile is almost complete"
+//                     : "Complete your profile for better opportunities"}
+//                 </Typography>
+//               </Stack>
+//             </Paper>
+//           </Grid>
+//         </Grid>
+
+//         {/* PERSONAL INFORMATION */}
+
+//         <Typography
+//           variant="h5"
+//           fontWeight={800}
+//           color="#101828"
+//           mb={1.5}
+//           sx={{ fontSize: { xs: 20, sm: 24 } }}
+//         >
+//           Personal Information
+//         </Typography>
+
+//         <Paper
+//           elevation={3}
+//           sx={{
+//             p: { xs: 2, sm: 3 },
+//             borderRadius: 4,
+//             background: "#FFFFFF",
+//             mb: 3,
+//           }}
+//         >
+//           {/* SECTION HEADER */}
+
+//           <Stack
+//             direction={{ xs: "column", sm: "row" }}
+//             justifyContent="space-between"
+//             alignItems={{ xs: "stretch", sm: "center" }}
+//             spacing={2}
+//             mb={3}
+//           >
+//             <Typography
+//               variant="h5"
+//               fontWeight={800}
+//               color="#101828"
+//             >
+//               Edit Details
+//             </Typography>
+
+//             {!editing && (
+//               <Button
+//                 variant="outlined"
+//                 startIcon={<Edit />}
+//                 onClick={handleEdit}
+//                 sx={{
+//                   borderRadius: 2.5,
+//                   textTransform: "none",
+//                   fontWeight: 700,
+//                   borderColor: "#94A3B8",
+//                   color: "#2563EB",
+//                 }}
+//               >
+//                 Edit Details
+//               </Button>
+//             )}
+//           </Stack>
+
+//           <Divider sx={{ mb: 3 }} />
+
+//           <Box
+//             component="form"
+//             onSubmit={handleSubmit}
+//           >
+//             <Grid container spacing={2}>
+//               {/* PERSONAL DETAILS */}
+
+//               <ProfileField
+//                 icon={<Person fontSize="large" />}
+//                 label="Full Name"
+//                 name="name"
+//                 value={profile.name}
+//               />
+
+//               <ProfileField
+//                 icon={<Badge fontSize="large" />}
+//                 label="Roll Number"
+//                 name="rollNumber"
+//                 value={profile.rollNumber}
+//                 inputProps={{
+//                   maxLength: 11,
+//                   inputMode: "numeric",
+//                   pattern: "[0-9]{11}",
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<Phone fontSize="large" />}
+//                 label="Phone Number"
+//                 name="phone"
+//                 value={profile.phone}
+//               />
+
+//               <ProfileField
+//                 icon={<School fontSize="large" />}
+//                 label="Degree"
+//                 name="degree"
+//                 value={profile.degree}
+//               />
+
+//               <ProfileField
+//                 icon={<Business fontSize="large" />}
+//                 label="Department"
+//                 name="department"
+//                 value={profile.department}
+//               />
+
+//               {/* ACADEMIC DETAILS */}
+
+//               <ProfileField
+//                 icon={<CalendarMonth fontSize="large" />}
+//                 label="Passing Year"
+//                 name="passingYear"
+//                 value={profile.passingYear}
+//                 type="number"
+//               />
+
+//               <ProfileField
+//                 icon={<Percent fontSize="large" />}
+//                 label="Current CGPA"
+//                 name="cgpa"
+//                 value={profile.cgpa}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 10,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<Percent fontSize="large" />}
+//                 label="Overall Percentage"
+//                 name="percentage"
+//                 value={profile.percentage}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 100,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<School fontSize="large" />}
+//                 label="10th Percentage"
+//                 name="tenthPercentage"
+//                 value={profile.tenthPercentage}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 100,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<School fontSize="large" />}
+//                 label="12th Percentage"
+//                 name="twelfthPercentage"
+//                 value={profile.twelfthPercentage}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 100,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<AssignmentInd fontSize="large" />}
+//                 label="Backlogs"
+//                 name="backlogs"
+//                 value={profile.backlogs}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   step: 1,
+//                 }}
+//               />
+//             </Grid>
+
+//             {/* UPDATE / CANCEL BUTTONS */}
+
+//             {editing && (
+//               <Stack
+//                 direction={{ xs: "column", sm: "row" }}
+//                 justifyContent="flex-end"
+//                 spacing={2}
+//                 mt={3}
+//               >
+//                 <Button
+//                   type="submit"
+//                   variant="contained"
+//                   disabled={saving}
+//                   startIcon={
+//                     saving ? (
+//                       <CircularProgress
+//                         size={18}
+//                         color="inherit"
+//                       />
+//                     ) : (
+//                       <Save />
+//                     )
+//                   }
+//                   sx={{
+//                     px: 3,
+//                     py: 1.2,
+//                     borderRadius: 2.5,
+//                     textTransform: "none",
+//                     fontWeight: 700,
+//                     bgcolor: "#2563EB",
+//                     "&:hover": {
+//                       bgcolor: "#1D4ED8",
+//                     },
+//                   }}
+//                 >
+//                   {saving ? "Updating..." : "Update Details"}
+//                 </Button>
+
+//                 <Button
+//                   variant="text"
+//                   startIcon={<Close />}
+//                   onClick={handleCancel}
+//                   disabled={saving}
+//                   sx={{
+//                     color: "#64748B",
+//                     fontWeight: 700,
+//                     textTransform: "none",
+//                   }}
+//                 >
+//                   Cancel
+//                 </Button>
+//               </Stack>
+//             )}
+//           </Box>
+//         </Paper>
+
+
+//         {/* RESUME MANAGEMENT */}
+
+//         <Paper
+//           elevation={3}
+//           sx={{
+//             p: { xs: 2, sm: 3 },
+//             borderRadius: 4,
+//           }}
+//         >
+//           <Stack
+//             direction="row"
+//             alignItems="center"
+//             spacing={1}
+//             mb={2}
+//           >
+//             <UploadFile color="primary" />
+
+//             <Typography
+//               variant="h5"
+//               fontWeight={800}
+//             >
+//               Resume Management
+//             </Typography>
+//           </Stack>
+
+//           <Divider sx={{ mb: 3 }} />
+
+//           <Box
+//             sx={{
+//               p: 2,
+//               border: "1px dashed #94A3B8",
+//               borderRadius: 3,
+//               bgcolor: "#F8FAFC",
+//             }}
+//           >
+//             <Stack
+//               direction={{ xs: "column", sm: "row" }}
+//               alignItems={{ xs: "stretch", sm: "center" }}
+//               spacing={2}
+//             >
+//               <Description
+//                 sx={{
+//                   fontSize: 38,
+//                   color: "#64748B",
+//                 }}
+//               />
+
+//               <Box flex={1}>
+//                 <Typography fontWeight={700}>
+//                   {resumeFile
+//                     ? resumeFile.name
+//                     : profile.resume
+//                     ? "Resume uploaded successfully"
+//                     : "No resume uploaded"}
+//                 </Typography>
+
+//                 <Typography
+//                   variant="body2"
+//                   color="text.secondary"
+//                 >
+//                   PDF format only • Maximum size 5 MB
+//                 </Typography>
+//               </Box>
+
+//               {profile.resume && (
+//                 <Chip
+//                   icon={<CheckCircle />}
+//                   label="Uploaded"
+//                   color="success"
+//                   variant="outlined"
+//                 />
+//               )}
+//             </Stack>
+//           </Box>
+
+//           <Stack
+//             direction={{ xs: "column", sm: "row" }}
+//             spacing={2}
+//             mt={3}
+//           >
+//             <Button
+//               component="label"
+//               variant="outlined"
+//               startIcon={<UploadFile />}
+//               sx={{
+//                 borderRadius: 2.5,
+//                 textTransform: "none",
+//                 fontWeight: 700,
+//               }}
+//             >
+//               Choose PDF Resume
+
+//               <input
+//                 type="file"
+//                 hidden
+//                 accept="application/pdf,.pdf"
+//                 onChange={handleResumeChange}
+//               />
+//             </Button>
+
+//             <Button
+//               variant="contained"
+//               startIcon={
+//                 uploading ? (
+//                   <CircularProgress
+//                     size={18}
+//                     color="inherit"
+//                   />
+//                 ) : (
+//                   <UploadFile />
+//                 )
+//               }
+//               onClick={handleResumeUpload}
+//               disabled={!resumeFile || uploading}
+//               sx={{
+//                 borderRadius: 2.5,
+//                 textTransform: "none",
+//                 fontWeight: 700,
+//               }}
+//             >
+//               {uploading ? "Uploading..." : "Upload Resume"}
+//             </Button>
+
+//             {/* {profile.resume && (
+//               <Button
+//                 component="a"
+//                 href={getResumeUrl()}
+//                 target="_blank"
+//                 rel="noopener noreferrer"
+//                 variant="outlined"
+//                 startIcon={<Download />}
+//                 sx={{
+//                   borderRadius: 2.5,
+//                   textTransform: "none",
+//                   fontWeight: 700,
+//                 }}
+//               >
+//                 View / Download Resume
+//               </Button>
+//             )} */}
+//           </Stack>
+//         </Paper>
+//       </Box>
+//     </Box>
+//   );
+// };
+
+// export default Profile;
+
+// import React, { useCallback, useEffect, useState } from "react";
+
+// import {
+//   Box,
+//   Paper,
+//   Card,
+//   CardContent,
+//   Typography,
+//   TextField,
+//   Button,
+//   Grid,
+//   Stack,
+//   Avatar,
+//   LinearProgress,
+//   CircularProgress,
+//   Divider,
+// } from "@mui/material";
+
+// import {
+//   Person,
+//   School,
+//   Save,
+//   AssignmentInd,
+//   Edit,
+//   Email,
+//   Phone,
+//   Badge,
+//   CalendarMonth,
+//   Percent,
+//   Business,
+//   Close,
+// } from "@mui/icons-material";
+
+// import { ToastContainer, toast } from "react-toastify";
+// import "react-toastify/dist/ReactToastify.css";
+
+// // import API from "../../api/api.js";
+// import API, { openResume } from "../../api/api.js";
+// // import ResumeManagement from "./ResumeManagement.jsx";
+
+// // ================= EMPTY PROFILE =================
+
+// const initialProfile = {
+//   name: "",
+//   rollNumber: "",
+//   phone: "",
+//   department: "",
+//   degree: "",
+//   passingYear: "",
+//   cgpa: "",
+//   percentage: "",
+//   tenthPercentage: "",
+//   twelfthPercentage: "",
+//   backlogs: 0,
+//   placementStatus: "Unplaced",
+//   placedCompany: "",
+//   placedPackage: "",
+//   resume: "",
+//   profileCompletion: 0,
+// };
+
+// // ================= RESPONSE HELPER =================
+
+// const getProfileData = (data) => {
+//   return data?.profile || data?.student || data;
+// };
+
+// // ================= PROFILE COMPONENT =================
+
+// const Profile = () => {
+//   const [profile, setProfile] = useState(initialProfile);
+//   const [originalProfile, setOriginalProfile] = useState(initialProfile);
+
+//   const [loading, setLoading] = useState(true);
+//   const [saving, setSaving] = useState(false);
+//   const [editing, setEditing] = useState(false);
+
+//   // ================= GET PROFILE =================
+
+//   const fetchProfile = useCallback(async () => {
+//     try {
+//       setLoading(true);
+
+//       const response = await API.get("/students/me");
+
+//       const data = getProfileData(response.data);
+
+//       const updatedProfile = {
+//         ...initialProfile,
+//         ...data,
+//         passingYear: data.passingYear ?? "",
+//         cgpa: data.cgpa ?? "",
+//         percentage: data.percentage ?? "",
+//         tenthPercentage: data.tenthPercentage ?? "",
+//         twelfthPercentage: data.twelfthPercentage ?? "",
+//         backlogs: data.backlogs ?? 0,
+//         placedPackage: data.placedPackage ?? "",
+//       };
+
+//       setProfile(updatedProfile);
+//       setOriginalProfile(updatedProfile);
+//     } catch (error) {
+//       toast.error(
+//         error.response?.data?.message ||
+//         "Unable to load student profile."
+//       );
+//     } finally {
+//       setLoading(false);
+//     }
+//   }, []);
+
+//   useEffect(() => {
+//     fetchProfile();
+//   }, [fetchProfile]);
+
+//   // ================= HANDLE INPUT =================
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+
+//     setProfile((prev) => ({
+//       ...prev,
+//       [name]: value,
+//     }));
+//   };
+
+//   // ================= EDIT PROFILE =================
+
+//   const handleEdit = () => {
+//     setOriginalProfile({ ...profile });
+//     setEditing(true);
+//   };
+
+//   // ================= CANCEL EDIT =================
+
+//   const handleCancel = () => {
+//     setProfile({ ...originalProfile });
+//     setEditing(false);
+//   };
+
+//   // ================= UPDATE PROFILE =================
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+
+//     try {
+//       setSaving(true);
+
+//       const payload = {
+//         name: profile.name.trim(),
+//         rollNumber: profile.rollNumber,
+//         phone: profile.phone,
+//         department: profile.department,
+//         degree: profile.degree,
+//         passingYear: profile.passingYear,
+//         cgpa: profile.cgpa,
+//         percentage: profile.percentage,
+//         tenthPercentage: profile.tenthPercentage,
+//         twelfthPercentage: profile.twelfthPercentage,
+//         backlogs: profile.backlogs,
+//       };
+
+//       const response = await API.put(
+//         "/students/me",
+//         payload
+//       );
+
+//       const data = getProfileData(response.data);
+
+//       const updatedProfile = {
+//         ...profile,
+//         ...data,
+//       };
+
+//       setProfile(updatedProfile);
+//       setOriginalProfile(updatedProfile);
+//       setEditing(false);
+
+//       toast.success("Profile updated successfully!");
+//     } catch (error) {
+//       toast.error(
+//         error.response?.data?.message ||
+//         "Failed to update profile."
+//       );
+//     } finally {
+//       setSaving(false);
+//     }
+//   };
+
+//   // ================= RESUME UPLOADED =================
+
+//   // const handleResumeUploaded = (data) => {
+//   //   const updatedData = getProfileData(data);
+
+//   //   setProfile((prev) => ({
+//   //     ...prev,
+//   //     ...updatedData,
+//   //   }));
+
+//   //   setOriginalProfile((prev) => ({
+//   //     ...prev,
+//   //     ...updatedData,
+//   //   }));
+//   // };
+
+//   // ================= EMAIL =================
+
+//   const getEmail = () => {
+//     try {
+//       const user = JSON.parse(
+//         localStorage.getItem("loggedUser") || "{}"
+//       );
+
+//       return user.email || "Student Account";
+//     } catch {
+//       return "Student Account";
+//     }
+//   };
+
+//   // ================= PROFILE FIELD =================
+
+//   const ProfileField = ({
+//     icon,
+//     label,
+//     name,
+//     value,
+//     type = "text",
+//     inputProps = {},
+//   }) => (
+//     <Grid item xs={12} sm={6} md={4}>
+//       <Box
+//         sx={{
+//           minHeight: 75,
+//           height: "100%",
+//           display: "flex",
+//           alignItems: "center",
+//           gap: 1.5,
+//           p: 1.8,
+//           borderRadius: 3,
+//           border: "1px solid #D5DDE5",
+//           background: editing ? "#FFFFFF" : "#F8FAFC",
+//           transition: "all 0.2s",
+//           "&:hover": {
+//             borderColor: "#2563EB",
+//             boxShadow: "0 3px 12px rgba(37,99,235,0.08)",
+//           },
+//         }}
+//       >
+//         <Box
+//           sx={{
+//             color: "#64748B",
+//             display: "flex",
+//             alignItems: "center",
+//           }}
+//         >
+//           {icon}
+//         </Box>
+
+//         <Box sx={{ flex: 1, minWidth: 0 }}>
+//           <Typography
+//             variant="body2"
+//             color="#64748B"
+//             fontSize={13}
+//           >
+//             {label}
+//           </Typography>
+
+//           {editing ? (
+//             <TextField
+//               fullWidth
+//               size="small"
+//               variant="standard"
+//               type={type}
+//               name={name}
+//               value={value ?? ""}
+//               onChange={handleChange}
+//               inputProps={inputProps}
+//             />
+//           ) : (
+//             <Typography
+//               fontWeight={500}
+//               fontSize={14}
+//               color="#172033"
+//               sx={{ overflowWrap: "anywhere" }}
+//             >
+//               {value !== "" &&
+//               value !== null &&
+//               value !== undefined
+//                 ? value
+//                 : "Not added"}
+//             </Typography>
+//           )}
+//         </Box>
+//       </Box>
+//     </Grid>
+//   );
+
+//   // ================= LOADING =================
+
+//   if (loading) {
+//     return (
+//       <Box
+//         sx={{
+//           minHeight: "60vh",
+//           display: "flex",
+//           flexDirection: "column",
+//           alignItems: "center",
+//           justifyContent: "center",
+//           gap: 2,
+//         }}
+//       >
+//         <CircularProgress />
+//         <Typography color="text.secondary">
+//           Loading your profile...
+//         </Typography>
+//         <ToastContainer position="top-right" />
+//       </Box>
+//     );
+//   }
+
+//   const completion = Math.min(
+//     100,
+//     Math.max(0, Number(profile.profileCompletion) || 0)
+//   );
+
+//   // ================= MAIN UI =================
+
+//   return (
+//     <Box
+//       sx={{
+//         minHeight: "100vh",
+//         p: { xs: 1.5, sm: 2, md: 3 },
+//         background: "#F3F6FA",
+//       }}
+//     >
+//       <ToastContainer
+//         position="top-right"
+//         autoClose={3000}
+//         newestOnTop
+//         closeOnClick
+//         pauseOnHover
+//         theme="colored"
+//       />
+
+//       <Box
+//         sx={{
+//           maxWidth: 1450,
+//           mx: "auto",
+//           p: { xs: 2, sm: 2.5, md: 3.5 },
+//           borderRadius: 4,
+//           background: "linear-gradient(135deg, #EAF0F7, #DCE5EF)",
+//           border: "4px solid #FFFFFF",
+//           boxShadow: "0 12px 30px rgba(15,23,42,0.10)",
+//         }}
+//       >
+//         {/* PROFILE HEADER */}
+
+//         <Grid container spacing={3} alignItems="center" mb={3}>
+//           <Grid item xs={12} md={7}>
+//             <Stack
+//               direction="row"
+//               alignItems="center"
+//               spacing={2}
+//             >
+//               <Avatar
+//                 sx={{
+//                   width: { xs: 75, sm: 95 },
+//                   height: { xs: 75, sm: 95 },
+//                   bgcolor: "#2563EB",
+//                   border: "4px solid white",
+//                   boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+//                 }}
+//               >
+//                 <Person sx={{ fontSize: 55 }} />
+//               </Avatar>
+
+//               <Box sx={{ minWidth: 0 }}>
+//                 <Typography
+//                   variant="h4"
+//                   fontWeight={800}
+//                   color="#101828"
+//                   sx={{
+//                     fontSize: { xs: 21, sm: 28 },
+//                     overflowWrap: "anywhere",
+//                   }}
+//                 >
+//                   {profile.name || "Student Name"}
+//                 </Typography>
+
+//                 <Stack
+//                   direction="row"
+//                   spacing={1}
+//                   alignItems="center"
+//                   mt={0.5}
+//                 >
+//                   <Email sx={{ fontSize: 17, color: "#64748B" }} />
+
+//                   <Typography variant="body2" color="#475569">
+//                     {getEmail()}
+//                   </Typography>
+//                 </Stack>
+
+//                 <Typography
+//                   variant="body2"
+//                   color="#64748B"
+//                   mt={0.5}
+//                 >
+//                   {profile.department || "Department not added"}
+//                   {" | Roll: "}
+//                   {profile.rollNumber || "Not added"}
+//                 </Typography>
+//               </Box>
+//             </Stack>
+//           </Grid>
+
+//           {/* COMPLETION */}
+
+//           <Grid item xs={12} md={5}>
+//             <Paper
+//               elevation={2}
+//               sx={{
+//                 p: 2.5,
+//                 borderRadius: 3,
+//                 width: "100%",
+//                 background: "rgba(255,255,255,0.78)",
+//                 border: "1px solid #E2E8F0",
+//               }}
+//             >
+//               <Typography fontWeight={700} fontSize={18} mb={1}>
+//                 Profile Completion: {completion}%
+//               </Typography>
+
+//               <LinearProgress
+//                 variant="determinate"
+//                 value={completion}
+//                 sx={{
+//                   height: 13,
+//                   borderRadius: 5,
+//                   bgcolor: "#DCE4ED",
+//                   "& .MuiLinearProgress-bar": {
+//                     borderRadius: 5,
+//                     background:
+//                       "linear-gradient(90deg,#2563EB,#10B981)",
+//                   },
+//                 }}
+//               />
+
+//               <Typography
+//                 variant="body2"
+//                 color="#475569"
+//                 mt={1.5}
+//               >
+//                 {completion >= 80
+//                   ? "Profile is almost complete"
+//                   : "Complete your profile for better opportunities"}
+//               </Typography>
+//             </Paper>
+//           </Grid>
+//         </Grid>
+
+//         {/* PERSONAL INFORMATION */}
+
+//         <Typography
+//           variant="h5"
+//           fontWeight={800}
+//           color="#101828"
+//           mb={1.5}
+//           sx={{ fontSize: { xs: 20, sm: 24 } }}
+//         >
+//           Personal Information
+//         </Typography>
+
+//         <Paper
+//           elevation={3}
+//           sx={{
+//             p: { xs: 2, sm: 3 },
+//             borderRadius: 4,
+//             background: "#FFFFFF",
+//             mb: 3,
+//           }}
+//         >
+//           <Stack
+//             direction={{ xs: "column", sm: "row" }}
+//             justifyContent="space-between"
+//             alignItems={{ xs: "stretch", sm: "center" }}
+//             spacing={2}
+//             mb={3}
+//           >
+//             <Typography variant="h5" fontWeight={800}>
+//               Edit Details
+//             </Typography>
+
+//             {!editing && (
+//               <Button
+//                 variant="outlined"
+//                 startIcon={<Edit />}
+//                 onClick={handleEdit}
+//                 sx={{
+//                   borderRadius: 2.5,
+//                   textTransform: "none",
+//                   fontWeight: 700,
+//                   borderColor: "#94A3B8",
+//                   color: "#2563EB",
+//                 }}
+//               >
+//                 Edit Details
+//               </Button>
+//             )}
+//           </Stack>
+
+//           <Divider sx={{ mb: 3 }} />
+
+//           <Box component="form" onSubmit={handleSubmit}>
+//             <Grid container spacing={2}>
+//               <ProfileField
+//                 icon={<Person fontSize="large" />}
+//                 label="Full Name"
+//                 name="name"
+//                 value={profile.name}
+//               />
+
+//               <ProfileField
+//                 icon={<Badge fontSize="large" />}
+//                 label="Roll Number"
+//                 name="rollNumber"
+//                 value={profile.rollNumber}
+//                 inputProps={{
+//                   maxLength: 11,
+//                   inputMode: "numeric",
+//                   pattern: "[0-9]{11}",
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<Phone fontSize="large" />}
+//                 label="Phone Number"
+//                 name="phone"
+//                 value={profile.phone}
+//                 inputProps={{
+//                   maxLength: 10,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<School fontSize="large" />}
+//                 label="Degree"
+//                 name="degree"
+//                 value={profile.degree}
+//               />
+
+//               <ProfileField
+//                 icon={<Business fontSize="large" />}
+//                 label="Department"
+//                 name="department"
+//                 value={profile.department}
+//               />
+
+//               <ProfileField
+//                 icon={<CalendarMonth fontSize="large" />}
+//                 label="Passing Year"
+//                 name="passingYear"
+//                 value={profile.passingYear}
+//                 type="number"
+//               />
+
+//               <ProfileField
+//                 icon={<Percent fontSize="large" />}
+//                 label="Current CGPA"
+//                 name="cgpa"
+//                 value={profile.cgpa}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 10,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<Percent fontSize="large" />}
+//                 label="Overall Percentage"
+//                 name="percentage"
+//                 value={profile.percentage}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 100,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<School fontSize="large" />}
+//                 label="10th Percentage"
+//                 name="tenthPercentage"
+//                 value={profile.tenthPercentage}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 100,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<School fontSize="large" />}
+//                 label="12th Percentage"
+//                 name="twelfthPercentage"
+//                 value={profile.twelfthPercentage}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   max: 100,
+//                   step: 0.01,
+//                 }}
+//               />
+
+//               <ProfileField
+//                 icon={<AssignmentInd fontSize="large" />}
+//                 label="Backlogs"
+//                 name="backlogs"
+//                 value={profile.backlogs}
+//                 type="number"
+//                 inputProps={{
+//                   min: 0,
+//                   step: 1,
+//                 }}
+//               />
+//             </Grid>
+
+//             {/* UPDATE AND CANCEL */}
+
+//             {editing && (
+//               <Stack
+//                 direction={{ xs: "column", sm: "row" }}
+//                 justifyContent="flex-end"
+//                 spacing={2}
+//                 mt={3}
+//               >
+//                 <Button
+//                   type="submit"
+//                   variant="contained"
+//                   disabled={saving}
+//                   startIcon={
+//                     saving ? (
+//                       <CircularProgress size={18} color="inherit" />
+//                     ) : (
+//                       <Save />
+//                     )
+//                   }
+//                   sx={{
+//                     px: 3,
+//                     py: 1.2,
+//                     borderRadius: 2.5,
+//                     textTransform: "none",
+//                     fontWeight: 700,
+//                     bgcolor: "#2563EB",
+//                   }}
+//                 >
+//                   {saving ? "Updating..." : "Update Details"}
+//                 </Button>
+
+//                 <Button
+//                   variant="text"
+//                   startIcon={<Close />}
+//                   onClick={handleCancel}
+//                   disabled={saving}
+//                   sx={{
+//                     color: "#64748B",
+//                     fontWeight: 700,
+//                     textTransform: "none",
+//                   }}
+//                 >
+//                   Cancel
+//                 </Button>
+//               </Stack>
+//             )}
+//           </Box>
+//         </Paper>
+
+//         {/* RESUME COMPONENT */}
+//         {/* RESUME MANAGEMENT */}
+
+// <Card
+//   elevation={3}
+//   sx={{
+//     mt: 3,
+//     borderRadius: 4,
+//     backgroundColor: "#FFFFFF",
+//   }}
+// >
+//   <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+//     <Typography
+//       variant="h5"
+//       fontWeight={800}
+//       color="#101828"
+//       mb={1}
+//     >
+//       Resume Management
+//     </Typography>
+
+//     <Typography color="text.secondary" mb={3}>
+//       Upload, view and download your resume in PDF format.
+//       Maximum file size: 2 MB.
+//     </Typography>
+
+//     {profile.resume &&
+//     (typeof profile.resume === "string"
+//       ? profile.resume
+//       : profile.resume?.url) ? (
+//       <Stack
+//         direction={{ xs: "column", sm: "row" }}
+//         spacing={2}
+//         mb={3}
+//       >
+//         <Button
+//           variant="outlined"
+//           onClick={() =>
+//             openResume("me").catch((err) =>
+//               toast.error(err.message || "Unable to view resume.")
+//             )
+//           }
+//         >
+//           View Resume
+//         </Button>
+
+//         <Button
+//           variant="contained"
+//           onClick={() =>
+//             openResume("me", {
+//               download: true,
+//               fileName: `${profile.name || "resume"}_${profile.rollNumber || ""}.pdf`,
+//             }).catch((err) =>
+//               toast.error(err.message || "Unable to download resume.")
+//             )
+//           }
+//         >
+//           Download Resume
+//         </Button>
+//       </Stack>
+//     ) : (
+//       <Typography color="text.secondary" mb={2}>
+//         No resume uploaded yet.
+//       </Typography>
+//     )}
+
+   
+
+// <Button
+//   variant="contained"
+//   component="label"
+//   disabled={saving}
+//   sx={{
+//     borderRadius: 2,
+//     textTransform: "none",
+//     fontWeight: 700,
+//   }}
+// >
+//   Upload Resume
+
+//   <input
+//     hidden
+//     type="file"
+//     accept=".pdf,application/pdf"
+//     onChange={async (e) => {
+//       const file = e.target.files?.[0];
+
+//       if (!file) return;
+
+//       if (
+//         file.type !== "application/pdf" ||
+//         !file.name.toLowerCase().endsWith(".pdf")
+//       ) {
+//         toast.error("Please select a valid PDF file.");
+//         e.target.value = "";
+//         return;
+//       }
+
+//       if (file.size > 2 * 1024 * 1024) {
+//         toast.error("Resume size must not exceed 2 MB.");
+//         e.target.value = "";
+//         return;
+//       }
+
+//       try {
+//         setSaving(true);
+
+//         const formData = new FormData();
+//         formData.append("resume", file);
+
+//         // IMPORTANT: POST, not PUT
+//         const response = await API.post(
+//           "/students/me/resume",
+//           formData
+//         );
+
+//         const uploadedResume = response.data?.resume;
+        
+
+//         if (!uploadedResume) {
+//           throw new Error("Resume URL was not returned by server.");
+//         }
+
+//         setProfile((prev) => ({
+//           ...prev,
+//           resume: uploadedResume,
+//         }));
+
+//         setOriginalProfile((prev) => ({
+//           ...prev,
+//           resume: uploadedResume,
+//         }));
+
+//         toast.success("Resume uploaded successfully!");
+
+//       } catch (error) {
+//         console.error("Resume upload error:", error);
+
+//         toast.error(
+//           error.response?.data?.message ||
+//           error.message ||
+//           "Resume upload failed."
+//         );
+//       } finally {
+//         setSaving(false);
+//         e.target.value = "";
+//       }
+//     }}
+//   />
+// </Button>
+
+//   </CardContent>
+// </Card>
+
+       
+//       </Box>
+//     </Box>
+//   );
+// };
+
+// export default Profile;
 import React, { useCallback, useEffect, useState } from "react";
 
 import {
   Box,
   Paper,
+  Card,
+  CardContent,
   Typography,
   TextField,
   Button,
@@ -1847,7 +3699,6 @@ import {
   Avatar,
   LinearProgress,
   CircularProgress,
-  Chip,
   Divider,
 } from "@mui/material";
 
@@ -1855,9 +3706,6 @@ import {
   Person,
   School,
   Save,
-  UploadFile,
-  Download,
-  Refresh,
   AssignmentInd,
   Edit,
   Email,
@@ -1866,41 +3714,13 @@ import {
   CalendarMonth,
   Percent,
   Business,
-  Description,
-  CheckCircle,
-  Work,
   Close,
 } from "@mui/icons-material";
 
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-// ================= API CONFIGURATION =================
-
-const API_URL = "http://localhost:8080/api/students/me";
-const RESUME_API = "http://localhost:8080/api/students/me/resume";
-
-// ================= AUTH TOKEN =================
-
-const getToken = () => {
-  let loggedUser = {};
-
-  try {
-    loggedUser = JSON.parse(
-      localStorage.getItem("loggedUser") || "{}"
-    );
-  } catch {
-    loggedUser = {};
-  }
-
-  return (
-    localStorage.getItem("token") ||
-    localStorage.getItem("accessToken") ||
-    loggedUser.token ||
-    loggedUser.accessToken ||
-    ""
-  );
-};
+import API, { openResume } from "../../api/api.js";
 
 // ================= EMPTY PROFILE =================
 
@@ -1923,7 +3743,83 @@ const initialProfile = {
   profileCompletion: 0,
 };
 
-// ================= COMPONENT =================
+// ================= RESPONSE HELPER =================
+
+const getProfileData = (data) => {
+  return data?.profile || data?.student || data;
+};
+
+// ================= PROFILE FIELD =================
+// Defined OUTSIDE Profile so it is not re-created on every render
+// (this fixes the input losing focus after each keystroke).
+
+const ProfileField = ({
+  icon,
+  label,
+  name,
+  value,
+  type = "text",
+  inputProps = {},
+  editing,
+  onChange,
+}) => (
+  <Grid item xs={12} sm={6} md={4}>
+    <Box
+      sx={{
+        minHeight: 75,
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        gap: 1.5,
+        p: 1.8,
+        borderRadius: 3,
+        border: "1px solid #D5DDE5",
+        background: editing ? "#FFFFFF" : "#F8FAFC",
+        transition: "all 0.2s",
+        "&:hover": {
+          borderColor: "#2563EB",
+          boxShadow: "0 3px 12px rgba(37,99,235,0.08)",
+        },
+      }}
+    >
+      <Box sx={{ color: "#64748B", display: "flex", alignItems: "center" }}>
+        {icon}
+      </Box>
+
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography variant="body2" color="#64748B" fontSize={13}>
+          {label}
+        </Typography>
+
+        {editing ? (
+          <TextField
+            fullWidth
+            size="small"
+            variant="standard"
+            type={type}
+            name={name}
+            value={value ?? ""}
+            onChange={onChange}
+            inputProps={inputProps}
+          />
+        ) : (
+          <Typography
+            fontWeight={500}
+            fontSize={14}
+            color="#172033"
+            sx={{ overflowWrap: "anywhere" }}
+          >
+            {value !== "" && value !== null && value !== undefined
+              ? value
+              : "Not added"}
+          </Typography>
+        )}
+      </Box>
+    </Box>
+  </Grid>
+);
+
+// ================= PROFILE COMPONENT =================
 
 const Profile = () => {
   const [profile, setProfile] = useState(initialProfile);
@@ -1934,44 +3830,14 @@ const Profile = () => {
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  const [resumeFile, setResumeFile] = useState(null);
-
-  // ================= RESPONSE HANDLER =================
-
-  const getResponseData = async (response) => {
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || `Request failed (${response.status})`
-      );
-    }
-
-    return data;
-  };
-
   // ================= GET PROFILE =================
 
   const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
 
-      const token = getToken();
-
-      if (!token) {
-        throw new Error(
-          "Authentication token not found. Please login again."
-        );
-      }
-
-      const response = await fetch(API_URL, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await getResponseData(response);
+      const response = await API.get("/students/me");
+      const data = getProfileData(response.data);
 
       const updatedProfile = {
         ...initialProfile,
@@ -1987,9 +3853,10 @@ const Profile = () => {
 
       setProfile(updatedProfile);
       setOriginalProfile(updatedProfile);
-
-    } catch (err) {
-      toast.error(err.message || "Unable to load profile.");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Unable to load student profile."
+      );
     } finally {
       setLoading(false);
     }
@@ -2010,17 +3877,15 @@ const Profile = () => {
     }));
   };
 
-  // ================= EDIT DETAILS =================
+  // ================= EDIT / CANCEL =================
 
   const handleEdit = () => {
     setOriginalProfile({ ...profile });
     setEditing(true);
   };
 
-  // ================= CANCEL EDIT =================
-
   const handleCancel = () => {
-    setProfile(originalProfile);
+    setProfile({ ...originalProfile });
     setEditing(false);
   };
 
@@ -2032,14 +3897,8 @@ const Profile = () => {
     try {
       setSaving(true);
 
-      const token = getToken();
-
-      if (!token) {
-        throw new Error("Please login again.");
-      }
-
       const payload = {
-        name: profile.name,
+        name: profile.name.trim(),
         rollNumber: profile.rollNumber,
         phone: profile.phone,
         department: profile.department,
@@ -2052,16 +3911,8 @@ const Profile = () => {
         backlogs: profile.backlogs,
       };
 
-      const response = await fetch(API_URL, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await getResponseData(response);
+      const response = await API.put("/students/me", payload);
+      const data = getProfileData(response.data);
 
       const updatedProfile = {
         ...profile,
@@ -2072,183 +3923,98 @@ const Profile = () => {
       setOriginalProfile(updatedProfile);
       setEditing(false);
 
-      toast.success("Profile updated successfully!", {
-        position: "top-right",
-        autoClose: 3000,
-      });
-
-    } catch (err) {
-      toast.error(err.message || "Failed to update profile.");
+      toast.success("Profile updated successfully!");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to update profile."
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  // ================= SELECT RESUME =================
+  // ================= RESUME UPLOAD =================
 
-  const handleResumeChange = (e) => {
+  const handleResumeUpload = async (e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
-    if (file.type !== "application/pdf") {
-      toast.error("Only PDF resume files are allowed.");
+    // Accept if MIME type OR extension says PDF.
+    // file.type can be empty/different on some browsers and Windows systems.
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPdf) {
+      toast.error("Please select a valid PDF file.");
       e.target.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Resume size must be less than 5 MB.");
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Resume size must not exceed 2 MB.");
       e.target.value = "";
-      return;
-    }
-
-    setResumeFile(file);
-  };
-
-  // ================= UPLOAD RESUME =================
-
-  const handleResumeUpload = async () => {
-    if (!resumeFile) {
-      toast.error("Please select a PDF resume first.");
       return;
     }
 
     try {
       setUploading(true);
 
-      const token = getToken();
+      const formData = new FormData();
+      formData.append("resume", file); // must match upload.single("resume")
 
-      if (!token) {
-        throw new Error("Please login again.");
+      // POST (not PUT). Do NOT set Content-Type manually: the browser adds
+      // the multipart boundary itself. See api.js interceptor note below.
+      
+      const response = await API.post("/students/me/resume", formData, {
+  headers: { "Content-Type": "multipart/form-data" },
+});
+
+      const uploadedResume = response.data?.resume;
+
+      if (!uploadedResume) {
+        throw new Error("Resume was not returned by server.");
       }
 
-      const formData = new FormData();
-
-      formData.append("resume", resumeFile);
-
-      const response = await fetch(RESUME_API, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-
-      const data = await getResponseData(response);
+      const newCompletion = response.data?.profileCompletion;
 
       setProfile((prev) => ({
         ...prev,
-        ...data,
+        resume: uploadedResume,
+        profileCompletion: newCompletion ?? prev.profileCompletion,
       }));
 
-      setResumeFile(null);
+      setOriginalProfile((prev) => ({
+        ...prev,
+        resume: uploadedResume,
+        profileCompletion: newCompletion ?? prev.profileCompletion,
+      }));
 
       toast.success("Resume uploaded successfully!");
+    } catch (error) {
+      console.error("Resume upload error:", error);
 
-    } catch (err) {
-      toast.error(err.message || "Resume upload failed.");
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Resume upload failed."
+      );
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
-  // ================= RESUME URL =================
+  // ================= EMAIL =================
 
-  const getResumeUrl = () => {
-    if (!profile.resume) return "";
-
-    if (profile.resume.startsWith("http")) {
-      return profile.resume;
+  const getEmail = () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("loggedUser") || "{}");
+      return user.email || "Student Account";
+    } catch {
+      return "Student Account";
     }
-
-    return `http://localhost:8080${
-      profile.resume.startsWith("/") ? "" : "/"
-    }${profile.resume}`;
   };
-
-  // ================= PROFILE FIELD COMPONENT =================
-
-  const ProfileField = ({
-    icon,
-    label,
-    name,
-    value,
-    type = "text",
-    placeholder = "",
-    inputProps = {},
-  }) => (
-    <Grid item xs={12} sm={6} md={4}>
-      <Box
-        sx={{
-          minHeight: 75,
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          gap: 1.5,
-          p: 1.8,
-          borderRadius: 3,
-          border: "1px solid #D5DDE5",
-          background: editing ? "#FFFFFF" : "#F8FAFC",
-          transition: "all 0.2s",
-          "&:hover": {
-            borderColor: "#2563EB",
-            boxShadow: "0 3px 12px rgba(37,99,235,0.08)",
-          },
-        }}
-      >
-        <Box
-          sx={{
-            color: "#64748B",
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          {icon}
-        </Box>
-
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            variant="body2"
-            color="#64748B"
-            fontSize={13}
-          >
-            {label}
-          </Typography>
-
-          {editing ? (
-            <TextField
-              fullWidth
-              size="small"
-              variant="standard"
-              type={type}
-              name={name}
-              value={value ?? ""}
-              onChange={handleChange}
-              placeholder={placeholder}
-              InputProps={{
-                disableUnderline: false,
-              }}
-              inputProps={inputProps}
-            />
-          ) : (
-            <Typography
-              fontWeight={500}
-              fontSize={14}
-              color="#172033"
-              sx={{
-                overflowWrap: "anywhere",
-              }}
-            >
-              {value !== "" && value !== null && value !== undefined
-                ? value
-                : "Not added"}
-            </Typography>
-          )}
-        </Box>
-      </Box>
-    </Grid>
-  );
 
   // ================= LOADING =================
 
@@ -2265,11 +4031,8 @@ const Profile = () => {
         }}
       >
         <CircularProgress />
-        <Typography color="text.secondary">
-          Loading your profile...
-        </Typography>
-
-        <ToastContainer />
+        <Typography color="text.secondary">Loading your profile...</Typography>
+        <ToastContainer position="top-right" />
       </Box>
     );
   }
@@ -2277,6 +4040,13 @@ const Profile = () => {
   const completion = Math.min(
     100,
     Math.max(0, Number(profile.profileCompletion) || 0)
+  );
+
+  const hasResume = Boolean(
+    profile.resume &&
+      (typeof profile.resume === "string"
+        ? profile.resume
+        : profile.resume?.url)
   );
 
   // ================= MAIN UI =================
@@ -2298,8 +4068,6 @@ const Profile = () => {
         theme="colored"
       />
 
-      {/* MAIN PROFILE CONTAINER */}
-
       <Box
         sx={{
           maxWidth: 1450,
@@ -2313,18 +4081,9 @@ const Profile = () => {
       >
         {/* PROFILE HEADER */}
 
-        <Grid
-          container
-          spacing={3}
-          alignItems="center"
-          mb={3}
-        >
+        <Grid container spacing={3} alignItems="center" mb={3}>
           <Grid item xs={12} md={7}>
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={2}
-            >
+            <Stack direction="row" alignItems="center" spacing={2}>
               <Avatar
                 sx={{
                   width: { xs: 75, sm: 95 },
@@ -2350,37 +4109,14 @@ const Profile = () => {
                   {profile.name || "Student Name"}
                 </Typography>
 
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  mt={0.5}
-                >
-                  <Email
-                    sx={{ fontSize: 17, color: "#64748B" }}
-                  />
-
-                  <Typography
-                    variant="body2"
-                    color="#475569"
-                  >
-                    {(() => {
-                      try {
-                        return JSON.parse(
-                          localStorage.getItem("loggedUser") || "{}"
-                        ).email || "Student Account";
-                      } catch {
-                        return "Student Account";
-                      }
-                    })()}
+                <Stack direction="row" spacing={1} alignItems="center" mt={0.5}>
+                  <Email sx={{ fontSize: 17, color: "#64748B" }} />
+                  <Typography variant="body2" color="#475569">
+                    {getEmail()}
                   </Typography>
                 </Stack>
 
-                <Typography
-                  variant="body2"
-                  color="#64748B"
-                  mt={0.5}
-                >
+                <Typography variant="body2" color="#64748B" mt={0.5}>
                   {profile.department || "Department not added"}
                   {" | Roll: "}
                   {profile.rollNumber || "Not added"}
@@ -2389,7 +4125,7 @@ const Profile = () => {
             </Stack>
           </Grid>
 
-          {/* PROFILE COMPLETION CARD */}
+          {/* COMPLETION */}
 
           <Grid item xs={12} md={5}>
             <Paper
@@ -2397,27 +4133,14 @@ const Profile = () => {
               sx={{
                 p: 2.5,
                 borderRadius: 3,
-                Width: "90%",
+                width: "100%",
                 background: "rgba(255,255,255,0.78)",
                 border: "1px solid #E2E8F0",
               }}
             >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={1}
-                gap={1}
-              >
-                <Typography
-                  fontWeight={700}
-                  fontSize={18}
-                >
-                  Profile Completion: {completion}%
-                </Typography>
-
-
-              </Stack>
+              <Typography fontWeight={700} fontSize={18} mb={1}>
+                Profile Completion: {completion}%
+              </Typography>
 
               <LinearProgress
                 variant="determinate"
@@ -2428,31 +4151,16 @@ const Profile = () => {
                   bgcolor: "#DCE4ED",
                   "& .MuiLinearProgress-bar": {
                     borderRadius: 5,
-                    background:
-                      "linear-gradient(90deg,#2563EB,#10B981)",
+                    background: "linear-gradient(90deg,#2563EB,#10B981)",
                   },
                 }}
               />
 
-              <Stack
-                direction="row"
-                alignItems="center"
-                spacing={0.8}
-                mt={1.5}
-              >
-                <CheckCircle
-                  sx={{ fontSize: 18, color: "#10B981" }}
-                />
-
-                <Typography
-                  variant="body2"
-                  color="#475569"
-                >
-                  {completion >= 80
-                    ? "Profile is almost complete"
-                    : "Complete your profile for better opportunities"}
-                </Typography>
-              </Stack>
+              <Typography variant="body2" color="#475569" mt={1.5}>
+                {completion >= 80
+                  ? "Profile is almost complete"
+                  : "Complete your profile for better opportunities"}
+              </Typography>
             </Paper>
           </Grid>
         </Grid>
@@ -2478,8 +4186,6 @@ const Profile = () => {
             mb: 3,
           }}
         >
-          {/* SECTION HEADER */}
-
           <Stack
             direction={{ xs: "column", sm: "row" }}
             justifyContent="space-between"
@@ -2487,11 +4193,7 @@ const Profile = () => {
             spacing={2}
             mb={3}
           >
-            <Typography
-              variant="h5"
-              fontWeight={800}
-              color="#101828"
-            >
+            <Typography variant="h5" fontWeight={800}>
               Edit Details
             </Typography>
 
@@ -2515,18 +4217,15 @@ const Profile = () => {
 
           <Divider sx={{ mb: 3 }} />
 
-          <Box
-            component="form"
-            onSubmit={handleSubmit}
-          >
+          <Box component="form" onSubmit={handleSubmit}>
             <Grid container spacing={2}>
-              {/* PERSONAL DETAILS */}
-
               <ProfileField
                 icon={<Person fontSize="large" />}
                 label="Full Name"
                 name="name"
                 value={profile.name}
+                editing={editing}
+                onChange={handleChange}
               />
 
               <ProfileField
@@ -2534,6 +4233,8 @@ const Profile = () => {
                 label="Roll Number"
                 name="rollNumber"
                 value={profile.rollNumber}
+                editing={editing}
+                onChange={handleChange}
                 inputProps={{
                   maxLength: 11,
                   inputMode: "numeric",
@@ -2546,6 +4247,9 @@ const Profile = () => {
                 label="Phone Number"
                 name="phone"
                 value={profile.phone}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ maxLength: 10 }}
               />
 
               <ProfileField
@@ -2553,6 +4257,8 @@ const Profile = () => {
                 label="Degree"
                 name="degree"
                 value={profile.degree}
+                editing={editing}
+                onChange={handleChange}
               />
 
               <ProfileField
@@ -2560,9 +4266,9 @@ const Profile = () => {
                 label="Department"
                 name="department"
                 value={profile.department}
+                editing={editing}
+                onChange={handleChange}
               />
-
-              {/* ACADEMIC DETAILS */}
 
               <ProfileField
                 icon={<CalendarMonth fontSize="large" />}
@@ -2570,6 +4276,8 @@ const Profile = () => {
                 name="passingYear"
                 value={profile.passingYear}
                 type="number"
+                editing={editing}
+                onChange={handleChange}
               />
 
               <ProfileField
@@ -2578,11 +4286,9 @@ const Profile = () => {
                 name="cgpa"
                 value={profile.cgpa}
                 type="number"
-                inputProps={{
-                  min: 0,
-                  max: 10,
-                  step: 0.01,
-                }}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ min: 0, max: 10, step: 0.01 }}
               />
 
               <ProfileField
@@ -2591,11 +4297,9 @@ const Profile = () => {
                 name="percentage"
                 value={profile.percentage}
                 type="number"
-                inputProps={{
-                  min: 0,
-                  max: 100,
-                  step: 0.01,
-                }}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ min: 0, max: 100, step: 0.01 }}
               />
 
               <ProfileField
@@ -2604,11 +4308,9 @@ const Profile = () => {
                 name="tenthPercentage"
                 value={profile.tenthPercentage}
                 type="number"
-                inputProps={{
-                  min: 0,
-                  max: 100,
-                  step: 0.01,
-                }}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ min: 0, max: 100, step: 0.01 }}
               />
 
               <ProfileField
@@ -2617,11 +4319,9 @@ const Profile = () => {
                 name="twelfthPercentage"
                 value={profile.twelfthPercentage}
                 type="number"
-                inputProps={{
-                  min: 0,
-                  max: 100,
-                  step: 0.01,
-                }}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ min: 0, max: 100, step: 0.01 }}
               />
 
               <ProfileField
@@ -2630,14 +4330,13 @@ const Profile = () => {
                 name="backlogs"
                 value={profile.backlogs}
                 type="number"
-                inputProps={{
-                  min: 0,
-                  step: 1,
-                }}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ min: 0, step: 1 }}
               />
             </Grid>
 
-            {/* UPDATE / CANCEL BUTTONS */}
+            {/* UPDATE AND CANCEL */}
 
             {editing && (
               <Stack
@@ -2652,10 +4351,7 @@ const Profile = () => {
                   disabled={saving}
                   startIcon={
                     saving ? (
-                      <CircularProgress
-                        size={18}
-                        color="inherit"
-                      />
+                      <CircularProgress size={18} color="inherit" />
                     ) : (
                       <Save />
                     )
@@ -2667,9 +4363,6 @@ const Profile = () => {
                     textTransform: "none",
                     fontWeight: 700,
                     bgcolor: "#2563EB",
-                    "&:hover": {
-                      bgcolor: "#1D4ED8",
-                    },
                   }}
                 >
                   {saving ? "Updating..." : "Update Details"}
@@ -2693,149 +4386,91 @@ const Profile = () => {
           </Box>
         </Paper>
 
-
         {/* RESUME MANAGEMENT */}
 
-        <Paper
+        <Card
           elevation={3}
           sx={{
-            p: { xs: 2, sm: 3 },
+            mt: 3,
             borderRadius: 4,
+            backgroundColor: "#FFFFFF",
           }}
         >
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1}
-            mb={2}
-          >
-            <UploadFile color="primary" />
-
-            <Typography
-              variant="h5"
-              fontWeight={800}
-            >
+          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Typography variant="h5" fontWeight={800} color="#101828" mb={1}>
               Resume Management
             </Typography>
-          </Stack>
 
-          <Divider sx={{ mb: 3 }} />
+            <Typography color="text.secondary" mb={3}>
+              Upload, view and download your resume in PDF format. Maximum file
+              size: 2 MB.
+            </Typography>
 
-          <Box
-            sx={{
-              p: 2,
-              border: "1px dashed #94A3B8",
-              borderRadius: 3,
-              bgcolor: "#F8FAFC",
-            }}
-          >
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              alignItems={{ xs: "stretch", sm: "center" }}
-              spacing={2}
-            >
-              <Description
-                sx={{
-                  fontSize: 38,
-                  color: "#64748B",
-                }}
-              />
-
-              <Box flex={1}>
-                <Typography fontWeight={700}>
-                  {resumeFile
-                    ? resumeFile.name
-                    : profile.resume
-                    ? "Resume uploaded successfully"
-                    : "No resume uploaded"}
-                </Typography>
-
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  PDF format only • Maximum size 5 MB
-                </Typography>
-              </Box>
-
-              {profile.resume && (
-                <Chip
-                  icon={<CheckCircle />}
-                  label="Uploaded"
-                  color="success"
+            {hasResume ? (
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={2} mb={3}>
+                <Button
                   variant="outlined"
-                />
-              )}
-            </Stack>
-          </Box>
+                  onClick={() =>
+                    openResume("me").catch((err) =>
+                      toast.error(err.message || "Unable to view resume.")
+                    )
+                  }
+                >
+                  View Resume
+                </Button>
 
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            mt={3}
-          >
-            <Button
-              component="label"
-              variant="outlined"
-              startIcon={<UploadFile />}
-              sx={{
-                borderRadius: 2.5,
-                textTransform: "none",
-                fontWeight: 700,
-              }}
-            >
-              Choose PDF Resume
-
-              <input
-                type="file"
-                hidden
-                accept="application/pdf,.pdf"
-                onChange={handleResumeChange}
-              />
-            </Button>
+                <Button
+                  variant="contained"
+                  onClick={() =>
+                    openResume("me", {
+                      download: true,
+                      fileName: `${profile.name || "resume"}_${
+                        profile.rollNumber || ""
+                      }.pdf`,
+                    }).catch((err) =>
+                      toast.error(err.message || "Unable to download resume.")
+                    )
+                  }
+                >
+                  Download Resume
+                </Button>
+              </Stack>
+            ) : (
+              <Typography color="text.secondary" mb={2}>
+                No resume uploaded yet.
+              </Typography>
+            )}
 
             <Button
               variant="contained"
+              component="label"
+              disabled={uploading}
               startIcon={
                 uploading ? (
-                  <CircularProgress
-                    size={18}
-                    color="inherit"
-                  />
-                ) : (
-                  <UploadFile />
-                )
+                  <CircularProgress size={18} color="inherit" />
+                ) : null
               }
-              onClick={handleResumeUpload}
-              disabled={!resumeFile || uploading}
               sx={{
-                borderRadius: 2.5,
+                borderRadius: 2,
                 textTransform: "none",
                 fontWeight: 700,
               }}
             >
-              {uploading ? "Uploading..." : "Upload Resume"}
-            </Button>
+              {uploading
+                ? "Uploading..."
+                : hasResume
+                ? "Update Resume"
+                : "Upload Resume"}
 
-            {profile.resume && (
-              <Button
-                component="a"
-                href={getResumeUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outlined"
-                startIcon={<Download />}
-                sx={{
-                  borderRadius: 2.5,
-                  textTransform: "none",
-                  fontWeight: 700,
-                }}
-              >
-                View / Download Resume
-              </Button>
-            )}
-          </Stack>
-        </Paper>
+              <input
+                hidden
+                type="file"
+                accept=".pdf,application/pdf"
+                onChange={handleResumeUpload}
+              />
+            </Button>
+          </CardContent>
+        </Card>
       </Box>
     </Box>
   );

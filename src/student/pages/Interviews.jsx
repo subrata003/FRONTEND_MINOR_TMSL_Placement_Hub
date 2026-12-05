@@ -676,7 +676,12 @@
 // }
 
 import React, { useEffect, useState, useCallback } from "react";
-import API from "../../api/api.js";
+import {
+  getAllInterviews,
+  getMyInterviews,
+  scheduleInterview,
+  cancelInterview,
+} from "../../api/api";
 
 import {
   Box,
@@ -755,7 +760,8 @@ const initialForm = {
 };
 
 export default function Interviews() {
-  const role = getUserRole();
+  let role = getUserRole();
+  console.log("User Role:", role);
   const isAdmin = role === "admin";
 
   const [interviews, setInterviews] = useState([]);
@@ -771,35 +777,44 @@ export default function Interviews() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  // console.log("interviews", interviews);
 
   // FETCH INTERVIEWS
-  const fetchInterviews = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+  console.log("isAdmin", isAdmin);
+const fetchInterviews = useCallback(async () => {
+  try {
+    setLoading(true);
+    setError("");
 
-      const endpoint = isAdmin
-        ? "/interviews"
-        : "/interviews/my";
+    const response = isAdmin
+      ? await getAllInterviews()
+      : await getMyInterviews();
 
-      const response = await API.get(endpoint);
+    console.log("Role:", role);
+    console.log("Is Admin:", isAdmin);
+    console.log("Interview Data:", response.data);
 
-      setInterviews(
-        Array.isArray(response.data)
-          ? response.data
-          : []
-      );
-    } catch (err) {
-      console.error("Interview API Error:", err);
+    const data = response.data;
 
-      setError(
-        err.response?.data?.message ||
-          "Unable to load interviews."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [isAdmin]);
+    setInterviews(
+      Array.isArray(data)
+        ? data
+        : data.interviews || []
+    );
+
+  } catch (err) {
+    console.error("Interview Error:", err);
+
+    setInterviews([]);
+
+    setError(
+      err.response?.data?.message ||
+      "Unable to load interviews."
+    );
+  } finally {
+    setLoading(false);
+  }
+}, [isAdmin, role]);
 
   useEffect(() => {
     fetchInterviews();
