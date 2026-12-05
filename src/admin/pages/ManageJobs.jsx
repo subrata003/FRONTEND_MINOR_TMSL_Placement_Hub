@@ -1376,6 +1376,16 @@
 
 import React, { useEffect, useState } from "react";
 
+
+import {
+  // Close as CloseIcon,
+  Business,
+  Work,
+  School,
+  Assignment,
+  Groups,
+} from "@mui/icons-material";
+
 import {
   Box,
   Button,
@@ -1542,6 +1552,24 @@ const ManageJobs = () => {
     setOpen(true);
   };
 
+
+  //////
+  const departments = [
+  "Engineering",
+  "Management",
+  "Computer Applications",
+  "Civil Engineering",
+  "Information Technology",
+];
+
+const branches = [
+  "CSE",
+  "MCA",
+  "Civil",
+  "IT",
+  "BCA",
+];
+// 
   // ================= CLOSE FORM =================
 
   const handleCloseForm = () => {
@@ -2277,7 +2305,8 @@ const dialogInputStyle = {
 
       {/* ================= ADD / EDIT JOB DIALOG ================= */}
 
-      
+{/*  */}
+
 <Dialog
   open={open}
   onClose={handleCloseForm}
@@ -2287,37 +2316,32 @@ const dialogInputStyle = {
     sx: {
       borderRadius: 3,
       overflow: "hidden",
-      boxShadow: "0 15px 45px rgba(0,0,0,0.15)",
+      boxShadow: "0 15px 45px rgba(30,64,175,0.15)",
     },
   }}
 >
   {/* HEADER */}
-
   <DialogTitle
     sx={{
       px: 3,
       py: 2.5,
-      
-      color: "#1f0505",
+      color: "#fff",
+      background: "linear-gradient(135deg, #1565C0, #3949AB)",
     }}
   >
-    <Stack
-      direction="row"
-      justifyContent="space-between"
-      alignItems="center"
-    >
+    <Stack direction="row" justifyContent="space-between" alignItems="center">
       <Box>
-        <Typography variant="h6" fontWeight={700}>
-          {editId ? "Edit Job Details" : "Create New Job"}
-        </Typography>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Work />
+          <Typography variant="h6" fontWeight={700}>
+            {editId ? "Edit Job Details" : "Create New Job"}
+          </Typography>
+        </Stack>
 
-        <Typography
-          variant="body2"
-          sx={{ color: "#E0E5FF", mt: 0.5 }}
-        >
+        <Typography variant="body2" sx={{ color: "#E3F2FD", mt: 0.5 }}>
           {editId
             ? "Update job information and eligibility criteria"
-            : "Add a new placement opportunity for students"}
+            : "Create a new placement opportunity for students"}
         </Typography>
       </Box>
 
@@ -2328,7 +2352,7 @@ const dialogInputStyle = {
           color: "#fff",
           backgroundColor: "rgba(255,255,255,0.15)",
           "&:hover": {
-            backgroundColor: "rgba(255,255,255,0.25)",
+            backgroundColor: "rgba(255,255,255,0.3)",
           },
         }}
       >
@@ -2338,40 +2362,35 @@ const dialogInputStyle = {
   </DialogTitle>
 
   {/* FORM CONTENT */}
-
   <DialogContent
     sx={{
       p: { xs: 2, sm: 3 },
-      backgroundColor: "#F8F9FC",
+      backgroundColor: "#F7F9FE",
     }}
   >
     <Grid container spacing={2.5} sx={{ mt: 0.2 }}>
 
       {/* COMPANY INFORMATION */}
-
       <Grid item xs={12}>
-        <Typography
-          fontWeight={700}
-          fontSize={15}
-          color="#303F9F"
-          mb={0.5}
-        >
-          Company Information
-        </Typography>
-
-        <Divider />
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Business color="primary" />
+          <Typography fontWeight={700} color="#1E40AF">
+            Company Information
+          </Typography>
+        </Stack>
+        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12}>
         <TextField
           select
           fullWidth
+          size="small"
           label="Select Company"
           name="company"
           value={form.company}
           onChange={handleChange}
           required
-          size="small"
           sx={dialogInputStyle}
         >
           {companies.map((company) => (
@@ -2383,18 +2402,14 @@ const dialogInputStyle = {
       </Grid>
 
       {/* JOB DETAILS */}
-
       <Grid item xs={12}>
-        <Typography
-          fontWeight={700}
-          fontSize={15}
-          color="#303F9F"
-          mb={0.5}
-        >
-          Job Details
-        </Typography>
-
-        <Divider />
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Work color="primary" />
+          <Typography fontWeight={700} color="#1E40AF">
+            Job Details
+          </Typography>
+        </Stack>
+        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12} sm={6}>
@@ -2449,9 +2464,7 @@ const dialogInputStyle = {
         >
           <MenuItem value="Full-time">Full-time</MenuItem>
           <MenuItem value="Internship">Internship</MenuItem>
-          <MenuItem value="Internship + PPO">
-            Internship + PPO
-          </MenuItem>
+          <MenuItem value="Internship + PPO">Internship + PPO</MenuItem>
         </TextField>
       </Grid>
 
@@ -2469,19 +2482,79 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      {/* ELIGIBILITY */}
-
+      {/* DEPARTMENT AND BRANCH */}
       <Grid item xs={12}>
-        <Typography
-          fontWeight={700}
-          fontSize={15}
-          color="#303F9F"
-          mb={0.5}
-        >
-          Student Eligibility Criteria
-        </Typography>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Groups color="primary" />
+          <Typography fontWeight={700} color="#1E40AF">
+            Department & Branch Eligibility
+          </Typography>
+        </Stack>
+        <Divider sx={{ mt: 1 }} />
+      </Grid>
 
-        <Divider />
+      <Grid item xs={12} sm={6}>
+        <TextField
+          select
+          fullWidth
+          size="small"
+          label="Department"
+          name="department"
+          value={form.department || ""}
+          onChange={handleChange}
+          sx={dialogInputStyle}
+        >
+          {departments.map((department) => (
+            <MenuItem key={department} value={department}>
+              {department}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Grid>
+
+      <Grid item xs={12} sm={6}>
+        <TextField
+          select
+          fullWidth
+          size="small"
+          label="Eligible Branches"
+          name="branches"
+          value={form.branches || []}
+          onChange={handleChange}
+          SelectProps={{
+            multiple: true,
+            renderValue: (selected) => (
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                {selected.map((branch) => (
+                  <Chip
+                    key={branch}
+                    label={branch}
+                    size="small"
+                    color="primary"
+                  />
+                ))}
+              </Box>
+            ),
+          }}
+          sx={dialogInputStyle}
+        >
+          {branches.map((branch) => (
+            <MenuItem key={branch} value={branch}>
+              {branch}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Grid>
+
+      {/* ELIGIBILITY */}
+      <Grid item xs={12}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <School color="primary" />
+          <Typography fontWeight={700} color="#1E40AF">
+            Academic Eligibility Criteria
+          </Typography>
+        </Stack>
+        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12} sm={6}>
@@ -2541,18 +2614,14 @@ const dialogInputStyle = {
       </Grid>
 
       {/* APPLICATION SETTINGS */}
-
       <Grid item xs={12}>
-        <Typography
-          fontWeight={700}
-          fontSize={15}
-          color="#303F9F"
-          mb={0.5}
-        >
-          Application Settings
-        </Typography>
-
-        <Divider />
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Assignment color="primary" />
+          <Typography fontWeight={700} color="#1E40AF">
+            Application Settings
+          </Typography>
+        </Stack>
+        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12} sm={6}>
@@ -2590,12 +2659,11 @@ const dialogInputStyle = {
   </DialogContent>
 
   {/* FOOTER */}
-
   <DialogActions
     sx={{
       px: 3,
       py: 2,
-      borderTop: "1px solid #E8EAF0",
+      borderTop: "1px solid #E5EAF5",
       backgroundColor: "#fff",
       gap: 1,
     }}
@@ -2624,14 +2692,14 @@ const dialogInputStyle = {
         !form.deadline
       }
       sx={{
-        backgroundColor: "#4055C8",
+        background: "linear-gradient(135deg, #1565C0, #3949AB)",
         borderRadius: 2,
         textTransform: "none",
         px: 3,
         fontWeight: 600,
         boxShadow: "none",
         "&:hover": {
-          backgroundColor: "#3045B5",
+          background: "#283593",
           boxShadow: "none",
         },
       }}
@@ -2644,6 +2712,7 @@ const dialogInputStyle = {
     </Button>
   </DialogActions>
 </Dialog>
+
 
 
       {/* ================= CONFIRMATION DIALOG ================= */}
