@@ -2317,19 +2317,21 @@ const dialogInputStyle = {
       borderRadius: 3,
       overflow: "hidden",
       boxShadow: "0 15px 45px rgba(30,64,175,0.15)",
+      display: "flex",
+     
     },
   }}
 >
   {/* HEADER */}
   <DialogTitle
     sx={{
-      px: 3,
-      py: 2.5,
+     
       color: "#fff",
       background: "linear-gradient(135deg, #1565C0, #3949AB)",
+      
     }}
   >
-    <Stack direction="row" justifyContent="space-between" alignItems="center">
+    <Stack direction="row" sx={{ width: "100%" , display: "flex", justifyContent: "space-between", alignItems: "center"}}>
       <Box>
         <Stack direction="row" spacing={1} alignItems="center">
           <Work />
@@ -2364,24 +2366,26 @@ const dialogInputStyle = {
   {/* FORM CONTENT */}
   <DialogContent
     sx={{
-      p: { xs: 2, sm: 3 },
+      p: { xs: 2, sm: 3, md: 2 },
       backgroundColor: "#F7F9FE",
+      // padding:" 24px 32px",
+      
     }}
   >
-    <Grid container spacing={2.5} sx={{ mt: 0.2 }}>
+    <Grid container spacing={4} sx={{ mt: 2}}>
 
       {/* COMPANY INFORMATION */}
       <Grid item xs={12}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Business color="primary" />
+         
           <Typography fontWeight={700} color="#1E40AF">
             Company Information
           </Typography>
         </Stack>
-        <Divider sx={{ mt: 1 }} />
+        
       </Grid>
 
-      <Grid item xs={12}>
+      <Grid item xs={12} sx={{ spacing: 1 , height: "100%" , width:"200px "}}>
         <TextField
           select
           fullWidth
@@ -2391,7 +2395,7 @@ const dialogInputStyle = {
           value={form.company}
           onChange={handleChange}
           required
-          sx={dialogInputStyle}
+          sx={{dialogInputStyle , }}
         >
           {companies.map((company) => (
             <MenuItem key={company._id} value={company._id}>
@@ -2404,12 +2408,10 @@ const dialogInputStyle = {
       {/* JOB DETAILS */}
       <Grid item xs={12}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Work color="primary" />
           <Typography fontWeight={700} color="#1E40AF">
             Job Details
           </Typography>
         </Stack>
-        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12} sm={6}>
@@ -2485,15 +2487,13 @@ const dialogInputStyle = {
       {/* DEPARTMENT AND BRANCH */}
       <Grid item xs={12}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Groups color="primary" />
           <Typography fontWeight={700} color="#1E40AF">
             Department & Branch Eligibility
           </Typography>
         </Stack>
-        <Divider sx={{ mt: 1 }} />
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid item xs={12} sm={6} sx={{ height: "100%" , width:"200px "}}>
         <TextField
           select
           fullWidth
@@ -2512,7 +2512,7 @@ const dialogInputStyle = {
         </TextField>
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid item xs={12} sm={6} sx={{ height: "100%" , width:"200px "}}>
         <TextField
           select
           fullWidth
@@ -2524,7 +2524,7 @@ const dialogInputStyle = {
           SelectProps={{
             multiple: true,
             renderValue: (selected) => (
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5  }}>
                 {selected.map((branch) => (
                   <Chip
                     key={branch}
@@ -2549,12 +2549,10 @@ const dialogInputStyle = {
       {/* ELIGIBILITY */}
       <Grid item xs={12}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <School color="primary" />
           <Typography fontWeight={700} color="#1E40AF">
             Academic Eligibility Criteria
           </Typography>
         </Stack>
-        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12} sm={6}>
@@ -2599,7 +2597,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid item xs={12} sm={6} >
         <TextField
           fullWidth
           size="small"
@@ -2614,32 +2612,32 @@ const dialogInputStyle = {
       </Grid>
 
       {/* APPLICATION SETTINGS */}
-      <Grid item xs={12}>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Assignment color="primary" />
+      <Grid item xs={15} alignItems="center" sx={{ mt:2 }}>
+        <Stack direction="row" spacing={5} alignItems="center">
           <Typography fontWeight={700} color="#1E40AF">
-            Application Settings
+            Application Settings 
           </Typography>
         </Stack>
-        <Divider sx={{ mt: 1 }} />
       </Grid>
 
       <Grid item xs={12} sm={6}>
+        Application Deadline
         <TextField
           fullWidth
           size="small"
           type="date"
-          label="Application Deadline"
+          // label="Application Deadline"
           name="deadline"
           value={form.deadline}
           onChange={handleChange}
-          InputLabelProps={{ shrink: true }}
+          InputLabelProps={{ shrink: true  }}
           required
           sx={dialogInputStyle}
         />
+        
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid item xs={12} sm={6}alignItems="center" sx={{ mt:2 }}>
         <TextField
           select
           fullWidth
@@ -2692,7 +2690,7 @@ const dialogInputStyle = {
         !form.deadline
       }
       sx={{
-        background: "linear-gradient(135deg, #1565C0, #3949AB)",
+        // background: "linear-gradient(135deg, #1565C0, #3949AB)",
         borderRadius: 2,
         textTransform: "none",
         px: 3,
@@ -2701,6 +2699,8 @@ const dialogInputStyle = {
         "&:hover": {
           background: "#283593",
           boxShadow: "none",
+                  // color: "#fff",
+
         },
       }}
     >
