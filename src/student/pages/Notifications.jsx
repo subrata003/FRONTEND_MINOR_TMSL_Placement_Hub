@@ -12,7 +12,6 @@ import {
   Divider,
   CircularProgress,
   Alert,
-  IconButton,
 } from "@mui/material";
 
 import {
@@ -55,13 +54,18 @@ const Notifications = () => {
 
   // Initial fetch and automatic refresh
   useEffect(() => {
-    fetchNotifications(true);
+    const timer = setTimeout(() => {
+      fetchNotifications(true);
+    }, 0);
 
     const interval = setInterval(() => {
       fetchNotifications(false);
     }, 10000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [fetchNotifications]);
 
   // Mark all notifications as read

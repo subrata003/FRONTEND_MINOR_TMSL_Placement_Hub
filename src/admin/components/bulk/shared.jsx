@@ -15,20 +15,6 @@ import {
   Typography,
 } from "@mui/material";
 
-// Same list as the backend
-export const TERMINAL = ["Rejected", "Withdrawn", "Selected"];
-
-export const buttonSx = {
-  textTransform: "none",
-  fontWeight: 700,
-  borderRadius: 2,
-  boxShadow: "none",
-};
-
-export const isActiveInRound = (app, round) =>
-  Number(app.currentRound || 0) === Number(round) &&
-  !TERMINAL.includes(app.status);
-
 export function BulkDialog({
   icon,
   title,

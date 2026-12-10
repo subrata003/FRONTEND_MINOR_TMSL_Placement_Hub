@@ -1,420 +1,315 @@
-// import {
-//   Box,
-//   Typography,
-//   List,
-//   ListItemButton,
-//   ListItemIcon,
-//   ListItemText,
-//   Divider,
-//   Button,
-// } from "@mui/material";
-
-// import {
-  
-//   Logout,
-// } from "@mui/icons-material";
-
-// import { Outlet, useNavigate, useLocation } from "react-router-dom";
-
-// const AdminSidebar = () => {
-//   const navigate = useNavigate();
-//   const location = useLocation();
-
-//   const loggedUser = JSON.parse(
-//     localStorage.getItem("loggedUser")
-//   );
-
-
-  
-
-//   const menuItems = [
-//     {
-//       name: "Dashboard",
-//       path: "/admin/dashboard",
-      
-//     },
-//     {
-//       name: "ManageStudent",
-//       path: "/admin/students",
-     
-//     },
-//     {
-//      name: "Companies ",
-//       path: "/admin/companies",
-      
-
-//     },
-//     {
-//       name: "Jobs & Eligibility",
-//       path: "/admin/jobs",
-      
-//     },
-//     {
-//       name: "Application Management",
-//       path: "/admin/applications",
-      
-//     },
-//     {
-//       name: "Interviews",
-//       path: "/admin/Interview",
-      
-//     },
-//     {
-//       name: "Reports & Results",
-//       path: "/admin/Reports",
-      
-//     },
-//   ];
-
-//   const logout = () => {
-//     localStorage.removeItem("loggedUser");
-//     navigate("/");
-//   };
-
-//   return (
-//     <Box
-//       sx={{
-//         display: "flex",
-//         minHeight: "100vh",
-//         background: "#f5f7fb",
-//       }}
-//     >
-//       {/* ================= SIDEBAR ================= */}
-//       <Box
-//         sx={{
-//           width: 250,
-//           background: "#ffffff",
-//           borderRight: "1px solid #e5e7eb",
-//           display: "flex",
-//           flexDirection: "column",
-//           position: "fixed",
-//           top: 0,
-//           bottom: 0,
-//           left: 0,
-//         }}
-//       >
-//         {/* Logo */}
-//         <Box
-//           sx={{
-//             p: 2,
-//             background: "#2563eb",
-//             color: "white",
-//           }}
-//         >
-//           <Typography
-//             variant="h6"
-//             fontWeight="700"
-//           >
-//             Placement Hub
-//           </Typography>
-
-//           <Typography
-//             variant="body2"
-//             sx={{ opacity: 0.8 }}
-//           >
-//             Admin Panel
-//           </Typography>
-//         </Box>
-
-//         {/* Admin Info */}
-//         <Box sx={{ p: 2 }}>
-//           <Typography fontWeight="600">
-//             {loggedUser?.name || "Admin"}
-//           </Typography>
-
-//           <Typography
-//             variant="body2"
-//             color="text.secondary"
-//           >
-//             {loggedUser?.email}
-//           </Typography>
-//         </Box>
-
-//         <Divider />
-
-//         {/* Menu */}
-//         <List sx={{ p: 1 }}>
-//           {menuItems.map((item) => {
-//             const active =
-//               location.pathname === item.path;
-
-//             return (
-//               <ListItemButton
-//                 key={item.path}
-//                 onClick={() => navigate(item.path)}
-//                 sx={{
-//                   borderRadius: 2,
-//                   mb: 0.5,
-//                   color: active
-//                     ? "#2563eb"
-//                     : "#475569",
-//                   background: active
-//                     ? "#eff6ff"
-//                     : "transparent",
-
-//                   "&:hover": {
-//                     background: "#eff6ff",
-//                     color: "#2563eb",
-//                   },
-//                 }}
-//               >
-//                 <ListItemIcon
-//                   sx={{
-//                     minWidth: 40,
-//                     color: active
-//                       ? "#2563eb"
-//                       : "#64748b",
-//                   }}
-//                 >
-//                   {item.icon}
-//                 </ListItemIcon>
-
-//                 <ListItemText
-//                   primary={item.name}
-//                 />
-//               </ListItemButton>
-//             );
-//           })}
-//         </List>
-
-//         <Box sx={{ mt: "auto", p: 2 }}>
-//           <Button
-//             fullWidth
-//             startIcon={<Logout />}
-//             onClick={logout}
-//             sx={{
-//               justifyContent: "flex-start",
-//               color: "#dc2626",
-//               "&:hover": {
-//                 background: "#fef2f2",
-//               },
-//             }}
-//           >
-//             Logout
-//           </Button>
-//         </Box>
-//       </Box>
-
-//       {/* ================= MAIN CONTENT ================= */}
-//       <Box
-//         sx={{
-//           flex: 1,
-//           ml: "250px",
-//           minHeight: "100vh",
-//         }}
-//       >
-//         <Outlet />
-//       </Box>
-//     </Box>
-//   );
-// };
-
-// export default AdminSidebar;
-
+import { useState } from "react";
 import {
+  AppBar,
+  Avatar,
   Box,
-  Typography,
+  Button,
+  Drawer,
+  IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Divider,
-  Button,
+  Toolbar,
+  Typography,
 } from "@mui/material";
+import {
+  Assessment,
+  Assignment,
+  Business,
+  Dashboard,
+  Event,
+  Logout,
+  Menu as MenuIcon,
+  People,
+  School,
+  Work,
+} from "@mui/icons-material";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { clearAuthSession, getStoredUser } from "../../utils/auth";
 
-import { Logout } from "@mui/icons-material";
+const drawerWidth = 250;
 
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
+const menuItems = [
+  {
+    name: "Dashboard",
+    path: "/admin/dashboard",
+    icon: <Dashboard />,
+  },
+  {
+    name: "Manage Students",
+    path: "/admin/students",
+    icon: <People />,
+  },
+  {
+    name: "Companies",
+    path: "/admin/companies",
+    icon: <Business />,
+  },
+  {
+    name: "Jobs & Eligibility",
+    path: "/admin/jobs",
+    icon: <Work />,
+  },
+  {
+    name: "Applications",
+    path: "/admin/applications",
+    icon: <Assignment />,
+  },
+  {
+    name: "Interviews",
+    path: "/admin/interview",
+    icon: <Event />,
+  },
+  {
+    name: "Reports & Results",
+    path: "/admin/reports",
+    icon: <Assessment />,
+  },
+];
 
 const AdminSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const loggedUser = JSON.parse(
-    localStorage.getItem("loggedUser") || "{}"
-  );
-
-  const menuItems = [
-    {
-      name: "Dashboard",
-      path: "/admin/dashboard",
-    },
-    {
-      name: "ManageStudent",
-      path: "/admin/students",
-    },
-    {
-      name: "Companies",
-      path: "/admin/companies",
-    },
-    {
-      name: "Jobs & Eligibility",
-      path: "/admin/jobs",
-    },
-    {
-      name: "Application Management",
-      path: "/admin/applications",
-    },
-    {
-      name: "Interviews",
-      path: "/admin/Interview",
-    },
-    {
-      name: "Reports & Results",
-      path: "/admin/Reports",
-    },
-  ];
+  const loggedUser = getStoredUser() || {};
+  const displayName = loggedUser.name || loggedUser.fullName || "Administrator";
+  const displayInitial = displayName.charAt(0).toUpperCase();
 
   const logout = () => {
-    localStorage.removeItem("loggedUser");
-    navigate("/");
+    clearAuthSession();
+    navigate("/", { replace: true });
   };
 
-  return (
+  const handleNavigate = (path) => {
+    navigate(path);
+    setMobileOpen(false);
+  };
+
+  const drawerContent = (
     <Box
       sx={{
         display: "flex",
-        minHeight: "100vh",
-        background: "#f5f7fb",
+        flexDirection: "column",
+        height: "100%",
+        background: "#02022a",
+        color: "#ffffff",
       }}
     >
-      {/* ================= SIDEBAR ================= */}
-
+      {/* ================= LOGO ================= */}
       <Box
         sx={{
-          width: 250,
-          background: "#02022a",
-          borderRight: "none",
+          p: 2.5,
+          background: "#061335",
+          color: "#ffffff",
+          minHeight: 80,
           display: "flex",
-          flexDirection: "column",
-          position: "fixed",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          overflowY: "auto",
-          zIndex: 1200,
+          alignItems: "center",
+          gap: 1.5,
         }}
       >
-        {/* ================= LOGO ================= */}
-
-        <Box
-          sx={{
-            p: 2,
-            background: "#061335",
-            color: "#ffffff",
-            minHeight: 75,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-          }}
-        >
+        <School sx={{ fontSize: 28, color: "#60a5fa" }} />
+        <Box>
           <Typography
             variant="h6"
-            fontWeight="700"
-            sx={{ color: "#ffffff" }}
+            fontWeight={700}
+            sx={{ color: "#ffffff", lineHeight: 1.2, fontSize: 18 }}
           >
             Placement Hub
           </Typography>
-
-          <Typography
-            variant="body2"
-            sx={{ color: "#b8c8ed" }}
-          >
+          <Typography variant="caption" sx={{ color: "#b8c8ed" }}>
             Admin Panel
           </Typography>
         </Box>
-
-        {/* ================= ADMIN INFO ================= */}
-
-       
-
-        {/* ================= MENU ================= */}
-
-        <List sx={{ p: 1.5 }}>
-          {menuItems.map((item) => {
-            const active = location.pathname === item.path;
-
-            return (
-              <ListItemButton
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                selected={active}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.7,
-                  py: 1.2,
-                  color: "#b8c8ed",
-
-                  "&.Mui-selected": {
-                    background: "#051b49",
-                    color: "#ffffff",
-                  },
-
-                  "&.Mui-selected:hover": {
-                    background: "#051b49",
-                    color: "#ffffff",
-                  },
-
-                  "&:hover": {
-                    background: "#1b3b83",
-                    color: "#ffffff",
-                  },
-                }}
-              >
-                <ListItemIcon
-                  sx={{
-                    minWidth: 40,
-                    color: active ? "#ffffff" : "#b8c8ed",
-                  }}
-                >
-                  {item.icon}
-                </ListItemIcon>
-
-                <ListItemText
-                  primary={item.name}
-                  primaryTypographyProps={{
-                    fontSize: 14,
-                    fontWeight: active ? 700 : 500,
-                  }}
-                />
-              </ListItemButton>
-            );
-          })}
-        </List>
-
-        {/* ================= LOGOUT ================= */}
-
-        <Box sx={{ mt: "auto", p: 2 }}>
-          <Button
-            fullWidth
-            startIcon={<Logout />}
-            onClick={logout}
-            sx={{
-              justifyContent: "flex-start",
-              color: "#ffffff",
-              border: "1px solid #8da5d8",
-              borderRadius: 2,
-              textTransform: "none",
-              py: 1,
-
-              "&:hover": {
-                background: "#f21212",
-                borderColor: "#ffffff",
-              },
-            }}
-          >
-            Logout
-          </Button>
-        </Box>
       </Box>
 
-      {/* ================= MAIN CONTENT ================= */}
+      {/* ================= MENU ================= */}
+      <List sx={{ p: 1.5, flexGrow: 1, overflowY: "auto" }}>
+        {menuItems.map((item) => {
+          const active =
+            location.pathname.toLowerCase() === item.path.toLowerCase();
 
-      <Box
+          return (
+            <ListItemButton
+              key={item.path}
+              onClick={() => handleNavigate(item.path)}
+              selected={active}
+              sx={{
+                borderRadius: 2,
+                mb: 0.7,
+                py: 1.2,
+                color: "#b8c8ed",
+                "&.Mui-selected": {
+                  background: "#1e3a8a",
+                  color: "#ffffff",
+                },
+                "&.Mui-selected:hover": {
+                  background: "#1e3a8a",
+                  color: "#ffffff",
+                },
+                "&:hover": {
+                  background: "#1b3b83",
+                  color: "#ffffff",
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: 40,
+                  color: active ? "#ffffff" : "#b8c8ed",
+                }}
+              >
+                {item.icon}
+              </ListItemIcon>
+              <ListItemText
+                primary={item.name}
+                slotProps={{
+                  primary: {
+                    fontSize: 14,
+                    fontWeight: active ? 700 : 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          );
+        })}
+      </List>
+
+      {/* ================= ADMIN INFO & LOGOUT ================= */}
+      <Box sx={{ p: 2, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.5 }}>
+          <Avatar
+            sx={{
+              width: 34,
+              height: 34,
+              bgcolor: "#2563eb",
+              fontSize: 14,
+              fontWeight: 700,
+            }}
+          >
+            {displayInitial}
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              variant="body2"
+              fontWeight={600}
+              noWrap
+              sx={{ color: "#ffffff" }}
+            >
+              {displayName}
+            </Typography>
+            {loggedUser.email && (
+              <Typography
+                variant="caption"
+                noWrap
+                display="block"
+                sx={{ color: "#b8c8ed" }}
+              >
+                {loggedUser.email}
+              </Typography>
+            )}
+          </Box>
+        </Box>
+
+        <Button
+          fullWidth
+          startIcon={<Logout />}
+          onClick={logout}
+          sx={{
+            justifyContent: "flex-start",
+            color: "#ffffff",
+            border: "1px solid #8da5d8",
+            borderRadius: 2,
+            textTransform: "none",
+            py: 1,
+            "&:hover": {
+              background: "#dc2626",
+              borderColor: "#dc2626",
+            },
+          }}
+        >
+          Logout
+        </Button>
+      </Box>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f8fafc" }}>
+      {/* Mobile Top Bar */}
+      <AppBar
+        position="fixed"
+        elevation={0}
         sx={{
-          flex: 1,
-          ml: "250px",
+          display: { xs: "flex", md: "none" },
+          bgcolor: "#02022a",
+          borderBottom: "1px solid rgba(255,255,255,0.12)",
+        }}
+      >
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            edge="start"
+            onClick={() => setMobileOpen(true)}
+            sx={{ mr: 1.5 }}
+            aria-label="Open navigation menu"
+          >
+            <MenuIcon />
+          </IconButton>
+          <School sx={{ mr: 1, fontSize: 22, color: "#60a5fa" }} />
+          <Typography variant="subtitle1" fontWeight={700} noWrap>
+            Placement Hub — Admin
+          </Typography>
+        </Toolbar>
+      </AppBar>
+
+      {/* Sidebar Drawers */}
+      <Box
+        component="nav"
+        sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}
+      >
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          sx={{
+            display: { xs: "block", md: "none" },
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              boxSizing: "border-box",
+              borderRight: "none",
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+
+        <Drawer
+          variant="permanent"
+          open
+          sx={{
+            display: { xs: "none", md: "block" },
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              boxSizing: "border-box",
+              borderRight: "none",
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      </Box>
+
+      {/* Main Content */}
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          minWidth: 0,
           minHeight: "100vh",
+          pt: { xs: 7, md: 0 },
         }}
       >
         <Outlet />

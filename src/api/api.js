@@ -1,5 +1,6 @@
 
 import axios from "axios";
+import { clearAuthSession, getAuthToken } from "../utils/auth";
 
 // ================= AXIOS INSTANCE =================
 
@@ -14,22 +15,7 @@ const API = axios.create({
 
 API.interceptors.request.use(
   (config) => {
-    let loggedUser = {};
-
-    try {
-      loggedUser = JSON.parse(
-        localStorage.getItem("loggedUser") || "{}"
-      );
-    } catch {
-      loggedUser = {};
-    }
-
-    const token =
-      localStorage.getItem("token") ||
-      localStorage.getItem("placementToken") ||
-      localStorage.getItem("accessToken") ||
-      loggedUser.token ||
-      loggedUser.accessToken;
+    const token = getAuthToken();
 
     if (token) {
       config.headers = config.headers || {};
@@ -43,19 +29,17 @@ API.interceptors.request.use(
 
 // ================= RESPONSE INTERCEPTOR =================
 
+const PUBLIC_AUTH_PATHS = ["/", "/login", "/register", "/forgot-password"];
+
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (
       error.response?.status === 401 &&
-      !window.location.pathname.startsWith("/login")
+      !PUBLIC_AUTH_PATHS.includes(window.location.pathname)
     ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("placementToken");
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("loggedUser");
-
-      window.location.href = "/login";
+      clearAuthSession();
+      window.location.href = "/";
     }
 
     return Promise.reject(error);
@@ -195,7 +179,7 @@ export const getMyInterviews = () =>
 
 // Admin: Cancel interview
 export const cancelInterview = (id) =>
-  API.delete(`/interviews/${id}`);
+  API.patch(`/interviews/${id}/cancel`);
 
 // ================= STUDENT APIs =================
 
@@ -227,69 +211,6 @@ export const fetchStudentDashboard = async () => {
 
 // ================= RESUME API =================
 
-// export async function openResume(
-//   studentId = "me",
-//   {
-//     download = false,
-//     fileName = "resume.pdf",
-//   } = {}
-// ) {
-//   try {
-//     const response = await API.get(
-//       `/students/${studentId}/resume${
-//         download ? "?download=1" : ""
-//       }`,
-//       {
-//         responseType: "blob",
-//       }
-//     );
-
-//     const blob = new Blob([response.data], {
-//       type: "application/pdf",
-//     });
-
-//     const url = URL.createObjectURL(blob);
-
-//     if (download) {
-//       const a = document.createElement("a");
-
-//       a.href = url;
-//       a.download = fileName;
-
-//       document.body.appendChild(a);
-//       a.click();
-//       a.remove();
-
-//       setTimeout(() => URL.revokeObjectURL(url), 1000);
-//     } else {
-//       window.open(url, "_blank", "noopener,noreferrer");
-
-//       setTimeout(
-//         () => URL.revokeObjectURL(url),
-//         60000
-//       );
-//     }
-//   } catch (error) {
-//     if (error.response?.data instanceof Blob) {
-//       try {
-//         const text = await error.response.data.text();
-//         const json = JSON.parse(text);
-
-//         throw new Error(
-//           json.message || "Failed to load resume"
-//         );
-//       } catch (parseError) {
-//         if (parseError instanceof SyntaxError) {
-//           throw new Error("Failed to load resume");
-//         }
-
-//         throw parseError;
-//       }
-//     }
-
-//     throw error;
-//   }
-// }
 export async function openResume(
   studentId = "me",
   {

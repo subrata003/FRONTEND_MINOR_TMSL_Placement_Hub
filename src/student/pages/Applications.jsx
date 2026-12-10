@@ -443,21 +443,23 @@ const Applications = () => {
 
       setError("");
 
-      const response = await API.get("/results/my");
+      const response = await API.get("/applications/my");
 
       const data = response.data;
 
       setApplications(
         Array.isArray(data)
           ? data
-          : Array.isArray(data.results)
-            ? data.results
-            : []
+          : Array.isArray(data.applications)
+            ? data.applications
+            : Array.isArray(data.results)
+              ? data.results
+              : []
       );
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to fetch application results."
+          "Unable to fetch your applications."
       );
     } finally {
       setLoading(false);
@@ -467,13 +469,18 @@ const Applications = () => {
 
   // Initial fetch and automatic refresh
   useEffect(() => {
-    fetchApplications();
+    const timer = setTimeout(() => {
+      fetchApplications();
+    }, 0);
 
     const interval = setInterval(() => {
       fetchApplications(true);
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [fetchApplications]);
 
   // Status colors
