@@ -48,7 +48,7 @@ API.interceptors.response.use(
   (error) => {
     if (
       error.response?.status === 401 &&
-      !window.location.pathname.startsWith("/login")
+      !window.location.pathname.startsWith("/")
     ) {
       localStorage.removeItem("token");
       localStorage.removeItem("placementToken");
@@ -225,71 +225,7 @@ export const fetchStudentDashboard = async () => {
   return response.data;
 };
 
-// ================= RESUME API =================
 
-// export async function openResume(
-//   studentId = "me",
-//   {
-//     download = false,
-//     fileName = "resume.pdf",
-//   } = {}
-// ) {
-//   try {
-//     const response = await API.get(
-//       `/students/${studentId}/resume${
-//         download ? "?download=1" : ""
-//       }`,
-//       {
-//         responseType: "blob",
-//       }
-//     );
-
-//     const blob = new Blob([response.data], {
-//       type: "application/pdf",
-//     });
-
-//     const url = URL.createObjectURL(blob);
-
-//     if (download) {
-//       const a = document.createElement("a");
-
-//       a.href = url;
-//       a.download = fileName;
-
-//       document.body.appendChild(a);
-//       a.click();
-//       a.remove();
-
-//       setTimeout(() => URL.revokeObjectURL(url), 1000);
-//     } else {
-//       window.open(url, "_blank", "noopener,noreferrer");
-
-//       setTimeout(
-//         () => URL.revokeObjectURL(url),
-//         60000
-//       );
-//     }
-//   } catch (error) {
-//     if (error.response?.data instanceof Blob) {
-//       try {
-//         const text = await error.response.data.text();
-//         const json = JSON.parse(text);
-
-//         throw new Error(
-//           json.message || "Failed to load resume"
-//         );
-//       } catch (parseError) {
-//         if (parseError instanceof SyntaxError) {
-//           throw new Error("Failed to load resume");
-//         }
-
-//         throw parseError;
-//       }
-//     }
-
-//     throw error;
-//   }
-// }
 export async function openResume(
   studentId = "me",
   {
