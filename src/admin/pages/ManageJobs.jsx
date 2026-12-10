@@ -27,6 +27,7 @@ import {
   Stack,
   TableContainer,
   Paper,
+  Autocomplete,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
@@ -44,6 +45,7 @@ import {
 } from "../../api/api";
 
 import { toast } from "react-toastify";
+import { branches, departments } from "../../data/data";
 
 // ================= INITIAL FORM =================
 
@@ -188,21 +190,7 @@ const ManageJobs = () => {
 
 
   //////
-  const departments = [
-  "Engineering",
-  "Management",
-  "Computer Applications",
-  "Civil Engineering",
-  "Information Technology",
-];
 
-const branches = [
-  "CSE",
-  "MCA",
-  "Civil",
-  "IT",
-  "BCA",
-];
 // 
   // ================= CLOSE FORM =================
 
@@ -1120,24 +1108,30 @@ const dialogInputStyle = {
         </Stack>
       </Grid>
 
-      <Grid item xs={12} sm={6} sx={{ height: "100%" , width:"200px "}}>
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="Department"
-          name="department"
-          value={form.department || ""}
-          onChange={handleChange}
-          sx={dialogInputStyle}
-        >
-          {departments.map((department) => (
-            <MenuItem key={department} value={department}>
-              {department}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Grid>
+<Grid item xs={12} sm={6} sx={{ height: "100%", width: "300px" , overflow: "visible" }}>
+  <Autocomplete
+    multiple
+    options={departments}
+    value={form.department || []}
+    sx={{ width: "100%", direction: "row" }}
+    onChange={(event, newValue) =>
+      handleChange({
+        target: {
+          name: "department",
+          value: newValue,
+        },
+      })
+    }
+    renderInput={(params) => (
+      <TextField
+        {...params}
+        size="small"
+        label="Department"
+        sx={{dialogInputStyle  , direction: "row"}}
+      />
+    )}
+  />
+</Grid>
 
       <Grid item xs={12} sm={6} sx={{ height: "100%" , width:"200px "}}>
         <TextField

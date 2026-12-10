@@ -14,6 +14,7 @@ import {
   Divider,
   Card,
   CardContent,
+  MenuItem,
 } from "@mui/material";
 
 import {
@@ -38,6 +39,7 @@ import {
 import { toast } from "react-toastify";
 
 import API, { openResume } from "../../api/api.js";
+import { departments, branches } from "../../data/data.js";
 
 // ================= EMPTY PROFILE =================
 
@@ -46,16 +48,14 @@ const initialProfile = {
   rollNumber: "",
   phone: "",
   department: "",
-  degree: "",
+  branch: "",
   passingYear: "",
   cgpa: "",
   percentage: "",
   tenthPercentage: "",
   twelfthPercentage: "",
   backlogs: 0,
-  placementStatus: "Unplaced",
-  placedCompany: "",
-  placedPackage: "",
+ 
   resume: "",
   profileCompletion: 0,
 };
@@ -155,9 +155,111 @@ const ProfileField = ({
           </Typography>
         )}
 
-        {disabled && editing && (
-          <Typography fontSize={10} color="text.secondary">
-            Automatically managed
+        
+      </Box>
+    </Box>
+  </Grid>
+);
+
+// ================= PROFILE DROPDOWN =================
+
+const ProfileSelect = ({
+  icon,
+  label,
+  name,
+  value,
+  options,
+  editing,
+  onChange,
+}) => (
+  <Grid item xs={12} sm={6} md={4}>
+    <Box
+      sx={{
+        minHeight: 96,
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        gap: 2,
+        p: 2,
+        borderRadius: 3,
+        background: editing ? "#FFFFFF" : "#F3F6FD",
+        border: "1px solid #E5EAF5",
+        transition: "all 0.2s ease",
+        minWidth: 0,
+        "&:hover": {
+          borderColor: "#2563EB",
+          boxShadow: "0 4px 12px rgba(37,99,235,0.08)",
+        },
+      }}
+    >
+      <Box
+        sx={{
+          color: "#475B91",
+          display: "flex",
+          alignItems: "center",
+          flexShrink: 0,
+          "& svg": { fontSize: 39 },
+        }}
+      >
+        {icon}
+      </Box>
+
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography fontSize={14} color="#475B91" mb={0.4}>
+          {label}
+        </Typography>
+
+        {editing ? (
+          <TextField
+            select
+            fullWidth
+            size="small"
+            variant="standard"
+            name={name}
+            value={value ?? ""}
+            onChange={onChange}
+            SelectProps={{
+              displayEmpty: true,
+              MenuProps: {
+                PaperProps: {
+                  sx: {
+                    maxHeight: 260,
+                    maxWidth: 320,
+                  },
+                },
+              },
+            }}
+            sx={{
+              minWidth: 0,
+              "& .MuiInputBase-root": {
+                fontWeight: 700,
+                color: "#101828",
+                fontSize: 15,
+              },
+              "& .MuiSelect-select": {
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              },
+            }}
+          >
+            <MenuItem value="" disabled>
+              Select {label}
+            </MenuItem>
+            {options.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+          </TextField>
+        ) : (
+          <Typography
+            fontWeight={700}
+            fontSize={15}
+            color="#101828"
+            sx={{ overflowWrap: "anywhere" }}
+          >
+            {value || "Not added"}
           </Typography>
         )}
       </Box>
@@ -185,16 +287,29 @@ const Profile = () => {
       const response = await API.get("/students/me");
       const data = getProfileData(response.data);
 
+      // Roll number is created/stored during registration.
+      // Prefer the student profile API, then use the registered login data as fallback.
+      let registeredUser = {};
+      try {
+        registeredUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
+      } catch {
+        registeredUser = {};
+      }
+
       const updatedProfile = {
         ...initialProfile,
         ...data,
+        rollNumber: data.rollNumber || registeredUser.rollNumber || "",
+phone: data.phone ?? data.phoneNumber ?? "",
+        department: data.department ?? "",
+        branch: data.branch ?? "",
         passingYear: data.passingYear ?? "",
         cgpa: data.cgpa ?? "",
         percentage: data.percentage ?? "",
         tenthPercentage: data.tenthPercentage ?? "",
         twelfthPercentage: data.twelfthPercentage ?? "",
         backlogs: data.backlogs ?? 0,
-        placedPackage: data.placedPackage ?? "",
+        // placedPackage: data.placedPackage ?? "",
       };
 
       setProfile(updatedProfile);
@@ -249,10 +364,10 @@ const Profile = () => {
 
       const payload = {
         name: profile.name.trim(),
-        rollNumber: profile.rollNumber,
         phone: profile.phone,
         department: profile.department,
-        degree: profile.degree,
+        branch: profile.branch,
+       
         // Passing year is not editable.
         cgpa: profile.cgpa,
         percentage: profile.percentage,
@@ -431,13 +546,7 @@ const Profile = () => {
         >
           <Person sx={{ color: "#2563EB", fontSize: 25 }} />
 
-          <Typography fontSize={16}>
-            Dashboard
-          </Typography>
 
-          <Typography color="#94A3B8">
-            â€º
-          </Typography>
 
           <Typography
             fontSize={16}
@@ -508,21 +617,7 @@ const Profile = () => {
                     </Typography>
                   </Stack>
 
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent={{ xs: "center", sm: "flex-start" }}
-                    spacing={1}
-                    mt={1}
-                  >
-                    <School sx={{ color: "#475B91" }} />
-
-                    <Typography color="#475B91">
-                      {profile.degree || "Degree not added"}
-                      {"  |  "}
-                      Roll: {profile.rollNumber || "Not added"}
-                    </Typography>
-                  </Stack>
+                  
 
                 </Box>
               </Stack>
@@ -561,6 +656,7 @@ const Profile = () => {
                   value={completion}
                   sx={{
                     height: 15,
+                    
                     borderRadius: 10,
                     bgcolor: "#E5EAF5",
                     "& .MuiLinearProgress-bar": {
@@ -577,7 +673,7 @@ const Profile = () => {
                   fontSize={16}
                 >
                   {completion >= 80
-                    ? "Almost there! âœ¨"
+                    ? "Almost there!"
                     : "Complete your profile for better opportunities"}
                 </Typography>
 
@@ -676,6 +772,7 @@ const Profile = () => {
                 onChange={handleChange}
               />
 
+              {/* ROLL NUMBER - READ ONLY, FETCHED FROM REGISTRATION */}
               <ProfileField
                 icon={<Badge />}
                 label="Roll Number"
@@ -683,39 +780,45 @@ const Profile = () => {
                 value={profile.rollNumber}
                 editing={editing}
                 onChange={handleChange}
-                inputProps={{
-                  maxLength: 11,
-                  inputMode: "numeric",
-                }}
+                disabled={true}
               />
-
               <ProfileField
-                icon={<Phone />}
-                label="Phone Number"
-                name="phone"
-                value={profile.phone}
-                editing={editing}
-                onChange={handleChange}
-                inputProps={{ maxLength: 10 }}
-              />
+  icon={<Phone />}
+  label="Phone Number"
+  name="phone"
+  value={profile.phone}
+  editing={editing}
+  onChange={handleChange}
+  inputProps={{
+    maxLength: 10,
+    inputMode: "numeric",
+  }}
+/>
 
-              <ProfileField
-                icon={<School />}
-                label="Degree"
-                name="degree"
-                value={profile.degree}
-                editing={editing}
-                onChange={handleChange}
-              />
 
-              <ProfileField
+              {/* DEPARTMENT DROPDOWN */}
+              <ProfileSelect
                 icon={<Business />}
                 label="Department"
                 name="department"
                 value={profile.department}
+                options={departments}
                 editing={editing}
                 onChange={handleChange}
               />
+
+              {/* BRANCH DROPDOWN */}
+              <ProfileSelect
+                icon={<School />}
+                label="Branch"
+                name="branch"
+                value={profile.branch}
+                options={branches}
+                editing={editing}
+                onChange={handleChange}
+              />
+
+              
 
               {/* PASSING YEAR - DISABLED */}
 
@@ -1048,7 +1151,7 @@ const Profile = () => {
                     fontSize={14}
                     color="#475B91"
                   >
-                    Click to upload PDF file (â‰¤ 2 MB)
+                    Click to upload PDF file ( 2 MB)
                   </Typography>
 
                   <input
