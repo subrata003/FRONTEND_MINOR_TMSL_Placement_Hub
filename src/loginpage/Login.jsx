@@ -25,17 +25,18 @@ import {
 } from "@mui/icons-material";
 
 import { useNavigate, useLocation } from "react-router-dom";
-import { loginUser } from "../api/api";
+import { errMsg, loginUser } from "../api/api";
 
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [email, setEmail] = useState(location.state?.email || "");
+  const savedEmail = localStorage.getItem("rememberedEmail") || "";
+  const [email, setEmail] = useState(location.state?.email || savedEmail);
   const [password, setPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -101,9 +102,9 @@ const Login = () => {
       console.error("Login Error:", err);
 
       setError(
-        err.message === "Failed to fetch"
+        !err.response && err.message === "Network Error"
           ? "Cannot connect to backend. Please start your server."
-          : err.message || "Login failed. Please try again."
+          : errMsg(err)
       );
     } finally {
       setLoading(false);

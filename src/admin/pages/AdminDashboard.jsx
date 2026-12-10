@@ -80,7 +80,7 @@ const AdminDashboard = () => {
     },
     {
       title: "Open Jobs",
-      value: dashboard?.openJobs ?? 0,
+      value: dashboard?.activeJobs ?? 0,
       icon: <WorkOutlined />,
       color: "#059669",
       bg: "#D1FAE5",

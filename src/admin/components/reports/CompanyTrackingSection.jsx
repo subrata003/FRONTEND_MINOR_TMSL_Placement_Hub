@@ -44,7 +44,7 @@ export default function CompanyTrackingSection({
 }) {
   return (
     <Grid container spacing={2.5} mb={3}>
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid size={{ xs: 12, md: 6, lg: 4 }}>
         <PanelCard
           title={`${pieDept?.department || "Department"} Placement Distribution (${scopeLabel})`}
           icon={<PieChartIcon />}
@@ -140,7 +140,7 @@ export default function CompanyTrackingSection({
         </PanelCard>
       </Grid>
 
-      <Grid item xs={12} md={6} lg={5}>
+      <Grid size={{ xs: 12, md: 6, lg: 5 }}>
         <PanelCard title="Company Tracking" icon={<Business />}>
           <TableContainer sx={{ maxHeight: 260 }}>
             <Table size="small" stickyHeader>
@@ -205,7 +205,7 @@ export default function CompanyTrackingSection({
         </PanelCard>
       </Grid>
 
-      <Grid item xs={12} lg={3}>
+      <Grid size={{ xs: 12, lg: 3 }}>
         <Card
           elevation={0}
           sx={{

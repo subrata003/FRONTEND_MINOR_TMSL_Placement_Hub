@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import API from "../../api/api.js";
 
 import {
@@ -117,6 +117,7 @@ const Interview = () => {
     // Search across interview details
     const searchText = [
       interview.student?.name,
+      interview.student?.rollNumber,
       interview.student?.rollNo,
       interview.student?.registrationNumber,
       interview.job?.company?.name,
@@ -253,7 +254,7 @@ const Interview = () => {
         direction={{ xs: "column", md: "row" }}
         justifyContent="space-between"
         alignItems={{ xs: "stretch", md: "center" }}
-        spacing={40}
+        spacing={{ xs: 2, md: 3 }}
         mb={3}
       >
         {/* Left: Tabs and counts */}
@@ -303,7 +304,7 @@ const Interview = () => {
               whiteSpace: "nowrap",
             }}
           >
-            {scheduledCount} scheduled Â· {cancelledCount} cancelled
+            {scheduledCount} scheduled · {cancelledCount} cancelled
           </Typography>
         </Stack>
 
@@ -343,9 +344,6 @@ const Interview = () => {
                   sx={{
                     color: "#94a3b8",
                     fontSize: 20,
-                    border:  "#293f9f",
-                  
-
                   }}
                 />
               </InputAdornment>
@@ -479,7 +477,8 @@ const Interview = () => {
                         fontSize={12}
                         color="#94a3b8"
                       >
-                        {interview.student?.rollNo ||
+                        {interview.student?.rollNumber ||
+                          interview.student?.rollNo ||
                           interview.student?.registrationNumber ||
                           ""}
                       </Typography>

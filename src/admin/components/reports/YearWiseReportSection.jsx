@@ -37,7 +37,7 @@ export default function YearWiseReportSection({
 }) {
   return (
     <Grid container spacing={2.5} mb={3}>
-      <Grid item xs={12} lg={6}>
+      <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard
           title="Year-wise Placement Report (Every Year)"
           subtitle="Click any batch year row to filter the dashboard"
@@ -180,7 +180,7 @@ export default function YearWiseReportSection({
         </PanelCard>
       </Grid>
 
-      <Grid item xs={12} lg={6}>
+      <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard
           title="Year-over-Year Placement Trend"
           subtitle="Total vs Placed students across every batch"

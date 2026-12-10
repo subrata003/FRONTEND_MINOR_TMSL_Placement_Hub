@@ -1,11 +1,11 @@
-﻿import React, {
+import React, {
   useCallback,
   useEffect,
   useMemo,
   useState,
 } from "react";
 
-import API from "../../api/api";
+import API, { openResume } from "../../api/api";
 import BulkOperationsPanel from "../components/bulk/BulkOperationsPanel";
 
 import {
@@ -1024,7 +1024,7 @@ export default function ApplicationManagement() {
                         />
                       ) : (
                         <Typography color="text.secondary">
-                          â€”
+                          —
                         </Typography>
                       )}
                     </TableCell>
@@ -1038,13 +1038,10 @@ export default function ApplicationManagement() {
                     {/* RESUME */}
 
                     <TableCell>
-                      {resume ? (
+                      {resume && app.student?._id ? (
                         <Button
                           size="small"
-                          component="a"
-                          href={resume}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          onClick={() => openResume(app.student._id).catch(() => {})}
                           sx={{
                             textTransform: "none",
                             color: "#64748b",
@@ -1056,7 +1053,7 @@ export default function ApplicationManagement() {
                         </Button>
                       ) : (
                         <Typography color="text.secondary">
-                          â€”
+                          —
                         </Typography>
                       )}
                     </TableCell>

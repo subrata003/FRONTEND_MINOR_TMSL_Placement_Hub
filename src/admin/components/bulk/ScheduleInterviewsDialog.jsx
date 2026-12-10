@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 
 import {
   Alert,
@@ -216,9 +216,9 @@ export default function ScheduleInterviewsDialog({
                     key={app._id}
                     label={`${
                       app.student?.name || "Student"
-                    } Â· ${
+                    } · ${
                       app.student?.rollNumber || "-"
-                    } Â· ${app.status}`}
+                    } · ${app.status}`}
                     control={
                       <Checkbox
                         size="small"

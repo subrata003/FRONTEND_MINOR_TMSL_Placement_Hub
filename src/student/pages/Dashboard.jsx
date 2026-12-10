@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   Box,
@@ -95,6 +96,7 @@ const StatCard = ({ title, value, icon, color, subtitle }) => (
 );
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const [dashboard, setDashboard] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,14 +127,8 @@ const Dashboard = () => {
         ? payload.data
         : [];
 
-      console.log("Jobs response:", jobsResponse);
-      console.log("Final jobs list:", jobList);
-
       setDashboard(dashboardData);
       setJobs(jobList);
-
-        console.log("Dashboard API:", dashboardData);
-        console.log("Jobs API:", jobList);
       } catch (err) {
         console.error("Dashboard error:", err);
 
@@ -292,15 +288,18 @@ const nearestDeadlineHours = nearestDeadline
       if (status === "selected") {
         return (
           total +
-          (/selected|accepted|shortlisted/.test(normalized)
+          (/selected|accepted/.test(normalized)
             ? Number(value)
             : 0)
         );
       }
 
       if (status === "pending") {
-        return total + (
-          normalized.includes("pending") ? Number(value) : 0
+        return (
+          total +
+          (/applied|under review|shortlisted|interview scheduled|pending/.test(normalized)
+            ? Number(value)
+            : 0)
         );
       }
 
@@ -509,8 +508,10 @@ const nearestDeadlineHours = nearestDeadline
           <Button
             variant="contained"
             color="error"
-            href="/student/jobs"
-            onClick={() => setOpenPopup(false)}
+            onClick={() => {
+              setOpenPopup(false);
+              navigate("/student/jobs");
+            }}
           >
             View Jobs
           </Button>
@@ -801,7 +802,7 @@ const nearestDeadlineHours = nearestDeadline
       </Typography>
 
       <Button
-        href="/student/interviews"
+        onClick={() => navigate("/student/interviews")}
         endIcon={<ArrowForwardIcon />}
         sx={{ mt: 2, fontWeight: 600 }}
       >
@@ -1042,7 +1043,7 @@ const nearestDeadlineHours = nearestDeadline
                 <Button
                   fullWidth
                   variant="contained"
-                  href="/student/jobs"
+                  onClick={() => navigate("/student/jobs")}
                   endIcon={<ArrowForwardIcon />}
                   sx={{
                     mt: "auto",

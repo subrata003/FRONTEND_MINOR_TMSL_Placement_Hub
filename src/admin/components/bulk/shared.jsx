@@ -14,6 +14,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { buttonSx } from "./bulkHelpers";
 
 export function BulkDialog({
   icon,

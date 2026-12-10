@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Box,
@@ -363,9 +363,10 @@ export default function BulkOperationsPanel({
               <Button
                 variant="contained"
                 disabled={disabled}
-                sx={{primary,
-                  height: "40px",
-                  width: "30%",
+                sx={{
+                  ...primary,
+                  minHeight: 40,
+                  minWidth: 180,
                   fontSize: "12px"
                 }}
                 onClick={() =>
@@ -383,12 +384,8 @@ export default function BulkOperationsPanel({
                 disabled={disabled || !maxRound}
                 sx={{
                   ...buttonSx,
-                  minHeight: 28,
-                  // whiteSpace: "nowrap",
-                   height: "40px",
-                  width: "30%",
+                  minHeight: 40,
                   fontSize: "12px",
-                  
                 }}
                 onClick={() =>
                   setDialog({
@@ -406,10 +403,8 @@ export default function BulkOperationsPanel({
                 disabled={disabled || !maxRound}
                 sx={{
                   ...buttonSx,
-                  minHeight: 38,
+                  minHeight: 40,
                   whiteSpace: "nowrap",
-                   height: "40px",
-                  width: "30%",
                   fontSize: "12px"
                 }}
                 onClick={() =>
@@ -427,10 +422,8 @@ export default function BulkOperationsPanel({
                 disabled={!stats}
                 sx={{
                   ...buttonSx,
-                  minHeight: 38,
+                  minHeight: 40,
                   whiteSpace: "nowrap",
-                   height: "40px",
-                  width: "30%",
                   fontSize: "12px"
                 }}
                 onClick={() => download("shortlist")}
@@ -463,11 +456,11 @@ export default function BulkOperationsPanel({
                 variant="contained"
                 color="secondary"
                 disabled={disabled}
-                sx={{primary, 
-                   height: "40px",
-                  width: "30%",
+                sx={{
+                  ...primary,
+                  minHeight: 40,
+                  minWidth: 200,
                   fontSize: "12px",
-                  
                 }}
                 onClick={() =>
                   setDialog({
@@ -486,13 +479,8 @@ export default function BulkOperationsPanel({
                   disabled={!stats}
                   sx={{
                     ...buttonSx,
-                    minHeight: 38,
-                     height: "40px",
-                  width: "30%",
-                  fontSize: "12px",
-                  
-                  
-          
+                    minHeight: 40,
+                    fontSize: "12px",
                   }}
                   onClick={() =>
                     setDialog({
@@ -512,10 +500,8 @@ export default function BulkOperationsPanel({
                   color="warning"
                   sx={{
                     ...buttonSx,
-                    minHeight: 38,
-                     height: "40px",
-                  width: "30%",
-                  fontSize: "12px",
+                    minHeight: 40,
+                    fontSize: "12px",
                   }}
                   onClick={() =>
                     setDialog({

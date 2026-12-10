@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import API from "../../api/api.js";
 
 import {
@@ -348,7 +348,7 @@ const Jobs = () => {
 
                     <TableCell>
                       <Typography fontWeight="medium">
-                        â‚¹{job.package ?? "N/A"} LPA
+                        ₹{job.package ?? "N/A"} LPA
                       </Typography>
                     </TableCell>
 
@@ -652,7 +652,7 @@ const Jobs = () => {
                         variant="body2"
                         sx={{ lineHeight: 1.7 }}
                       >
-                        â€¢ {reason}
+                        • {reason}
                       </Typography>
                     ))}
                   </Stack>

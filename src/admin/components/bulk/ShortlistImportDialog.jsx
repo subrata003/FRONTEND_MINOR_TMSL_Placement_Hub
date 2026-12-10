@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import {
   Alert,
   Button,
@@ -63,7 +63,7 @@ export default function ShortlistImportDialog({
     }
   };
 
-  // â”€â”€â”€ Preview Excel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Preview Excel ──────────────────────────────────
 
   const loadPreview = () =>
     run(async () => {
@@ -85,7 +85,7 @@ export default function ShortlistImportDialog({
       setPreview(data);
     }, "Unable to read the shortlist file.");
 
-  // â”€â”€â”€ Confirm Shortlist â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Confirm Shortlist ──────────────────────────────
 
   const confirm = () =>
     run(async () => {
@@ -131,7 +131,7 @@ export default function ShortlistImportDialog({
 
   return (
     <BulkDialog
-      icon="ðŸ“¥"
+      icon="📥"
       title="Import Shortlisted Students"
       subtitle={jobLabel}
       maxWidth="md"
@@ -221,7 +221,7 @@ export default function ShortlistImportDialog({
           >
             {rounds.map((r) => (
               <MenuItem key={r} value={r}>
-                Round {r} ({countIn(r)} active) â†’ Round {r + 1}
+                Round {r} ({countIn(r)} active) → Round {r + 1}
               </MenuItem>
             ))}
           </TextField>

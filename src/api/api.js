@@ -67,8 +67,10 @@ export const fmtDate = (date) =>
 // ================= AUTHENTICATION APIs =================
 
 // Login
-export const loginUser = (data) =>
-  API.post("/auth/login", data);
+export const loginUser = async (data) => {
+  const response = await API.post("/auth/login", data);
+  return response.data;
+};
 
 // Register student
 export const registerStudent = async (registerData) => {

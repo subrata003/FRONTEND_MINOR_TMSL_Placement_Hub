@@ -161,10 +161,55 @@ const Applications = () => {
     });
   };
 
+  const handleWithdraw = async (applicationId) => {
+    try {
+      await API.patch(`/applications/${applicationId}/withdraw`);
+      await fetchApplications(true);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Unable to withdraw application."
+      );
+    }
+  };
+
   // Application timeline
   const renderTimeline = (application) => {
     const status = normalizeStatus(application.status);
     const selectedIndex = getStageIndex(application.status);
+
+    // Withdrawn application
+    if (status === "withdrawn") {
+      return (
+        <Box sx={{ mt: 3 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              color: "#64748b",
+              mb: 2,
+            }}
+          >
+            <Cancel />
+
+            <Typography fontWeight={600}>
+              Application Withdrawn
+            </Typography>
+          </Box>
+
+          <Divider />
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 2 }}
+          >
+            You withdrew this application.
+          </Typography>
+        </Box>
+      );
+    }
 
     // Rejected application
     if (status === "rejected") {
@@ -193,7 +238,8 @@ const Applications = () => {
             color="text.secondary"
             sx={{ mt: 2 }}
           >
-            {application.remarks ||
+            {application.rejectionReason ||
+              application.remarks ||
               "Your application was not selected this time."}
           </Typography>
         </Box>
@@ -492,7 +538,7 @@ const Applications = () => {
               {renderTimeline(application)}
 
               {/* Admin remarks */}
-              {application.remarks && (
+              {(application.rejectionReason || application.remarks) && (
                 <Alert
                   severity={
                     normalizeStatus(application.status) ===
@@ -506,8 +552,23 @@ const Applications = () => {
                   sx={{ mt: 3 }}
                 >
                   <strong>Admin Remarks:</strong>{" "}
-                  {application.remarks}
+                  {application.rejectionReason || application.remarks}
                 </Alert>
+              )}
+
+              {!["selected", "rejected", "withdrawn"].includes(
+                normalizeStatus(application.status)
+              ) && (
+                <Box sx={{ mt: 2, display: "flex", justifyContent: "flex-end" }}>
+                  <Button
+                    size="small"
+                    color="error"
+                    variant="outlined"
+                    onClick={() => handleWithdraw(application._id)}
+                  >
+                    Withdraw Application
+                  </Button>
+                </Box>
               )}
             </CardContent>
           </Card>

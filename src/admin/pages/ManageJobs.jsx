@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { Work } from "@mui/icons-material";
 
@@ -178,6 +178,7 @@ const ManageJobs = () => {
       minCgpa: job.eligibility?.minCgpa ?? 0,
       minPercentage: job.eligibility?.minPercentage ?? 0,
       maxBacklogs: job.eligibility?.maxBacklogs ?? 0,
+      branches: job.eligibility?.branches || [],
       passingYear: job.eligibility?.passingYear ?? "",
       deadline: job.deadline
         ? new Date(job.deadline).toISOString().slice(0, 10)
@@ -226,9 +227,9 @@ const ManageJobs = () => {
           minCgpa: Number(form.minCgpa),
           minPercentage: Number(form.minPercentage),
           maxBacklogs: Number(form.maxBacklogs),
-          degrees: ["MCA", "BCA", "B.Tech", "M.Tech "],
-          branches: [],
-          passingYear: Number(form.passingYear),
+          degrees: ["MCA", "BCA", "B.Tech", "M.Tech"],
+          branches: Array.isArray(form.branches) ? form.branches : [],
+          ...(form.passingYear ? { passingYear: Number(form.passingYear) } : {}),
         },
 
         deadline: form.deadline,
@@ -349,17 +350,10 @@ const dialogInputStyle = {
 
   const downloadTemplate = (type) => {
     try {
-      const headers = [
-        "Student Name",
-        "Email",
-        "Company",
-        "Job Role",
-        "Status",
-        "Remarks",
-      ];
+      const headers = ["Roll Number"];
 
       const csvContent =
-        headers.map((value) => `"${value}"`).join(",") + "\n";
+        headers.map((value) => `"${value}"`).join(",") + "\n13071025119\n";
 
       const blob = new Blob(
         [csvContent],
@@ -388,11 +382,11 @@ const dialogInputStyle = {
   // ================= DATE FORMAT =================
 
   const formatDate = (date) => {
-    if (!date) return "â€”";
+    if (!date) return "—";
 
     const parsedDate = new Date(date);
 
-    if (Number.isNaN(parsedDate.getTime())) return "â€”";
+    if (Number.isNaN(parsedDate.getTime())) return "—";
 
     return parsedDate.toLocaleDateString("en-GB", {
       day: "2-digit",
@@ -404,6 +398,7 @@ const dialogInputStyle = {
   // ================= JOB STATUS =================
 
   const isResultDeclared = (job) =>
+    job.resultDeclared === true ||
     job.resultsDeclared === true ||
     job.status === "Results Declared";
 
@@ -671,7 +666,7 @@ const dialogInputStyle = {
                         >
                           {job.package != null && job.package !== ""
                             ? `${job.package} LPA`
-                            : "â€”"}
+                            : "—"}
                         </Typography>
                       </TableCell>
 
@@ -679,11 +674,11 @@ const dialogInputStyle = {
 
                       <TableCell sx={{ minWidth: 210 }}>
                         <Typography fontSize={12}>
-                          CGPA â‰¥ {job.eligibility?.minCgpa ?? 0}
-                          {" Â· "}
+                          CGPA ≥ {job.eligibility?.minCgpa ?? 0}
+                          {" · "}
                           {job.eligibility?.minPercentage ?? 0}%
-                          {" Â· "}
-                          Backlogs â‰¤ {job.eligibility?.maxBacklogs ?? 0}
+                          {" · "}
+                          Backlogs ≤ {job.eligibility?.maxBacklogs ?? 0}
                         </Typography>
 
                         <Typography
@@ -703,7 +698,7 @@ const dialogInputStyle = {
                           fontSize={11}
                           color="text.secondary"
                         >
-                          Batch {job.eligibility?.passingYear || "â€”"}
+                          Batch {job.eligibility?.passingYear || "—"}
                         </Typography>
                       </TableCell>
 
@@ -990,7 +985,7 @@ const dialogInputStyle = {
     <Grid container spacing={4} sx={{ mt: 2}}>
 
       {/* COMPANY INFORMATION */}
-      <Grid item xs={12}>
+      <Grid size={{ xs: 12 }}>
         <Stack direction="row" spacing={1} alignItems="center">
          
           <Typography fontWeight={700} color="#1E40AF">
@@ -1000,7 +995,7 @@ const dialogInputStyle = {
         
       </Grid>
 
-      <Grid item xs={12} sx={{ spacing: 1 , height: "100%" , width:"200px "}}>
+      <Grid size={{ xs: 12 }} sx={{ spacing: 1 , height: "100%" , width:"200px "}}>
         <TextField
           select
           fullWidth
@@ -1010,7 +1005,7 @@ const dialogInputStyle = {
           value={form.company}
           onChange={handleChange}
           required
-          sx={{dialogInputStyle , }}
+          sx={dialogInputStyle}
         >
           {companies.map((company) => (
             <MenuItem key={company._id} value={company._id}>
@@ -1021,7 +1016,7 @@ const dialogInputStyle = {
       </Grid>
 
       {/* JOB DETAILS */}
-      <Grid item xs={12}>
+      <Grid size={{ xs: 12 }}>
         <Stack direction="row" spacing={1} alignItems="center">
           <Typography fontWeight={700} color="#1E40AF">
             Job Details
@@ -1029,7 +1024,7 @@ const dialogInputStyle = {
         </Stack>
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
           size="small"
@@ -1042,7 +1037,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
           size="small"
@@ -1054,7 +1049,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12}>
+      <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
           multiline
@@ -1068,7 +1063,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           select
           fullWidth
@@ -1085,7 +1080,7 @@ const dialogInputStyle = {
         </TextField>
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
           size="small"
@@ -1100,7 +1095,7 @@ const dialogInputStyle = {
       </Grid>
 
       {/* DEPARTMENT AND BRANCH */}
-      <Grid item xs={12}>
+      <Grid size={{ xs: 12 }}>
         <Stack direction="row" spacing={1} alignItems="center">
           <Typography fontWeight={700} color="#1E40AF">
             Department & Branch Eligibility
@@ -1108,7 +1103,7 @@ const dialogInputStyle = {
         </Stack>
       </Grid>
 
-<Grid item xs={12} sm={6} sx={{ height: "100%", width: "300px" , overflow: "visible" }}>
+<Grid size={{ xs: 12, sm: 6 }} sx={{ height: "100%", width: "300px" , overflow: "visible" }}>
   <Autocomplete
     multiple
     options={departments}
@@ -1127,13 +1122,13 @@ const dialogInputStyle = {
         {...params}
         size="small"
         label="Department"
-        sx={{dialogInputStyle  , direction: "row"}}
+        sx={{ ...dialogInputStyle, direction: "row" }}
       />
     )}
   />
 </Grid>
 
-      <Grid item xs={12} sm={6} sx={{ height: "100%" , width:"200px "}}>
+      <Grid size={{ xs: 12, sm: 6 }} sx={{ height: "100%" , width:"200px "}}>
         <TextField
           select
           fullWidth
@@ -1168,7 +1163,7 @@ const dialogInputStyle = {
       </Grid>
 
       {/* ELIGIBILITY */}
-      <Grid item xs={12}>
+      <Grid size={{ xs: 12 }}>
         <Stack direction="row" spacing={1} alignItems="center">
           <Typography fontWeight={700} color="#1E40AF">
             Academic Eligibility Criteria
@@ -1176,7 +1171,7 @@ const dialogInputStyle = {
         </Stack>
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
           size="small"
@@ -1190,7 +1185,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
           size="small"
@@ -1204,7 +1199,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
           size="small"
@@ -1218,7 +1213,7 @@ const dialogInputStyle = {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6} >
+      <Grid size={{ xs: 12, sm: 6 }} >
         <TextField
           fullWidth
           size="small"
@@ -1233,7 +1228,7 @@ const dialogInputStyle = {
       </Grid>
 
       {/* APPLICATION SETTINGS */}
-      <Grid item xs={15} alignItems="center" sx={{ mt:2 }}>
+      <Grid size={{ xs: 12 }} alignItems="center" sx={{ mt:2 }}>
         <Stack direction="row" spacing={5} alignItems="center">
           <Typography fontWeight={700} color="#1E40AF">
             Application Settings 
@@ -1241,7 +1236,7 @@ const dialogInputStyle = {
         </Stack>
       </Grid>
 
-      <Grid item xs={12} sm={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         Application Deadline
         <TextField
           fullWidth
@@ -1258,7 +1253,7 @@ const dialogInputStyle = {
         
       </Grid>
 
-      <Grid item xs={12} sm={6}alignItems="center" sx={{ mt:2 }}>
+      <Grid size={{ xs: 12, sm: 6 }} alignItems="center" sx={{ mt:2 }}>
         <TextField
           select
           fullWidth

@@ -8,7 +8,7 @@ import { BORDER, formatPackage } from "./reportHelpers";
 export default function PackageAndStatusSection({ packageStats, statusChart }) {
   return (
     <Grid container spacing={2.5} mb={2}>
-      <Grid item xs={12} lg={6}>
+      <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard
           title="Package Statistics (Selected Students)"
           icon={<Work />}
@@ -59,7 +59,7 @@ export default function PackageAndStatusSection({ packageStats, statusChart }) {
         </PanelCard>
       </Grid>
 
-      <Grid item xs={12} lg={6}>
+      <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard title="Application Status Overview" icon={<DonutLarge />}>
           {statusChart.length ? (
             <Stack

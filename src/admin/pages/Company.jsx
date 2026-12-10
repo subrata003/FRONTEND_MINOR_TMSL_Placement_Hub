@@ -40,12 +40,14 @@ const initialForm = {
   website: "",
   industry: "",
   location: "",
+  contactEmail: "",
   description: "",
 };
 
 const Company = () => {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
@@ -111,6 +113,7 @@ const Company = () => {
       website: company.website || "",
       industry: company.industry || "",
       location: company.location || "",
+      contactEmail: company.contactEmail || company.contact || "",
       description: company.description || "",
     });
 
@@ -148,9 +151,10 @@ const Company = () => {
 
   // ADD / UPDATE COMPANY
   const handleSubmit = async () => {
-    if (!validate()) return;
+    if (!validate() || saving) return;
 
     try {
+      setSaving(true);
       if (editId) {
         await api.put(`/companies/${editId}`, form);
 
@@ -171,6 +175,8 @@ const Company = () => {
         error.response?.data?.message ||
         "Something went wrong"
       );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -432,7 +438,7 @@ const Company = () => {
                   {/* CONTACT */}
                   <TableCell>
                     <Typography fontSize={14} color="#555555">
-                      {company.contact || "—"}
+                      {company.contactEmail || company.contact || "—"}
                     </Typography>
                   </TableCell>
 
@@ -557,6 +563,15 @@ const Company = () => {
             />
 
             <TextField
+              label="Contact Email"
+              name="contactEmail"
+              type="email"
+              value={form.contactEmail}
+              onChange={handleChange}
+              fullWidth
+            />
+
+            <TextField
               label="Description"
               name="description"
               value={form.description}
@@ -576,12 +591,13 @@ const Company = () => {
           <Button
             variant="contained"
             onClick={handleSubmit}
+            disabled={saving}
             sx={{
               backgroundColor: "#4055C8",
               textTransform: "none",
             }}
           >
-            {editId ? "Update Company" : "Save Company"}
+            {saving ? "Saving..." : editId ? "Update Company" : "Save Company"}
           </Button>
         </DialogActions>
       </Dialog>

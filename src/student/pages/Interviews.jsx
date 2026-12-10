@@ -1,5 +1,5 @@
-﻿import React, { useEffect, useState, useCallback } from "react";
-import {
+import React, { useEffect, useState, useCallback } from "react";
+import API, {
   getAllInterviews,
   getMyInterviews,
 } from "../../api/api";
@@ -569,8 +569,18 @@ const fetchInterviews = useCallback(async () => {
                         maxWidth: 200,
                       }}
                     >
-                      {interview.venue || "Not provided"}
+                      {interview.mode === "Online"
+                        ? interview.meetingLink || interview.venue || "Not provided"
+                        : interview.venue || "Not provided"}
                     </Typography>
+                    {interview.status === "Cancelled" && (
+                      <Chip
+                        size="small"
+                        color="error"
+                        label={`Cancelled${interview.cancellationReason ? `: ${interview.cancellationReason}` : ""}`}
+                        sx={{ width: "fit-content" }}
+                      />
+                    )}
                   </Stack>
                 </Box>
 

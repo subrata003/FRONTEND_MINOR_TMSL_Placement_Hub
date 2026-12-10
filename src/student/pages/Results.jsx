@@ -191,7 +191,7 @@ export default function Result() {
       result.student?.name || "Student";
 
     const rollNo =
-      result.student?.rollNo || "Not available";
+      result.student?.rollNumber || result.student?.rollNo || "Not available";
 
     const companyName =
       result.job?.company?.name || "Company";
@@ -536,7 +536,7 @@ export default function Result() {
 
       {/* STATISTICS */}
       <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card sx={{ borderRadius: 3 }}>
             <CardContent>
               <Stack
@@ -561,7 +561,7 @@ export default function Result() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card sx={{ borderRadius: 3 }}>
             <CardContent>
               <Stack
@@ -586,7 +586,7 @@ export default function Result() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card sx={{ borderRadius: 3 }}>
             <CardContent>
               <Stack

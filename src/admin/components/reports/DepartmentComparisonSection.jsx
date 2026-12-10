@@ -38,7 +38,7 @@ export default function DepartmentComparisonSection({
 }) {
   return (
     <Grid container spacing={2.5} mb={3}>
-      <Grid item xs={12} lg={6}>
+      <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard
           title="Department-wise Year Comparison"
           icon={<BarChartIcon />}
@@ -136,7 +136,7 @@ export default function DepartmentComparisonSection({
         </PanelCard>
       </Grid>
 
-      <Grid item xs={12} lg={6}>
+      <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard
           title="Placement Trend by Department"
           icon={<BarChartIcon />}

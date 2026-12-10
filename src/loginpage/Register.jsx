@@ -1,5 +1,4 @@
-
-﻿import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 
 import {
@@ -62,6 +61,13 @@ const Register = () => {
 
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   // Input changes
   const handleChange = (e) => {
@@ -157,8 +163,8 @@ const Register = () => {
     }
 
     // Roll number validation
-    if (rollNumber.trim().length < 2) {
-      toast.error("Please enter a valid roll number.");
+    if (!/^\d{11}$/.test(rollNumber.trim())) {
+      toast.error("Roll number must be exactly 11 digits.");
       return;
     }
 
@@ -271,9 +277,9 @@ const Register = () => {
         data.message || "Email verified! Registration completed."
       );
 
-      // Move to login after successful verification
-      setTimeout(() => {
-        navigate("/");
+      // Move to student dashboard after successful verification
+      redirectTimerRef.current = setTimeout(() => {
+        navigate("/student/dashboard", { replace: true });
       }, 1500);
 
     } catch (err) {

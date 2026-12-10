@@ -1,5 +1,4 @@
-
-﻿import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 
 import {
@@ -51,6 +50,13 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   const inputStyle = {
     "& .MuiOutlinedInput-root": {
@@ -169,7 +175,7 @@ const ForgotPassword = () => {
 
       toast.success(response.message || "Password reset successfully!");
 
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate("/", {
           replace: true,
           state: { email: normalizedEmail },

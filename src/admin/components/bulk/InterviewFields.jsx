@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 
 import {
   Box,
@@ -158,7 +158,7 @@ export default function InterviewFields({
           sx={buttonSx}
         >
           {showMore
-            ? "âˆ’ Hide Extra Details"
+            ? "− Hide Extra Details"
             : "+ Add Extra Details (Optional)"}
         </Button>
 

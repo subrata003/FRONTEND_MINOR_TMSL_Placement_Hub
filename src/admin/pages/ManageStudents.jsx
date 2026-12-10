@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import {
   Box,
@@ -124,52 +124,11 @@ const ManageStudents = () => {
   ]);
 
   useEffect(() => {
-    let active = true;
-    const params = {
-      search: search.trim(),
-      department,
-      passingYear,
-      minCgpa,
-      placementStatus,
-      page: page + 1,
-      limit: rowsPerPage,
-    };
-
-    getAllStudents(params)
-      .then((response) => {
-        if (!active) return;
-        const data = response.data;
-        setStudents(Array.isArray(data.students) ? data.students : []);
-        setTotal(Number(data.total) || 0);
-        setError("");
-      })
-      .catch((err) => {
-        if (!active) return;
-        console.error("Fetch students error:", err);
-        setError(
-          err.response?.data?.message ||
-            err.message ||
-            "Failed to load students"
-        );
-        setStudents([]);
-        setTotal(0);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [
-    search,
-    department,
-    passingYear,
-    minCgpa,
-    placementStatus,
-    page,
-    rowsPerPage,
-  ]);
+    const timer = setTimeout(() => {
+      fetchStudents();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchStudents]);
 
   // RESET FILTERS
   const handleReset = () => {
@@ -344,7 +303,7 @@ const ManageStudents = () => {
       >
         <Grid container spacing={1.5} alignItems="center">
           {/* SEARCH */}
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <TextField
               fullWidth
               size="small"
@@ -371,7 +330,7 @@ const ManageStudents = () => {
           </Grid>
 
           {/* DEPARTMENT */}
-          <Grid item xs={12} sm={6} md={2}>
+          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField
               fullWidth
               size="small"
@@ -386,7 +345,7 @@ const ManageStudents = () => {
           </Grid>
 
           {/* PASSING YEAR */}
-          <Grid item xs={12} sm={6} md={2}>
+          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField
               fullWidth
               size="small"
@@ -402,7 +361,7 @@ const ManageStudents = () => {
           </Grid>
 
           {/* MIN CGPA */}
-          <Grid item xs={12} sm={6} md={1.5}>
+          <Grid size={{ xs: 12, sm: 6, md: 1.5 }}>
             <TextField
               fullWidth
               size="small"
@@ -423,7 +382,7 @@ const ManageStudents = () => {
           </Grid>
 
           {/* PLACEMENT STATUS */}
-          <Grid item xs={12} sm={6} md={1.5}>
+          <Grid size={{ xs: 12, sm: 6, md: 1.5 }}>
             <TextField
               select
               fullWidth
@@ -446,7 +405,7 @@ const ManageStudents = () => {
           </Grid>
 
           {/* FILTER BUTTON */}
-          <Grid item xs={6} sm={3} md={1}>
+          <Grid size={{ xs: 6, sm: 3, md: 1 }}>
             <Button
               fullWidth
               variant="contained"
@@ -470,7 +429,7 @@ const ManageStudents = () => {
           </Grid>
 
           {/* RESET BUTTON */}
-          <Grid item xs={6} sm={3} md={1}>
+          <Grid size={{ xs: 6, sm: 3, md: 1 }}>
             <Button
               fullWidth
               onClick={handleReset}
