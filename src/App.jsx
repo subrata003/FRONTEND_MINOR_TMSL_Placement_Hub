@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { Box, CircularProgress, CssBaseline, ThemeProvider } from "@mui/material";
+import { CssBaseline, LinearProgress, ThemeProvider } from "@mui/material";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -9,8 +9,8 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { GuestRoute, ProtectedRoute } from "./components/ProtectedRoute";
 
 // Layouts
-import AdminSidebar from "./admin/components/AdminSidebar";
-import StudentSidebar from "./student/components/StudentSidebar";
+const AdminSidebar = lazy(() => import("./admin/components/AdminSidebar"));
+const StudentSidebar = lazy(() => import("./student/components/StudentSidebar"));
 
 // Auth Pages
 const Login = lazy(() => import("./loginpage/Login"));
@@ -38,18 +38,7 @@ const Profile = lazy(() => import("./student/pages/Profile"));
 const Notifications = lazy(() => import("./student/pages/Notifications"));
 
 function PageLoader() {
-  return (
-    <Box
-      sx={{
-        minHeight: "60vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <CircularProgress />
-    </Box>
-  );
+  return <LinearProgress sx={{ width: "100%" }} />;
 }
 
 function App() {
