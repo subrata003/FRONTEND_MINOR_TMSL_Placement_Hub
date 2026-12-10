@@ -10,12 +10,12 @@ import {
 import { bulkApi, errorMessage } from "./bulkApi";
 import {
   BulkDialog,
-  buttonSx,
   ErrorAlert,
   FilePicker,
   PeopleList,
   StatTiles,
 } from "./shared";
+import { buttonSx } from "./bulkHelpers";
 
 // POST /bulk/preview-company-select  →  POST /bulk/confirm-company-select
 export default function FinalResultDialog({

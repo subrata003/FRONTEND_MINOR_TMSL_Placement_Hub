@@ -28,10 +28,7 @@ import {
   Refresh,
   CheckCircle,
   Cancel,
-  CurrencyRupee,
   Assignment,
-  Business,
-  Work,
 } from "@mui/icons-material";
 
 const initialForm = {
@@ -106,7 +103,10 @@ export default function Result() {
   }, [isAdmin]);
 
   useEffect(() => {
-    fetchResults();
+    const timer = setTimeout(() => {
+      fetchResults();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchResults]);
 
   // FORM CHANGE

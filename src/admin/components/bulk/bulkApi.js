@@ -1,4 +1,4 @@
-import API from "../../../api/axios"
+import API from "../../../api/api";
 
 // Bulk routes send many emails one after another, so allow more time.
 const LONG = { timeout: 180000 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import {
   Box,
@@ -8,9 +8,9 @@ import {
   Stack,
   Avatar,
   Button,
-  CircularProgress,
   Alert,
 } from "@mui/material";
+import LoadingScreen from "../../components/common/LoadingScreen";
 
 import {
   PeopleAlt,
@@ -32,7 +32,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -42,16 +42,19 @@ const AdminDashboard = () => {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Failed to load dashboard"
+          "Failed to load dashboard"
       );
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    const timer = setTimeout(() => {
+      loadDashboard();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadDashboard]);
 
   const stats = [
     {
@@ -106,16 +109,7 @@ const AdminDashboard = () => {
   ];
 
   if (loading) {
-    return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="60vh"
-      >
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingScreen minHeight="60vh" />;
   }
 
   if (error) {

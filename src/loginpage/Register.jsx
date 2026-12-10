@@ -1,4 +1,6 @@
-import { useState } from "react";
+
+﻿import { useState } from "react";
+
 
 import {
   Box,
@@ -35,8 +37,7 @@ import {
   getMe,
 } from "../api/api";
 
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -359,13 +360,6 @@ const Register = () => {
           "linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #dbeafe 100%)",
       }}
     >
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        theme="light"
-        newestOnTop
-      />
-
       <Card
         sx={{
           width: "100%",

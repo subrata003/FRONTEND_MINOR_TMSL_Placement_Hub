@@ -1,5 +1,6 @@
 
 import axios from "axios";
+import { clearAuthSession, getAuthToken } from "../utils/auth";
 
 // ================= AXIOS INSTANCE =================
 
@@ -14,22 +15,7 @@ const API = axios.create({
 
 API.interceptors.request.use(
   (config) => {
-    let loggedUser = {};
-
-    try {
-      loggedUser = JSON.parse(
-        localStorage.getItem("loggedUser") || "{}"
-      );
-    } catch {
-      loggedUser = {};
-    }
-
-    const token =
-      localStorage.getItem("token") ||
-      localStorage.getItem("placementToken") ||
-      localStorage.getItem("accessToken") ||
-      loggedUser.token ||
-      loggedUser.accessToken;
+    const token = getAuthToken();
 
     if (token) {
       config.headers = config.headers || {};
@@ -43,19 +29,19 @@ API.interceptors.request.use(
 
 // ================= RESPONSE INTERCEPTOR =================
 
+const PUBLIC_AUTH_PATHS = ["/", "/login", "/register", "/forgot-password"];
+
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (
       error.response?.status === 401 &&
-      !window.location.pathname.startsWith("/")
-    ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("placementToken");
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("loggedUser");
 
-      window.location.href = "/login";
+      !PUBLIC_AUTH_PATHS.includes(window.location.pathname)
+
+    ) {
+      clearAuthSession();
+      window.location.href = "/";
     }
 
     return Promise.reject(error);
@@ -195,7 +181,7 @@ export const getMyInterviews = () =>
 
 // Admin: Cancel interview
 export const cancelInterview = (id) =>
-  API.delete(`/interviews/${id}`);
+  API.patch(`/interviews/${id}/cancel`);
 
 // ================= STUDENT APIs =================
 

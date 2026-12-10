@@ -2,11 +2,12 @@ import React, { useState } from "react";
 import { Alert, FormControlLabel, Stack, Switch } from "@mui/material";
 import { bulkApi, errorMessage } from "./bulkApi";
 import { BulkDialog, ErrorAlert } from "./shared";
-import InterviewFields, {
+import InterviewFields from "./InterviewFields";
+import {
   cleanInterview,
   emptyInterview,
   validateInterview,
-} from "./InterviewFields";
+} from "./bulkHelpers";
 
 // POST /bulk/assign-round1
 export default function AssignRoundOneDialog({ jobId, jobLabel, applications, onSuccess, onClose }) {

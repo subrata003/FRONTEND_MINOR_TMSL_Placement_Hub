@@ -1,199 +1,4 @@
-// import React, { useState } from "react";
-// import {
-//   Alert,
-//   Button,
-//   Checkbox,
-//   FormControlLabel,
-//   MenuItem,
-//   Stack,
-//   TextField,
-// } from "@mui/material";
-// import { bulkApi, errorMessage } from "./bulkApi";
-// import {
-//   BulkDialog,
-//   buttonSx,
-//   ErrorAlert,
-//   FilePicker,
-//   isActiveInRound,
-//   PeopleList,
-//   StatTiles,
-// } from "./shared";
-
-// // POST /bulk/preview-shortlist  →  POST /bulk/confirm-shortlist
-// export default function ShortlistImportDialog({
-//   jobId,
-//   jobLabel,
-//   applications,
-//   maxRound,
-//   onSuccess,
-//   onSchedule,
-//   onClose,
-// }) {
-//   const rounds = Array.from({ length: Math.max(maxRound, 1) }, (_, i) => i + 1);
-//   const countIn = (r) => applications.filter((a) => isActiveInRound(a, r)).length;
-
-//   const [round, setRound] = useState(
-//     () => [...rounds].reverse().find((r) => countIn(r) > 0) || 1
-//   );
-//   const [file, setFile] = useState(null);
-//   const [preview, setPreview] = useState(null);
-//   const [autoReject, setAutoReject] = useState(true);
-//   const [busy, setBusy] = useState(false);
-//   const [error, setError] = useState("");
-//   const [result, setResult] = useState(null);
-
-//   const run = async (task, fallback) => {
-//     try {
-//       setBusy(true);
-//       setError("");
-//       await task();
-//     } catch (err) {
-//       setError(errorMessage(err, fallback));
-//     } finally {
-//       setBusy(false);
-//     }
-//   };
-
-//   const loadPreview = () =>
-//     run(async () => {
-//       setPreview(await bulkApi.previewShortlist(jobId, round, file));
-//     }, "Unable to read the file.");
-
-//   const confirm = () =>
-//     run(async () => {
-//       const data = await bulkApi.confirmShortlist({
-//         jobId,
-//         currentRound: preview.meta.currentRound,
-//         applicationIds: preview.details.eligible.map((e) => e.applicationId),
-//         autoRejectOthers: autoReject,
-//       });
-//       setResult(data);
-//       await onSuccess();
-//     }, "Unable to advance students.");
-
-//   const s = preview?.summary;
-//   const d = preview?.details;
-//   const advancing = s?.eligibleToAdvance || 0;
-//   const rejecting = autoReject ? s?.willBeRejected || 0 : 0;
-
-//   return (
-//     <BulkDialog
-//       icon="📥"
-//       title="Import Shortlisted Students"
-//       subtitle={jobLabel}
-//       maxWidth="md"
-//       busy={busy}
-//       done={Boolean(result)}
-//       onClose={onClose}
-//       extraDoneAction={
-//         result && (
-//           <Button
-//             variant="outlined"
-//             sx={buttonSx}
-//             onClick={() => onSchedule(result.nextRound, result.advancedApplicationIds)}
-//           >
-//             Schedule Round {result.nextRound} interview
-//           </Button>
-//         )
-//       }
-//       actionLabel={
-//         preview
-//           ? `Advance ${advancing}${rejecting ? ` & reject ${rejecting}` : ""}`
-//           : "Preview file"
-//       }
-//       actionColor={rejecting ? "error" : "primary"}
-//       actionDisabled={preview ? !advancing : !file}
-//       onAction={preview ? confirm : loadPreview}
-//     >
-//       {result ? (
-//         <Stack spacing={2}>
-//           <Alert severity={result.rejectEmailsFailed ? "warning" : "success"}>
-//             {result.message}
-//           </Alert>
-//           <StatTiles
-//             items={[
-//               { label: "Advanced", value: result.advanced, color: "success.main" },
-//               { label: "Rejected", value: result.rejected, color: "error.main" },
-//               { label: "Emails sent", value: result.rejectEmailsSent },
-//               { label: "Emails failed", value: result.rejectEmailsFailed },
-//             ]}
-//           />
-//         </Stack>
-//       ) : (
-//         <Stack spacing={2}>
-//           <TextField
-//             select
-//             size="small"
-//             label="Shortlist is for students currently in"
-//             value={round}
-//             disabled={busy}
-//             onChange={(e) => {
-//               setRound(Number(e.target.value));
-//               setPreview(null);
-//             }}
-//           >
-//             {rounds.map((r) => (
-//               <MenuItem key={r} value={r}>
-//                 Round {r} ({countIn(r)} active) → Round {r + 1}
-//               </MenuItem>
-//             ))}
-//           </TextField>
-
-//           <FilePicker
-//             file={file}
-//             disabled={busy}
-//             onChange={(f) => {
-//               setFile(f);
-//               setPreview(null);
-//               setError("");
-//             }}
-//           />
-
-//           <ErrorAlert message={error} />
-
-//           {preview && (
-//             <>
-//               <StatTiles
-//                 items={[
-//                   { label: "Rows read", value: s.totalInFile },
-//                   { label: "Matched", value: s.matched },
-//                   { label: "Will advance", value: advancing, color: "success.main" },
-//                   { label: "Not in list", value: s.willBeRejected, color: "error.main" },
-//                 ]}
-//               />
-//               <PeopleList title={`Advance to Round ${preview.meta.nextRound}`} items={d.eligible} color="success" defaultOpen />
-//               <PeopleList title="Not in the list" items={d.willBeRejected} color="error" defaultOpen />
-//               <PeopleList title="Roll numbers not found" items={d.notFound} color="warning" />
-//               <PeopleList title="Did not apply for this job" items={d.didNotApply} color="warning" />
-//               <PeopleList title="In a different round" items={d.wrongRound} color="warning" />
-//               <PeopleList title="Already processed" items={d.alreadyProcessed} />
-//               <PeopleList title="Duplicate rows" items={d.duplicates} />
-
-//               {!advancing && (
-//                 <Alert severity="warning">
-//                   Nobody in this file can be advanced from Round {round}. Check the round and the roll numbers.
-//                 </Alert>
-//               )}
-
-//               <FormControlLabel
-//                 control={
-//                   <Checkbox
-//                     checked={autoReject}
-//                     disabled={busy}
-//                     onChange={(e) => setAutoReject(e.target.checked)}
-//                   />
-//                 }
-//                 label={`Reject and email the other Round ${round} students`}
-//               />
-//             </>
-//           )}
-//         </Stack>
-//       )}
-//     </BulkDialog>
-//   );
-// }
-
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import {
   Alert,
   Button,
@@ -208,13 +13,12 @@ import { bulkApi, errorMessage } from "./bulkApi";
 
 import {
   BulkDialog,
-  buttonSx,
   ErrorAlert,
   FilePicker,
   PeopleList,
   StatTiles,
-  isActiveInRound,
 } from "./shared";
+import { buttonSx, isActiveInRound } from "./bulkHelpers";
 
 export default function ShortlistImportDialog({
   jobId,
@@ -259,7 +63,7 @@ export default function ShortlistImportDialog({
     }
   };
 
-  // ─── Preview Excel ──────────────────────────────────
+  // â”€â”€â”€ Preview Excel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const loadPreview = () =>
     run(async () => {
@@ -281,7 +85,7 @@ export default function ShortlistImportDialog({
       setPreview(data);
     }, "Unable to read the shortlist file.");
 
-  // ─── Confirm Shortlist ──────────────────────────────
+  // â”€â”€â”€ Confirm Shortlist â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const confirm = () =>
     run(async () => {
@@ -327,7 +131,7 @@ export default function ShortlistImportDialog({
 
   return (
     <BulkDialog
-      icon="📥"
+      icon="ðŸ“¥"
       title="Import Shortlisted Students"
       subtitle={jobLabel}
       maxWidth="md"
@@ -417,7 +221,7 @@ export default function ShortlistImportDialog({
           >
             {rounds.map((r) => (
               <MenuItem key={r} value={r}>
-                Round {r} ({countIn(r)} active) → Round {r + 1}
+                Round {r} ({countIn(r)} active) â†’ Round {r + 1}
               </MenuItem>
             ))}
           </TextField>

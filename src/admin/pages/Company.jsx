@@ -4,14 +4,11 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  Grid,
   IconButton,
   InputAdornment,
   Stack,
@@ -30,15 +27,11 @@ import {
 
 import {
   Add,
-  Edit,
-  Delete,
   Search,
-  Business,
   Close,
 } from "@mui/icons-material";
 
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 
 import api from "../../api/api";
 
@@ -80,7 +73,25 @@ const Company = () => {
   };
 
   useEffect(() => {
-    fetchCompanies();
+    let active = true;
+    api
+      .get("/companies/")
+      .then((response) => {
+        if (!active) return;
+        setCompanies(Array.isArray(response.data) ? response.data : []);
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(
+          error.response?.data?.message || "Failed to load companies"
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // ADD COMPANY
@@ -210,12 +221,10 @@ const Company = () => {
         minHeight: "100vh",
         width: "100%",
        
-        p: { xs: 2, sm: 3, md: 8 },
+        p: { xs: 2, sm: 3, md: 4 },
         backgroundColor: "#FFFFFF",
       }}
     >
-      <ToastContainer position="top-right" />
-
       {/* PAGE HEADER */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -223,11 +232,6 @@ const Company = () => {
         alignItems={{ xs: "stretch", sm: "center" }}
         spacing={2}
         mb={4}
-        sx={{
-         
-          display: "flex",
-          gap: 100,
-        }}
       >
         <Box>
           <Typography

@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useCallback, useMemo } from  "react";
-import API from "../../api/api.js";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import API from "../../api/api.js";
 import {
   Alert,
   Avatar,
@@ -11,201 +12,37 @@ import {
   CircularProgress,
   FormControl,
   Grid,
+  LinearProgress,
   MenuItem,
   Select,
   Snackbar,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Typography,
 } from "@mui/material";
-
 import {
-  Assessment,
+  ArrowDownward,
+  ArrowUpward,
   BarChart as BarChartIcon,
   Business,
   CheckCircle,
   Email,
   Groups,
-  NotificationsActive,
-  PieChart as PieChartIcon,
   Percent,
   Refresh,
-  Star,
-  TrendingDown,
-  TrendingUp,
-  Warning,
-  Work,
-  ArrowUpward,
-  ArrowDownward,
-  DonutLarge,
 } from "@mui/icons-material";
 
+import LoadingScreen from "../../components/common/LoadingScreen";
+import StatCard from "../../components/common/StatCard";
+import YearWiseReportSection from "../components/reports/YearWiseReportSection";
+import DepartmentComparisonSection from "../components/reports/DepartmentComparisonSection";
+import CompanyTrackingSection from "../components/reports/CompanyTrackingSection";
+import PackageAndStatusSection from "../components/reports/PackageAndStatusSection";
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-  LabelList,
-} from "recharts";
-
-/* ---------------------------------- helpers --------------------------------- */
-
-const BORDER = "#e3e9f4";
-
-const formatPackage = (value) => {
-  if (value === null || value === undefined || Number.isNaN(Number(value)))
-    return "0 LPA";
-  return `${Number(value).toLocaleString("en-IN", {
-    maximumFractionDigits: 2,
-  })} LPA`;
-};
-
-const toNum = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-const round2 = (v) => Math.round(v * 100) / 100;
-
-const statusColors = {
-  Applied: "#2563eb",
-  Shortlisted: "#f59e0b",
-  Selected: "#16a34a",
-  Rejected: "#dc2626",
-  Pending: "#9333ea",
-  "Under Review": "#9333ea",
-};
-
-/* ------------------------------ small components ---------------------------- */
-
-const PanelCard = ({ title, icon, iconColor = "#2563eb", action, children, sx }) => (
-  <Card
-    elevation={0}
-    sx={{
-      border: `1px solid ${BORDER}`,
-      borderRadius: 3,
-      height: "100%",
-      overflow: "hidden",
-      bgcolor: "#fff",
-      ...sx,
-    }}
-  >
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      sx={{ px: 2.5, pt: 2, pb: 1.5 }}
-    >
-      <Stack direction="row" spacing={1.2} alignItems="center">
-        <Box sx={{ color: iconColor, display: "flex" }}>{icon}</Box>
-        <Typography fontWeight={800} fontSize={17} color="#0f172a">
-          {title}
-        </Typography>
-      </Stack>
-      {action}
-    </Stack>
-    {children}
-  </Card>
-);
-
-const TopStatCard = ({ title, subtitle, value, icon, color, bg, border, badge }) => (
-  <Card
-    elevation={0}
-    sx={{
-      height: "100%",
-      borderRadius: 3,
-      bgcolor: bg,
-      border: `1px solid ${border}`,
-      p: 2.5,
-      transition: "0.25s",
-      "&:hover": {
-        transform: "translateY(-3px)",
-        boxShadow: "0 8px 22px rgba(15,23,42,0.08)",
-      },
-    }}
-  >
-    <Stack direction="row" spacing={2} alignItems="center">
-      <Avatar
-        sx={{
-          width: 62,
-          height: 62,
-          bgcolor: `${color}26`,
-          color,
-        }}
-      >
-        {icon}
-      </Avatar>
-      <Box>
-        <Typography fontWeight={700} fontSize={15} color={color} lineHeight={1.25}>
-          {title}
-        </Typography>
-        {subtitle && (
-          <Typography fontWeight={700} fontSize={14} color={color}>
-            {subtitle}
-          </Typography>
-        )}
-        <Stack direction="row" alignItems="center" spacing={1.2} mt={0.3}>
-          <Typography variant="h4" fontWeight={800} color={color}>
-            {value}
-          </Typography>
-          {badge}
-        </Stack>
-      </Box>
-    </Stack>
-  </Card>
-);
-
-const headCellSx = {
-  fontWeight: 800,
-  color: "#0f172a",
-  bgcolor: "#f1f5f9",
-  whiteSpace: "nowrap",
-  borderBottom: `1px solid ${BORDER}`,
-  py: 1.4,
-};
-
-const EmptyData = ({ message = "No report data available" }) => (
-  <Box textAlign="center" py={5}>
-    <Assessment sx={{ fontSize: 42, color: "#94a3b8" }} />
-    <Typography color="text.secondary" mt={1}>
-      {message}
-    </Typography>
-  </Box>
-);
-
-const PillChip = ({ label, color, icon }) => {
-  const palette = {
-    success: { bg: "#dcfce7", fg: "#15803d" },
-    error: { bg: "#fee2e2", fg: "#b91c1c" },
-    info: { bg: "#dbeafe", fg: "#1d4ed8" },
-    default: { bg: "#e2e8f0", fg: "#475569" },
-  }[color || "default"];
-
-  return (
-    <Chip
-      size="small"
-      icon={icon}
-      label={label}
-      sx={{
-        bgcolor: palette.bg,
-        color: palette.fg,
-        fontWeight: 700,
-        borderRadius: 1.5,
-        "& .MuiChip-icon": { color: palette.fg, fontSize: 16 },
-      }}
-    />
-  );
-};
-
-/* ---------------------------------- page ------------------------------------ */
+  formatPackage,
+  round2,
+  statusColors,
+  toNum,
+} from "../components/reports/reportHelpers";
 
 const Reports = () => {
   const [report, setReport] = useState(null);
@@ -214,14 +51,19 @@ const Reports = () => {
   const [year, setYear] = useState(new Date().getFullYear());
   const [pieDepartment, setPieDepartment] = useState("");
   const [sending, setSending] = useState(false);
-  const [toast, setToast] = useState({ open: false, severity: "success", message: "" });
+  const [toast, setToast] = useState({
+    open: false,
+    severity: "success",
+    message: "",
+  });
 
   const fetchReports = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await API.get("/dashboard/reports", { params: { year } });
+      const params = year === "all" ? {} : { year };
+      const response = await API.get("/dashboard/reports", { params });
       const data = response.data;
 
       if (!data.success) {
@@ -231,7 +73,9 @@ const Reports = () => {
       setReport(data);
     } catch (err) {
       setError(
-        err.response?.data?.message || err.message || "Failed to load report data",
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to load report data"
       );
     } finally {
       setLoading(false);
@@ -239,19 +83,88 @@ const Reports = () => {
   }, [year]);
 
   useEffect(() => {
-    fetchReports();
-  }, [fetchReports]);
+    let active = true;
+    const params = year === "all" ? {} : { year };
+    API.get("/dashboard/reports", { params })
+      .then((response) => {
+        if (!active) return;
+        const data = response.data;
+        if (!data.success) {
+          throw new Error(data.message || "Unable to load reports");
+        }
+        setReport(data);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to load report data"
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [year]);
 
   /* ------------------------------ derived data ------------------------------ */
 
+  const isAllYears = year === "all";
   const departments = useMemo(() => report?.departmentReport || [], [report]);
   const comparison = useMemo(() => report?.yearComparison || [], [report]);
   const statuses = useMemo(() => report?.byStatus || [], [report]);
   const tracking = useMemo(() => report?.companyTracking || {}, [report]);
   const packageStats = report?.packageStats || {};
 
-  const currentYear = report?.currentYear;
-  const previousYear = report?.previousYear;
+  const allYearsSummary = useMemo(() => {
+    const byYear = new Map();
+    departments.forEach((d) => {
+      const y = Number(d.year);
+      if (!Number.isFinite(y) || y <= 1900) return;
+      const existing = byYear.get(y) || {
+        year: y,
+        totalStudents: 0,
+        placedStudents: 0,
+        notPlaced: 0,
+        departmentsCount: 0,
+      };
+      const totalStudents = toNum(d.totalStudents);
+      const placedStudents = toNum(d.placedStudents);
+      const notPlaced =
+        d.notPlaced !== undefined
+          ? toNum(d.notPlaced)
+          : Math.max(0, totalStudents - placedStudents);
+      existing.totalStudents += totalStudents;
+      existing.placedStudents += placedStudents;
+      existing.notPlaced += notPlaced;
+      existing.departmentsCount += 1;
+      byYear.set(y, existing);
+    });
+
+    return Array.from(byYear.values())
+      .map((item) => ({
+        ...item,
+        placementPercentage: item.totalStudents
+          ? round2((item.placedStudents / item.totalStudents) * 100)
+          : 0,
+      }))
+      .sort((a, b) => b.year - a.year);
+  }, [departments]);
+
+  const allYearsChart = useMemo(
+    () => [...allYearsSummary].sort((a, b) => a.year - b.year),
+    [allYearsSummary]
+  );
+
+  const currentYear = isAllYears
+    ? report?.currentYear || allYearsSummary[0]?.year || new Date().getFullYear()
+    : Number(report?.currentYear || year);
+  const previousYear = Number(report?.previousYear || currentYear - 1);
+  const scopeLabel = isAllYears ? "All Years" : String(currentYear);
 
   const deptLookup = useMemo(() => {
     const map = {};
@@ -261,10 +174,39 @@ const Reports = () => {
     return map;
   }, [departments]);
 
-  const currentDepartments = useMemo(
-    () => departments.filter((d) => Number(d.year) === Number(currentYear)),
-    [departments, currentYear],
-  );
+  const currentDepartments = useMemo(() => {
+    if (!isAllYears) {
+      return departments.filter((d) => Number(d.year) === Number(currentYear));
+    }
+
+    const byDept = new Map();
+    departments.forEach((d) => {
+      const name = d.department || "Other";
+      const existing = byDept.get(name) || {
+        department: name,
+        totalStudents: 0,
+        placedStudents: 0,
+        notPlaced: 0,
+      };
+      const totalStudents = toNum(d.totalStudents);
+      const placedStudents = toNum(d.placedStudents);
+      const notPlaced =
+        d.notPlaced !== undefined
+          ? toNum(d.notPlaced)
+          : Math.max(0, totalStudents - placedStudents);
+      existing.totalStudents += totalStudents;
+      existing.placedStudents += placedStudents;
+      existing.notPlaced += notPlaced;
+      byDept.set(name, existing);
+    });
+
+    return Array.from(byDept.values()).map((item) => ({
+      ...item,
+      placementPercentage: item.totalStudents
+        ? round2((item.placedStudents / item.totalStudents) * 100)
+        : 0,
+    }));
+  }, [departments, currentYear, isAllYears]);
 
   const totals = useMemo(() => {
     const sum = (list) =>
@@ -273,13 +215,13 @@ const Reports = () => {
           total: acc.total + toNum(d.totalStudents),
           placed: acc.placed + toNum(d.placedStudents),
         }),
-        { total: 0, placed: 0 },
+        { total: 0, placed: 0 }
       );
 
     const cur = sum(currentDepartments);
-    const prev = sum(
-      departments.filter((d) => Number(d.year) === Number(previousYear)),
-    );
+    const prev = isAllYears
+      ? { total: 0, placed: 0 }
+      : sum(departments.filter((d) => Number(d.year) === Number(previousYear)));
 
     const curPct = cur.total ? round2((cur.placed / cur.total) * 100) : 0;
     const prevPct = prev.total ? round2((prev.placed / prev.total) * 100) : 0;
@@ -289,16 +231,9 @@ const Reports = () => {
       placed: cur.placed,
       percentage: curPct,
       change: round2(curPct - prevPct),
-      hasPrevious: prev.total > 0,
+      hasPrevious: !isAllYears && prev.total > 0,
     };
-  }, [currentDepartments, departments, previousYear]);
-
-  // default department for the donut chart
-  useEffect(() => {
-    if (!pieDepartment && currentDepartments.length) {
-      setPieDepartment(currentDepartments[0].department);
-    }
-  }, [currentDepartments, pieDepartment]);
+  }, [currentDepartments, departments, previousYear, isAllYears]);
 
   const pieDept =
     currentDepartments.find((d) => d.department === pieDepartment) ||
@@ -306,8 +241,16 @@ const Reports = () => {
 
   const pieData = pieDept
     ? [
-        { name: "Placed", value: toNum(pieDept.placedStudents), color: "#16a085" },
-        { name: "Not Placed", value: toNum(pieDept.notPlaced), color: "#f97316" },
+        {
+          name: "Placed",
+          value: toNum(pieDept.placedStudents),
+          color: "#16a085",
+        },
+        {
+          name: "Not Placed",
+          value: toNum(pieDept.notPlaced),
+          color: "#f97316",
+        },
       ]
     : [];
 
@@ -326,7 +269,7 @@ const Reports = () => {
           curPct: cur.placementPercentage ?? 0,
         };
       }),
-    [comparison, deptLookup, currentYear, previousYear],
+    [comparison, deptLookup, currentYear, previousYear]
   );
 
   const trendChart = comparisonRows.map((r) => ({
@@ -340,7 +283,9 @@ const Reports = () => {
     name: item._id || "Other",
     value: toNum(item.count),
     color: statusColors[item._id] || "#64748b",
-    percent: statusTotal ? Math.round((toNum(item.count) / statusTotal) * 100) : 0,
+    percent: statusTotal
+      ? Math.round((toNum(item.count) / statusTotal) * 100)
+      : 0,
   }));
 
   const trackingRows = useMemo(
@@ -364,26 +309,34 @@ const Reports = () => {
         status: "New",
       })),
     ],
-    [tracking, previousYear, currentYear],
+    [tracking, previousYear, currentYear]
   );
 
   const missingCompanies = tracking.missingCompanies || [];
 
-  const yearOptions = Array.from(
-    { length: 7 },
-    (_, index) => new Date().getFullYear() - index,
-  );
+  const yearOptions = useMemo(() => {
+    const thisYear = new Date().getFullYear();
+    const set = new Set(
+      Array.from({ length: 10 }, (_, index) => thisYear + 1 - index)
+    );
+    (report?.availableYears || []).forEach((y) => {
+      if (Number.isFinite(Number(y))) set.add(Number(y));
+    });
+    departments.forEach((d) => {
+      if (Number.isFinite(Number(d.year))) set.add(Number(d.year));
+    });
+    if (Number.isFinite(Number(year))) set.add(Number(year));
+    return Array.from(set)
+      .filter((y) => y > 1900)
+      .sort((a, b) => b - a);
+  }, [report?.availableYears, departments, year]);
 
   /* -------------------------------- actions --------------------------------- */
 
   const handleSendAlert = async () => {
     try {
       setSending(true);
-      // NOTE: adjust this endpoint to match your backend route
-      const res = await API.post("/dashboard/send-company-alert", {
-        year: currentYear,
-        companies: missingCompanies.map((c) => c.companyName),
-      });
+      const res = await API.post("/admin/check-company-alerts");
       setToast({
         open: true,
         severity: "success",
@@ -394,7 +347,9 @@ const Reports = () => {
         open: true,
         severity: "error",
         message:
-          err.response?.data?.message || err.message || "Failed to send alert email",
+          err.response?.data?.message ||
+          err.message ||
+          "Failed to send alert email",
       });
     } finally {
       setSending(false);
@@ -404,11 +359,7 @@ const Reports = () => {
   /* ------------------------------ early returns ----------------------------- */
 
   if (loading && !report) {
-    return (
-      <Box minHeight="70vh" display="flex" justifyContent="center" alignItems="center">
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingScreen message="Loading placement reports..." />;
   }
 
   if (error && !report) {
@@ -432,581 +383,273 @@ const Reports = () => {
 
   /* --------------------------------- render --------------------------------- */
 
-  return (
-    <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#f4f7fc", minHeight: "100vh" }}>
-      {/* HEADER */}
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", md: "center" }}
-        spacing={2}
-        mb={3}
-      >
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <BarChartIcon sx={{ fontSize: 40, color: "#2563eb" }} />
-          <Box>
-            <Typography variant="h4" fontWeight={800} color="#0f172a">
-              Placement Reports
-            </Typography>
-            <Typography color="text.secondary" fontSize={14}>
-              Analyze placement performance, companies and student statistics
-            </Typography>
-          </Box>
-        </Stack>
+    return (
+    <Box sx={{ p: { xs: 2, md: 4 }, bgcolor: "#f4f6fb", minHeight: "100vh" }}>
+      <Box sx={{ maxWidth: 1440, mx: "auto" }}>
+        {/* ================= HEADER ================= */}
+        <Card
+          elevation={0}
+          sx={{
+            mb: 3,
+            p: { xs: 2.5, md: 3.5 },
+            borderRadius: 4,
+            position: "relative",
+            overflow: "hidden",
+            color: "#fff",
+            background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%)",
+            boxShadow: "0 16px 40px rgba(30,58,138,0.22)",
+          }}
+        >
+          {/* decorative circles */}
+          <Box sx={{ position: "absolute", width: 260, height: 260, borderRadius: "50%", bgcolor: "rgba(255,255,255,0.06)", top: -120, right: -60 }} />
+          <Box sx={{ position: "absolute", width: 160, height: 160, borderRadius: "50%", bgcolor: "rgba(255,255,255,0.05)", bottom: -80, right: 220 }} />
 
-        <Stack direction="row" spacing={1.5}>
-          <FormControl size="small" sx={{ minWidth: 110 }}>
-            <Select
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-              sx={{ bgcolor: "#fff", borderRadius: 2, fontWeight: 600 }}
-            >
-              {yearOptions.map((y) => (
-                <MenuItem key={y} value={y}>
-                  {y}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <Button
-            variant="outlined"
-            startIcon={<Refresh />}
-            onClick={fetchReports}
-            sx={{ borderRadius: 2, textTransform: "none", bgcolor: "#fff" }}
-          >
-            Refresh
-          </Button>
-
-          <Button
-            variant="contained"
-            startIcon={sending ? <CircularProgress size={16} color="inherit" /> : <Email />}
-            onClick={handleSendAlert}
-            disabled={sending}
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={2.5}
             sx={{
-              bgcolor: "#0b63f6",
-              borderRadius: 2,
-              textTransform: "none",
-              fontWeight: 700,
-              px: 2.5,
-              boxShadow: "0 6px 16px rgba(11,99,246,0.3)",
-              "&:hover": { bgcolor: "#0a54d1" },
+              position: "relative",
+              justifyContent: "space-between",
+              alignItems: { xs: "flex-start", md: "center" },
             }}
           >
-            Send Company Alert Email
-          </Button>
-        </Stack>
-      </Stack>
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+              <Avatar
+                variant="rounded"
+                sx={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 3,
+                  bgcolor: "rgba(255,255,255,0.14)",
+                  color: "#fff",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                }}
+              >
+                <BarChartIcon sx={{ fontSize: 30 }} />
+              </Avatar>
+              <Box>
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, md: 30 }, lineHeight: 1.2 }}>
+                    Placement Reports
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={scopeLabel}
+                    sx={{
+                      bgcolor: "rgba(255,255,255,0.16)",
+                      color: "#fff",
+                      fontWeight: 700,
+                      border: "1px solid rgba(255,255,255,0.25)",
+                    }}
+                  />
+                </Stack>
+                <Typography sx={{ color: "rgba(255,255,255,0.75)", fontSize: 14, mt: 0.5 }}>
+                  Year-wise placement performance, company hiring and student outcomes
+                </Typography>
+              </Box>
+            </Stack>
 
-      {error && (
-        <Alert severity="warning" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-
-      {loading && (
-        <Box mb={2}>
-          <CircularProgress size={22} />
-        </Box>
-      )}
-
-      {/* TOP STAT CARDS */}
-      <Grid container spacing={2.5} mb={3}>
-        <Grid item xs={12} sm={6} lg={3}>
-          <TopStatCard
-            title="Total Students"
-            subtitle={`(${currentYear})`}
-            value={totals.total.toLocaleString("en-IN")}
-            icon={<Groups sx={{ fontSize: 32 }} />}
-            color="#2563eb"
-            bg="#eef4ff"
-            border="#cfe0ff"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3}>
-          <TopStatCard
-            title="Placed Students"
-            subtitle={`(${currentYear})`}
-            value={totals.placed.toLocaleString("en-IN")}
-            icon={<CheckCircle sx={{ fontSize: 32 }} />}
-            color="#0f766e"
-            bg="#e8faf5"
-            border="#bdeedd"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3}>
-          <TopStatCard
-            title="Placement %"
-            subtitle={`(${currentYear})`}
-            value={`${totals.percentage}%`}
-            icon={<Percent sx={{ fontSize: 32 }} />}
-            color="#6d28d9"
-            bg="#f3eeff"
-            border="#ddd0ff"
-            badge={
-              totals.hasPrevious && (
-                <Chip
-                  size="small"
-                  icon={
-                    totals.change >= 0 ? (
-                      <ArrowUpward sx={{ fontSize: "14px !important" }} />
-                    ) : (
-                      <ArrowDownward sx={{ fontSize: "14px !important" }} />
-                    )
-                  }
-                  label={`${totals.change > 0 ? "+" : ""}${totals.change}%`}
-                  sx={{
-                    bgcolor: totals.change >= 0 ? "#dcfce7" : "#fee2e2",
-                    color: totals.change >= 0 ? "#15803d" : "#b91c1c",
-                    fontWeight: 700,
-                    "& .MuiChip-icon": { color: "inherit" },
-                  }}
-                />
-              )
-            }
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3}>
-          <TopStatCard
-            title="Highest Package"
-            subtitle={`(${currentYear})`}
-            value={formatPackage(packageStats.highest)}
-            icon={<Business sx={{ fontSize: 32 }} />}
-            color="#c2410c"
-            bg="#fff6e8"
-            border="#fde0b5"
-          />
-        </Grid>
-      </Grid>
-
-      {/* COMPARISON TABLE + TREND CHART */}
-      <Grid container spacing={2.5} mb={3}>
-        <Grid item xs={12} lg={6}>
-          <PanelCard title="Department-wise Year Comparison" icon={<BarChartIcon />}>
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell sx={headCellSx}>Department</TableCell>
-                    <TableCell sx={headCellSx} align="center">
-                      {previousYear}
-                    </TableCell>
-                    <TableCell sx={headCellSx} align="center">
-                      {currentYear}
-                    </TableCell>
-                    <TableCell sx={headCellSx} align="center">
-                      Change
-                    </TableCell>
-                    <TableCell sx={headCellSx} align="center">
-                      Status
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {comparisonRows.length ? (
-                    comparisonRows.map((r) => {
-                      const diff = toNum(r.placedDifference);
-                      const color =
-                        diff > 0 ? "#16a34a" : diff < 0 ? "#dc2626" : "#64748b";
-                      return (
-                        <TableRow key={r.department} hover>
-                          <TableCell sx={{ fontWeight: 800 }}>{r.department}</TableCell>
-                          <TableCell align="center">
-                            <Typography fontSize={13}>
-                              {r.previousPlacedStudents} / {r.prevTotal}
-                            </Typography>
-                            <Typography fontSize={13} fontWeight={700}>
-                              ({r.prevPct}%)
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="center">
-                            <Typography fontSize={13}>
-                              {r.currentPlacedStudents} / {r.curTotal}
-                            </Typography>
-                            <Typography fontSize={13} fontWeight={700}>
-                              ({r.curPct}%)
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="center">
-                            <Typography fontSize={13} fontWeight={700} color={color}>
-                              {diff > 0 ? "+" : ""}
-                              {diff}
-                            </Typography>
-                            <Typography fontSize={13} fontWeight={700} color={color}>
-                              {r.placedGrowthPercentage === null ||
-                              r.placedGrowthPercentage === undefined
-                                ? "(N/A)"
-                                : `(${r.placedGrowthPercentage > 0 ? "+" : ""}${r.placedGrowthPercentage}%)`}
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="center">
-                            <PillChip
-                              label={r.status}
-                              color={
-                                r.status === "Improved"
-                                  ? "success"
-                                  : r.status === "Declined"
-                                    ? "error"
-                                    : "default"
-                              }
-                              icon={
-                                r.status === "Improved" ? (
-                                  <TrendingUp />
-                                ) : r.status === "Declined" ? (
-                                  <TrendingDown />
-                                ) : undefined
-                              }
-                            />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={5}>
-                        <EmptyData message="No comparison data" />
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </PanelCard>
-        </Grid>
-
-        <Grid item xs={12} lg={6}>
-          <PanelCard title="Placement Trend by Department" icon={<BarChartIcon />}>
-            <Box sx={{ px: 1.5, pb: 2 }} height={340}>
-              {trendChart.length ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={trendChart}
-                    margin={{ top: 25, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="department" tick={{ fontSize: 12 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-                    <Tooltip formatter={(v) => `${v}%`} />
-                    <Legend verticalAlign="top" align="right" iconType="square" />
-                    <Bar dataKey={String(previousYear)} fill="#2f80ed" radius={[3, 3, 0, 0]}>
-                      <LabelList
-                        dataKey={String(previousYear)}
-                        position="top"
-                        formatter={(v) => `${v}%`}
-                        style={{ fontSize: 11 }}
-                      />
-                    </Bar>
-                    <Bar dataKey={String(currentYear)} fill="#8e44dd" radius={[3, 3, 0, 0]}>
-                      <LabelList
-                        dataKey={String(currentYear)}
-                        position="top"
-                        formatter={(v) => `${v}%`}
-                        style={{ fontSize: 11 }}
-                      />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <EmptyData />
-              )}
-            </Box>
-          </PanelCard>
-        </Grid>
-      </Grid>
-
-      {/* DONUT + COMPANY TRACKING + ADMIN ALERT */}
-      <Grid container spacing={2.5} mb={3}>
-        <Grid item xs={12} md={6} lg={4}>
-          <PanelCard
-            title={`${pieDept?.department || "Department"} Placement Distribution (${currentYear})`}
-            icon={<PieChartIcon />}
-            action={
-              currentDepartments.length > 1 && (
+            <Stack direction="row" spacing={1.2} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+              <FormControl size="small" sx={{ minWidth: 140 }}>
                 <Select
-                  size="small"
-                  value={pieDept?.department || ""}
-                  onChange={(e) => setPieDepartment(e.target.value)}
-                  sx={{ fontSize: 13, minWidth: 90 }}
+                  value={year}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setLoading(true);
+                    setYear(val === "all" ? "all" : Number(val));
+                  }}
+                  sx={{ bgcolor: "#fff", borderRadius: 2, fontWeight: 700, color: "#0f172a" }}
                 >
-                  {currentDepartments.map((d) => (
-                    <MenuItem key={d.department} value={d.department}>
-                      {d.department}
+                  <MenuItem value="all">All Years</MenuItem>
+                  {yearOptions.map((y) => (
+                    <MenuItem key={y} value={y}>
+                      {y}
                     </MenuItem>
                   ))}
                 </Select>
-              )
+              </FormControl>
+
+              <Button
+                variant="outlined"
+                startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Refresh />}
+                onClick={fetchReports}
+                disabled={loading}
+                sx={{
+                  borderRadius: 2,
+                  textTransform: "none",
+                  fontWeight: 700,
+                  color: "#fff",
+                  borderColor: "rgba(255,255,255,0.35)",
+                  bgcolor: "rgba(255,255,255,0.08)",
+                  "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.16)" },
+                  "&.Mui-disabled": { color: "rgba(255,255,255,0.6)" },
+                }}
+              >
+                Refresh
+              </Button>
+
+              <Button
+                variant="contained"
+                startIcon={sending ? <CircularProgress size={16} color="inherit" /> : <Email />}
+                onClick={handleSendAlert}
+                disabled={sending || !missingCompanies.length}
+                sx={{
+                  bgcolor: "#fff",
+                  color: "#1e3a8a",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  fontWeight: 700,
+                  px: 2.2,
+                  boxShadow: "none",
+                  "&:hover": { bgcolor: "#eff6ff", boxShadow: "none" },
+                  "&.Mui-disabled": { bgcolor: "rgba(255,255,255,0.3)", color: "rgba(255,255,255,0.7)" },
+                }}
+              >
+                {sending ? "Sending..." : "Send Company Alert"}
+              </Button>
+            </Stack>
+          </Stack>
+        </Card>
+
+        {/* ================= LOADING / ERROR ================= */}
+        {loading && <LinearProgress sx={{ mb: 2, borderRadius: 2, height: 4 }} />}
+
+        {error && (
+          <Alert
+            severity="warning"
+            variant="outlined"
+            sx={{ mb: 2.5, borderRadius: 2.5, bgcolor: "#fff" }}
+            action={
+              <Button size="small" color="inherit" onClick={fetchReports} sx={{ fontWeight: 700 }}>
+                Retry
+              </Button>
             }
           >
-            {pieTotal ? (
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-around"
-                sx={{ px: 2, pb: 2 }}
-              >
-                <Box position="relative" width={170} height={170}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={52}
-                        outerRadius={80}
-                        startAngle={90}
-                        endAngle={-270}
-                        stroke="none"
-                      >
-                        {pieData.map((e) => (
-                          <Cell key={e.name} fill={e.color} />
-                        ))}
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <Box
+            {error}
+          </Alert>
+        )}
+
+        {/* ================= OVERVIEW ================= */}
+        <Box sx={{ mb: 1.5 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <Box sx={{ width: 4, height: 18, borderRadius: 2, bgcolor: "#2563eb" }} />
+            <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#0f172a" }}>Overview</Typography>
+          </Stack>
+          <Typography sx={{ fontSize: 13, color: "#64748b", ml: 1.6, mt: 0.2 }}>
+            Key numbers for {scopeLabel}
+          </Typography>
+        </Box>
+
+        <Grid container spacing={2.5} sx={{ mb: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <StatCard
+              title="Total Students"
+              subtitle={`(${scopeLabel})`}
+              value={totals.total.toLocaleString("en-IN")}
+              icon={<Groups sx={{ fontSize: 30 }} />}
+              color="#2563eb"
+              bg="#eef4ff"
+              border="#cfe0ff"
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <StatCard
+              title="Placed Students"
+              subtitle={`(${scopeLabel})`}
+              value={totals.placed.toLocaleString("en-IN")}
+              icon={<CheckCircle sx={{ fontSize: 30 }} />}
+              color="#0f766e"
+              bg="#e8faf5"
+              border="#bdeedd"
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <StatCard
+              title="Placement %"
+              subtitle={`(${scopeLabel})`}
+              value={`${totals.percentage}%`}
+              icon={<Percent sx={{ fontSize: 30 }} />}
+              color="#6d28d9"
+              bg="#f3eeff"
+              border="#ddd0ff"
+              badge={
+                totals.hasPrevious && (
+                  <Chip
+                    size="small"
+                    icon={
+                      totals.change >= 0 ? (
+                        <ArrowUpward sx={{ fontSize: "14px !important" }} />
+                      ) : (
+                        <ArrowDownward sx={{ fontSize: "14px !important" }} />
+                      )
+                    }
+                    label={`${totals.change > 0 ? "+" : ""}${totals.change}%`}
                     sx={{
-                      position: "absolute",
-                      inset: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      pointerEvents: "none",
+                      bgcolor: totals.change >= 0 ? "#dcfce7" : "#fee2e2",
+                      color: totals.change >= 0 ? "#15803d" : "#b91c1c",
+                      fontWeight: 700,
+                      "& .MuiChip-icon": { color: "inherit" },
                     }}
-                  >
-                    <Typography variant="h4" fontWeight={800} lineHeight={1}>
-                      {pieData[0].value}
-                    </Typography>
-                    <Typography fontSize={13}>Placed</Typography>
-                  </Box>
-                </Box>
-
-                <Stack spacing={1.5}>
-                  {pieData.map((e) => (
-                    <Stack key={e.name} direction="row" spacing={1} alignItems="flex-start">
-                      <Box
-                        mt={0.6}
-                        width={11}
-                        height={11}
-                        borderRadius="50%"
-                        bgcolor={e.color}
-                      />
-                      <Box>
-                        <Typography fontSize={14}>{e.name}</Typography>
-                        <Typography fontSize={14} fontWeight={700}>
-                          ({Math.round((e.value / pieTotal) * 100)}%)
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Stack>
-            ) : (
-              <EmptyData />
-            )}
-          </PanelCard>
+                  />
+                )
+              }
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <StatCard
+              title="Highest Package"
+              subtitle={`(${scopeLabel})`}
+              value={formatPackage(packageStats.highest)}
+              icon={<Business sx={{ fontSize: 30 }} />}
+              color="#c2410c"
+              bg="#fff6e8"
+              border="#fde0b5"
+            />
+          </Grid>
         </Grid>
 
-        <Grid item xs={12} md={6} lg={5}>
-          <PanelCard title="Company Tracking" icon={<Business />}>
-            <TableContainer sx={{ maxHeight: 260 }}>
-              <Table size="small" stickyHeader>
-                <TableHead>
-                  <TableRow>
-                    <TableCell sx={headCellSx}>Company</TableCell>
-                    <TableCell sx={headCellSx}>Previous Year</TableCell>
-                    <TableCell sx={headCellSx}>Current Year</TableCell>
-                    <TableCell sx={headCellSx}>Status</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {trackingRows.length ? (
-                    trackingRows.map((r, i) => (
-                      <TableRow key={`${r.company}-${i}`} hover>
-                        <TableCell sx={{ fontWeight: 800 }}>{r.company}</TableCell>
-                        <TableCell>{r.previous ?? "—"}</TableCell>
-                        <TableCell>{r.current ?? "—"}</TableCell>
-                        <TableCell>
-                          {r.status === "Missing" && (
-                            <PillChip label="Missing" color="error" icon={<Warning />} />
-                          )}
-                          {r.status === "Returned" && (
-                            <PillChip label="Returned" color="success" icon={<CheckCircle />} />
-                          )}
-                          {r.status === "New" && (
-                            <PillChip label="New" color="info" icon={<Star />} />
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={4}>
-                        <Typography textAlign="center" color="text.secondary" py={3}>
-                          No company tracking data
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </PanelCard>
-        </Grid>
-
-        <Grid item xs={12} lg={3}>
-          <Card
-            elevation={0}
-            sx={{
-              height: "100%",
-              borderRadius: 3,
-              p: 2.5,
-              bgcolor: "#fff7e6",
-              border: "1px solid #fde2a8",
-              display: "flex",
-              flexDirection: "column",
+        {/* ================= SECTIONS ================= */}
+        <Stack spacing={4}>
+          <YearWiseReportSection
+            allYearsSummary={allYearsSummary}
+            allYearsChart={allYearsChart}
+            year={year}
+            isAllYears={isAllYears}
+            onSelectYear={(val) => {
+              setLoading(true);
+              setYear(val);
             }}
-          >
-            <Stack direction="row" spacing={1.2} alignItems="center" mb={1.5}>
-              <NotificationsActive sx={{ color: "#f59e0b", fontSize: 30 }} />
-              <Typography variant="h6" fontWeight={800} color="#c2410c">
-                Admin Alert
-              </Typography>
-            </Stack>
+          />
 
-            <Box flexGrow={1}>
-              {missingCompanies.length ? (
-                missingCompanies.slice(0, 3).map((c) => (
-                  <Typography key={c.companyName} fontSize={14} mb={0.8}>
-                    <b>{c.companyName}</b> visited in {c.previousYear ?? previousYear} but
-                    has not visited in {currentYear}.
-                  </Typography>
-                ))
-              ) : (
-                <Typography fontSize={14} color="text.secondary">
-                  All companies from {previousYear} have visited in {currentYear}. No
-                  alerts right now.
-                </Typography>
-              )}
-              {missingCompanies.length > 3 && (
-                <Typography fontSize={13} color="text.secondary">
-                  +{missingCompanies.length - 3} more missing companies
-                </Typography>
-              )}
-            </Box>
+          <DepartmentComparisonSection
+            comparisonRows={comparisonRows}
+            trendChart={trendChart}
+            previousYear={previousYear}
+            currentYear={currentYear}
+          />
 
-            <Button
-              fullWidth
-              variant="contained"
-              disabled={sending || !missingCompanies.length}
-              onClick={handleSendAlert}
-              sx={{
-                mt: 2,
-                bgcolor: "#fbb12b",
-                color: "#3b2300",
-                fontWeight: 800,
-                textTransform: "none",
-                borderRadius: 1.5,
-                boxShadow: "none",
-                "&:hover": { bgcolor: "#f59e0b", boxShadow: "none" },
-              }}
-            >
-              Send Email Alert
-            </Button>
-          </Card>
-        </Grid>
-      </Grid>
+          <CompanyTrackingSection
+            pieDept={pieDept}
+            scopeLabel={scopeLabel}
+            currentDepartments={currentDepartments}
+            onChangePieDepartment={setPieDepartment}
+            pieTotal={pieTotal}
+            pieData={pieData}
+            trackingRows={trackingRows}
+            missingCompanies={missingCompanies}
+            previousYear={previousYear}
+            currentYear={currentYear}
+            sending={sending}
+            onSendAlert={handleSendAlert}
+          />
 
-      {/* PACKAGE STATS + APPLICATION STATUS */}
-      <Grid container spacing={2.5} mb={2}>
-        <Grid item xs={12} lg={6}>
-          <PanelCard
-            title="Package Statistics (Selected Students)"
-            icon={<Work />}
-          >
-            <Grid container sx={{ borderTop: `1px solid ${BORDER}` }}>
-              {[
-                { label: "Highest Package", value: packageStats.highest, color: "#1d4ed8" },
-                { label: "Average Package", value: packageStats.average, color: "#0f766e" },
-                { label: "Lowest Package", value: packageStats.lowest, color: "#6d28d9" },
-              ].map((item, i) => (
-                <Grid
-                  item
-                  xs={12}
-                  sm={4}
-                  key={item.label}
-                  sx={{
-                    textAlign: "center",
-                    py: 3,
-                    borderLeft: { sm: i ? `1px solid ${BORDER}` : "none" },
-                  }}
-                >
-                  <Typography fontSize={15} color="#0f172a">
-                    {item.label}
-                  </Typography>
-                  <Typography variant="h5" fontWeight={800} color={item.color} mt={0.5}>
-                    {formatPackage(item.value)}
-                  </Typography>
-                </Grid>
-              ))}
-            </Grid>
-          </PanelCard>
-        </Grid>
+          <PackageAndStatusSection packageStats={packageStats} statusChart={statusChart} />
+        </Stack>
 
-        <Grid item xs={12} lg={6}>
-          <PanelCard
-            title="Application Status Overview"
-            icon={<DonutLarge />}
-          >
-            {statusChart.length ? (
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                alignItems="center"
-                justifyContent="space-around"
-                sx={{ px: 2, pb: 2 }}
-                spacing={2}
-              >
-                <Box width={150} height={150}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={statusChart}
-                        dataKey="value"
-                        nameKey="name"
-                        outerRadius={70}
-                        stroke="#fff"
-                        strokeWidth={2}
-                      >
-                        {statusChart.map((e) => (
-                          <Cell key={e.name} fill={e.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </Box>
-
-                <Stack spacing={1.2}>
-                  {statusChart.map((e) => (
-                    <Stack key={e.name} direction="row" spacing={1.2} alignItems="center">
-                      <Box width={11} height={11} borderRadius="50%" bgcolor={e.color} />
-                      <Typography fontSize={14}>
-                        {e.name} – {e.value} ({e.percent}%)
-                      </Typography>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Stack>
-            ) : (
-              <EmptyData />
-            )}
-          </PanelCard>
-        </Grid>
-      </Grid>
-
-      <Typography textAlign="center" color="text.secondary" fontSize={12} py={2}>
-        Placement Management System · Reports Dashboard · {currentYear}
-      </Typography>
+        <Typography sx={{ textAlign: "center", color: "#94a3b8", fontSize: 12, py: 3 }}>
+          Placement Management System · Reports Dashboard · {scopeLabel}
+        </Typography>
+      </Box>
 
       <Snackbar
         open={toast.open}
@@ -1017,6 +660,7 @@ const Reports = () => {
         <Alert
           severity={toast.severity}
           variant="filled"
+          sx={{ borderRadius: 2 }}
           onClose={() => setToast((t) => ({ ...t, open: false }))}
         >
           {toast.message}
