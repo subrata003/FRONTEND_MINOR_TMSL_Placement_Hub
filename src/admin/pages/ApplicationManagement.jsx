@@ -7,6 +7,8 @@ import React, {
 
 import API, { openResume } from "../../api/api";
 import BulkOperationsPanel from "../components/bulk/BulkOperationsPanel";
+import { getMinInterviewConstraint } from "../components/bulk/bulkHelpers";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 import {
   Alert,
@@ -338,8 +340,8 @@ export default function ApplicationManagement() {
   // LOAD ALL DATA
   // ----------------------------------
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
 
     const requests = await Promise.allSettled([
       fetchApplications(),
@@ -357,22 +359,24 @@ export default function ApplicationManagement() {
       }
     });
 
-    if (requests[0].status === "rejected") {
-      showMessage(
-        requests[0].reason?.response?.data?.message ||
-          "Unable to load applications.",
-        "error"
-      );
-    }
+    if (!silent) {
+      if (requests[0].status === "rejected") {
+        showMessage(
+          requests[0].reason?.response?.data?.message ||
+            "Unable to load applications.",
+          "error"
+        );
+      }
 
-    if (requests[1].status === "rejected") {
-      showMessage(
-        "Unable to load jobs. Check your Jobs API.",
-        "error"
-      );
-    }
+      if (requests[1].status === "rejected") {
+        showMessage(
+          "Unable to load jobs. Check your Jobs API.",
+          "error"
+        );
+      }
 
-    setLoading(false);
+      setLoading(false);
+    }
   }, [
     fetchApplications,
     fetchJobs,
@@ -382,10 +386,15 @@ export default function ApplicationManagement() {
 
   useEffect(() => {
     const id = setTimeout(() => {
-      loadData();
+      loadData(false);
     }, 0);
     return () => clearTimeout(id);
   }, [loadData]);
+
+  useAutoRefresh(loadData, {
+    intervalMs: 15000,
+    enabled: !openInterviewDialog && !openResultDialog,
+  });
 
   // ----------------------------------
   // JOB FILTER OPTIONS
@@ -526,6 +535,25 @@ export default function ApplicationManagement() {
     setOpenInterviewDialog(true);
   };
 
+  const getInterviewDateConstraint = (application, roundNum) => {
+    if (!application) return { minDate: new Date().toLocaleDateString("en-CA"), hint: "" };
+    const appInterviews = getApplicationInterviews(application._id).filter(
+      (iv) => (iv.status || "Scheduled") !== "Cancelled"
+    );
+    const roundDates = {};
+    appInterviews.forEach((iv) => {
+      const r = Number(iv.roundNumber) || 1;
+      if (iv.date && (!roundDates[r] || new Date(iv.date) > new Date(roundDates[r]))) {
+        roundDates[r] = iv.date;
+      }
+    });
+    return getMinInterviewConstraint({
+      jobDeadline: application.job?.deadline,
+      roundNumber: roundNum,
+      roundDates,
+    });
+  };
+
   const handleScheduleInterview = async () => {
     if (!selectedApplication) return;
 
@@ -536,6 +564,20 @@ export default function ApplicationManagement() {
     ) {
       showMessage(
         "Please fill all required interview details.",
+        "error"
+      );
+      return;
+    }
+
+    const { minDate, hint } = getInterviewDateConstraint(
+      selectedApplication,
+      interview.roundNumber
+    );
+    if (minDate && interview.date < minDate) {
+      showMessage(
+        hint
+          ? `${hint}. Select ${minDate} or later.`
+          : `Interview date must be on or after ${minDate}.`,
         "error"
       );
       return;
@@ -1286,23 +1328,32 @@ export default function ApplicationManagement() {
               placeholder="Technical Interview"
             />
 
-            <TextField
-              fullWidth
-              required
-              type="date"
-              label="Interview Date"
-              value={interview.date}
-              onChange={(e) =>
-                setInterview((prev) => ({
-                  ...prev,
-                  date: e.target.value,
-                }))
-              }
-              InputLabelProps={{ shrink: true }}
-              inputProps={{
-                min: new Date().toLocaleDateString("en-CA"),
-              }}
-            />
+            {(() => {
+              const { minDate, hint } = getInterviewDateConstraint(
+                selectedApplication,
+                interview.roundNumber
+              );
+              return (
+                <TextField
+                  fullWidth
+                  required
+                  type="date"
+                  label="Interview Date"
+                  value={interview.date}
+                  onChange={(e) =>
+                    setInterview((prev) => ({
+                      ...prev,
+                      date: e.target.value,
+                    }))
+                  }
+                  helperText={hint || undefined}
+                  InputLabelProps={{ shrink: true }}
+                  inputProps={{
+                    min: minDate,
+                  }}
+                />
+              );
+            })()}
 
             <TextField
               fullWidth

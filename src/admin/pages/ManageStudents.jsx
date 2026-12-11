@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 
 import {
+  Avatar,
   Box,
   Typography,
   Paper,
@@ -13,6 +14,7 @@ import {
   TextField,
   Chip,
   Button,
+  Divider,
   IconButton,
   Stack,
   CircularProgress,
@@ -28,12 +30,22 @@ import {
   MenuItem,
 } from "@mui/material";
 
-import { Search, Delete } from "@mui/icons-material";
+import {
+  Search,
+  Delete,
+  Visibility,
+  Close,
+  Download,
+  Description,
+} from "@mui/icons-material";
+import { toast } from "react-toastify";
 
 import {
   getAllStudents,
   deleteStudent as deleteStudentApi,
+  openResume,
 } from "../../api/api";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 // FORMAT EMPTY VALUES
 const formatValue = (value) => {
@@ -55,6 +67,40 @@ const formatDate = (date) => {
   return parsedDate.toLocaleDateString("en-IN");
 };
 
+const getInitials = (name) => {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "ST";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+const DetailField = ({ label, value }) => (
+  <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+    <Box
+      sx={{
+        p: 1.5,
+        borderRadius: 2,
+        bgcolor: "#F8FAFC",
+        border: "1px solid #E2E8F0",
+        height: "100%",
+      }}
+    >
+      <Typography fontSize={11.5} fontWeight={500} color="#64748B">
+        {label}
+      </Typography>
+      <Typography
+        fontSize={13.5}
+        fontWeight={600}
+        color={value === "N/A" ? "#94A3B8" : "#0F172A"}
+        mt={0.3}
+        sx={{ overflowWrap: "anywhere" }}
+      >
+        {value}
+      </Typography>
+    </Box>
+  </Grid>
+);
+
 const ManageStudents = () => {
   const [students, setStudents] = useState([]);
 
@@ -74,15 +120,20 @@ const ManageStudents = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [total, setTotal] = useState(0);
 
+  // VIEW STUDENT DIALOG
+  const [selectedStudent, setSelectedStudent] = useState(null);
+
   // DELETE DIALOG
   const [deleteStudent, setDeleteStudent] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // FETCH STUDENTS
-  const fetchStudents = useCallback(async () => {
+  const fetchStudents = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
       const params = {
         search: search.trim(),
@@ -102,16 +153,18 @@ const ManageStudents = () => {
     } catch (err) {
       console.error("Fetch students error:", err);
 
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Failed to load students"
-      );
+      if (!silent) {
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to load students"
+        );
 
-      setStudents([]);
-      setTotal(0);
+        setStudents([]);
+        setTotal(0);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [
     search,
@@ -125,10 +178,15 @@ const ManageStudents = () => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchStudents();
+      fetchStudents(false);
     }, 0);
     return () => clearTimeout(timer);
   }, [fetchStudents]);
+
+  useAutoRefresh(fetchStudents, {
+    intervalMs: 20000,
+    enabled: !selectedStudent && !deleteStudent,
+  });
 
   // RESET FILTERS
   const handleReset = () => {
@@ -578,7 +636,12 @@ const ManageStudents = () => {
                     </TableRow>
                   ) : (
                     students.map((student) => (
-                      <TableRow hover key={student._id}>
+                      <TableRow
+                        hover
+                        key={student._id}
+                        onClick={() => setSelectedStudent(student)}
+                        sx={{ cursor: "pointer" }}
+                      >
                         <TableCell
                           sx={{
                             whiteSpace: "nowrap",
@@ -653,26 +716,52 @@ const ManageStudents = () => {
 
                         {/* ACTIONS */}
                         <TableCell>
-                          <Tooltip title="Delete Student">
-                            <span>
+                          <Stack direction="row" spacing={1} alignItems="center">
+                            <Tooltip title="View Details">
                               <IconButton
                                 size="small"
-                                disabled={deleteLoading}
-                                onClick={() => handleOpenDelete(student)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedStudent(student);
+                                }}
                                 sx={{
-                                  backgroundColor: "#fee2e2",
-                                  color: "#dc2626",
+                                  backgroundColor: "#eff6ff",
+                                  color: "#1e40af",
                                   borderRadius: "6px",
                                   px: 1.2,
                                   "&:hover": {
-                                    backgroundColor: "#fecaca",
+                                    backgroundColor: "#dbeafe",
                                   },
                                 }}
                               >
-                                <Delete fontSize="small" />
+                                <Visibility fontSize="small" />
                               </IconButton>
-                            </span>
-                          </Tooltip>
+                            </Tooltip>
+
+                            <Tooltip title="Delete Student">
+                              <span>
+                                <IconButton
+                                  size="small"
+                                  disabled={deleteLoading}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenDelete(student);
+                                  }}
+                                  sx={{
+                                    backgroundColor: "#fee2e2",
+                                    color: "#dc2626",
+                                    borderRadius: "6px",
+                                    px: 1.2,
+                                    "&:hover": {
+                                      backgroundColor: "#fecaca",
+                                    },
+                                  }}
+                                >
+                                  <Delete fontSize="small" />
+                                </IconButton>
+                              </span>
+                            </Tooltip>
+                          </Stack>
                         </TableCell>
                       </TableRow>
                     ))
@@ -798,6 +887,363 @@ const ManageStudents = () => {
             {deleteLoading ? "Deleting..." : "Delete"}
           </Button>
         </DialogActions>
+      </Dialog>
+
+      {/* STUDENT DETAILS DIALOG */}
+      <Dialog
+        open={Boolean(selectedStudent)}
+        onClose={() => setSelectedStudent(null)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            border: "1px solid #E2E8F0",
+          },
+        }}
+      >
+        {selectedStudent && (() => {
+          const hasResume = Boolean(
+            selectedStudent.resume &&
+              (typeof selectedStudent.resume === "string"
+                ? selectedStudent.resume
+                : selectedStudent.resume?.url)
+          );
+
+          return (
+            <>
+              <DialogTitle
+                sx={{
+                  px: 3,
+                  py: 2.2,
+                  borderBottom: "1px solid #E2E8F0",
+                  bgcolor: "#FFFFFF",
+                }}
+              >
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="flex-start"
+                  spacing={2}
+                >
+                  <Stack direction="row" spacing={2} alignItems="center" minWidth={0}>
+                    <Avatar
+                      sx={{
+                        width: 52,
+                        height: 52,
+                        bgcolor: "#1E40AF",
+                        fontSize: 18,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {getInitials(selectedStudent.name)}
+                    </Avatar>
+
+                    <Box minWidth={0}>
+                      <Typography fontSize={19} fontWeight={700} color="#0F172A">
+                        {formatValue(selectedStudent.name)}
+                      </Typography>
+                      <Typography fontSize={13.5} color="#475569">
+                        {formatValue(selectedStudent.user?.email)}
+                      </Typography>
+                      <Stack direction="row" spacing={1} mt={0.8} flexWrap="wrap" useFlexGap>
+                        <Chip
+                          size="small"
+                          label={selectedStudent.placementStatus || "Unplaced"}
+                          color={
+                            selectedStudent.placementStatus === "Placed"
+                              ? "success"
+                              : "info"
+                          }
+                          sx={{ fontWeight: 600, fontSize: 11.5 }}
+                        />
+                        <Chip
+                          size="small"
+                          label={`Profile: ${selectedStudent.profileCompletion ?? 0}%`}
+                          sx={{
+                            bgcolor: "#EFF6FF",
+                            color: "#1E40AF",
+                            fontWeight: 600,
+                            fontSize: 11.5,
+                          }}
+                        />
+                      </Stack>
+                    </Box>
+                  </Stack>
+
+                  <IconButton
+                    size="small"
+                    onClick={() => setSelectedStudent(null)}
+                    sx={{ color: "#64748B" }}
+                  >
+                    <Close fontSize="small" />
+                  </IconButton>
+                </Stack>
+              </DialogTitle>
+
+              <DialogContent sx={{ p: 3, bgcolor: "#FFFFFF" }}>
+                {/* PERSONAL DETAILS */}
+                <Typography
+                  fontSize={12}
+                  fontWeight={700}
+                  color="#64748B"
+                  letterSpacing={0.6}
+                  mb={1.5}
+                >
+                  PERSONAL & CONTACT DETAILS
+                </Typography>
+
+                <Grid container spacing={1.5}>
+                  <DetailField
+                    label="Full Name"
+                    value={formatValue(selectedStudent.name)}
+                  />
+                  <DetailField
+                    label="Roll Number"
+                    value={formatValue(selectedStudent.rollNumber)}
+                  />
+                  <DetailField
+                    label="Email"
+                    value={formatValue(selectedStudent.user?.email)}
+                  />
+                  <DetailField
+                    label="Phone Number"
+                    value={formatValue(selectedStudent.phone)}
+                  />
+                  <DetailField
+                    label="Department"
+                    value={formatValue(selectedStudent.department)}
+                  />
+                  <DetailField
+                    label="Registered Date"
+                    value={formatDate(selectedStudent.createdAt)}
+                  />
+                </Grid>
+
+                <Divider sx={{ my: 2.5, borderColor: "#E2E8F0" }} />
+
+                {/* ACADEMIC DETAILS */}
+                <Typography
+                  fontSize={12}
+                  fontWeight={700}
+                  color="#64748B"
+                  letterSpacing={0.6}
+                  mb={1.5}
+                >
+                  ACADEMIC DETAILS
+                </Typography>
+
+                <Grid container spacing={1.5}>
+                  <DetailField
+                    label="Degree"
+                    value={formatValue(selectedStudent.degree)}
+                  />
+                  <DetailField
+                    label="Branch"
+                    value={formatValue(selectedStudent.branch)}
+                  />
+                  <DetailField
+                    label="Passing Year"
+                    value={formatValue(selectedStudent.passingYear)}
+                  />
+                  <DetailField
+                    label="Current CGPA"
+                    value={formatValue(selectedStudent.cgpa)}
+                  />
+                  <DetailField
+                    label="Overall Percentage"
+                    value={
+                      selectedStudent.percentage != null
+                        ? `${selectedStudent.percentage}%`
+                        : "N/A"
+                    }
+                  />
+                  <DetailField
+                    label="10th Percentage"
+                    value={
+                      selectedStudent.tenthPercentage != null
+                        ? `${selectedStudent.tenthPercentage}%`
+                        : "N/A"
+                    }
+                  />
+                  <DetailField
+                    label="12th Percentage"
+                    value={
+                      selectedStudent.twelfthPercentage != null
+                        ? `${selectedStudent.twelfthPercentage}%`
+                        : "N/A"
+                    }
+                  />
+                  <DetailField
+                    label="Active Backlogs"
+                    value={selectedStudent.backlogs ?? 0}
+                  />
+                </Grid>
+
+                {selectedStudent.placementStatus === "Placed" && (
+                  <>
+                    <Divider sx={{ my: 2.5, borderColor: "#E2E8F0" }} />
+                    <Typography
+                      fontSize={12}
+                      fontWeight={700}
+                      color="#64748B"
+                      letterSpacing={0.6}
+                      mb={1.5}
+                    >
+                      PLACEMENT DETAILS
+                    </Typography>
+                    <Grid container spacing={1.5}>
+                      <DetailField
+                        label="Placement Status"
+                        value="Placed"
+                      />
+                      <DetailField
+                        label="Placed Company"
+                        value={formatValue(selectedStudent.placedCompany)}
+                      />
+                      <DetailField
+                        label="Package"
+                        value={
+                          selectedStudent.placedPackage != null
+                            ? `${selectedStudent.placedPackage} LPA`
+                            : "N/A"
+                        }
+                      />
+                    </Grid>
+                  </>
+                )}
+
+                <Divider sx={{ my: 2.5, borderColor: "#E2E8F0" }} />
+
+                {/* RESUME */}
+                <Typography
+                  fontSize={12}
+                  fontWeight={700}
+                  color="#64748B"
+                  letterSpacing={0.6}
+                  mb={1.5}
+                >
+                  RESUME
+                </Typography>
+
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: 2.5,
+                    border: "1px solid #E2E8F0",
+                    bgcolor: "#F8FAFC",
+                    display: "flex",
+                    flexDirection: { xs: "column", sm: "row" },
+                    alignItems: { xs: "flex-start", sm: "center" },
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Box
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 2,
+                        bgcolor: hasResume ? "#DCFCE7" : "#EFF6FF",
+                        color: hasResume ? "#16A34A" : "#2563EB",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Description fontSize="small" />
+                    </Box>
+                    <Box>
+                      <Typography fontSize={14} fontWeight={600} color="#0F172A">
+                        {hasResume ? "Resume Uploaded" : "No Resume Uploaded"}
+                      </Typography>
+                      <Typography fontSize={12.5} color="#64748B">
+                        {hasResume
+                          ? "Click View or Download to inspect the student's PDF resume."
+                          : "This student has not uploaded a resume yet."}
+                      </Typography>
+                    </Box>
+                  </Stack>
+
+                  {hasResume && (
+                    <Stack direction="row" spacing={1.2}>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<Visibility fontSize="small" />}
+                        onClick={() =>
+                          openResume(selectedStudent._id).catch((err) =>
+                            toast.error(err.message || "Unable to view resume.")
+                          )
+                        }
+                        sx={{
+                          textTransform: "none",
+                          fontWeight: 600,
+                          borderRadius: 2,
+                          borderColor: "#CBD5E1",
+                          color: "#1E293B",
+                        }}
+                      >
+                        View Resume
+                      </Button>
+                      <Button
+                        size="small"
+                        variant="contained"
+                        startIcon={<Download fontSize="small" />}
+                        onClick={() =>
+                          openResume(selectedStudent._id, {
+                            download: true,
+                            fileName: `${selectedStudent.name || "resume"}_${
+                              selectedStudent.rollNumber || ""
+                            }.pdf`,
+                          }).catch((err) =>
+                            toast.error(
+                              err.message || "Unable to download resume."
+                            )
+                          )
+                        }
+                        sx={{
+                          textTransform: "none",
+                          fontWeight: 600,
+                          borderRadius: 2,
+                          bgcolor: "#1E40AF",
+                          boxShadow: "none",
+                          "&:hover": { bgcolor: "#1D4ED8", boxShadow: "none" },
+                        }}
+                      >
+                        Download
+                      </Button>
+                    </Stack>
+                  )}
+                </Box>
+              </DialogContent>
+
+              <DialogActions
+                sx={{
+                  px: 3,
+                  py: 2,
+                  borderTop: "1px solid #E2E8F0",
+                  bgcolor: "#F8FAFC",
+                }}
+              >
+                <Button
+                  variant="outlined"
+                  onClick={() => setSelectedStudent(null)}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 600,
+                    borderRadius: 2,
+                    borderColor: "#CBD5E1",
+                    color: "#334155",
+                  }}
+                >
+                  Close
+                </Button>
+              </DialogActions>
+            </>
+          );
+        })()}
       </Dialog>
     </Box>
   );

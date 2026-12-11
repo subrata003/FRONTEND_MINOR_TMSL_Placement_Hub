@@ -14,6 +14,8 @@ export default function InterviewFields({
   value,
   onChange,
   disabled,
+  minDate: minDateProp,
+  dateHint,
 }) {
   const [showMore, setShowMore] = useState(false);
 
@@ -54,11 +56,12 @@ export default function InterviewFields({
   });
 
   const today = new Date();
-  const minDate = [
+  const todayStr = [
     today.getFullYear(),
     String(today.getMonth() + 1).padStart(2, "0"),
     String(today.getDate()).padStart(2, "0"),
   ].join("-");
+  const minDate = minDateProp && minDateProp > todayStr ? minDateProp : todayStr;
 
   return (
     <Box
@@ -80,6 +83,7 @@ export default function InterviewFields({
       {field("date", "Interview Date", {
         required: true,
         ...picker("date"),
+        helperText: dateHint || undefined,
         inputProps: {
           min: minDate,
         },

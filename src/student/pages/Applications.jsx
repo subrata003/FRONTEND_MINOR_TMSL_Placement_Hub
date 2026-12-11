@@ -22,6 +22,7 @@ import {
 } from "@mui/icons-material";
 
 import API from "../../api/api";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 const stages = [
   "Applied",
@@ -80,21 +81,21 @@ const Applications = () => {
     }
   }, []);
 
-  // Initial fetch and automatic refresh
+  // Initial fetch
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchApplications();
     }, 0);
 
-    const interval = setInterval(() => {
-      fetchApplications(true);
-    }, 15000);
-
     return () => {
       clearTimeout(timer);
-      clearInterval(interval);
     };
   }, [fetchApplications]);
+
+  useAutoRefresh(
+    useCallback(() => fetchApplications(true), [fetchApplications]),
+    { intervalMs: 15000 }
+  );
 
   // Status colors
   const getStatusColor = (status) => {

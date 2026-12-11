@@ -21,6 +21,7 @@ import {
 import {
   cleanInterview,
   emptyInterview,
+  getMinInterviewConstraint,
   isActiveInRound,
   validateInterview,
 } from "./bulkHelpers";
@@ -30,6 +31,8 @@ import InterviewFields from "./InterviewFields";
 export default function ScheduleInterviewsDialog({
   jobId,
   jobLabel,
+  jobDeadline,
+  roundDates = {},
   applications = [],
   maxRound = 1,
   initialRound,
@@ -93,8 +96,14 @@ export default function ScheduleInterviewsDialog({
     );
   };
 
+  const { minDate, hint } = getMinInterviewConstraint({
+    jobDeadline,
+    roundNumber: round,
+    roundDates,
+  });
+
   const submit = async () => {
-    const problem = validateInterview(form);
+    const problem = validateInterview(form, minDate);
 
     if (problem) {
       setError(problem);
@@ -245,6 +254,8 @@ export default function ScheduleInterviewsDialog({
             value={form}
             onChange={setForm}
             disabled={busy}
+            minDate={minDate}
+            dateHint={hint}
           />
 
           <ErrorAlert message={error} />

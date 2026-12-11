@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 import {
   Box,
@@ -105,13 +106,12 @@ const Dashboard = () => {
   const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   // FETCH DASHBOARD DATA
-  useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  const loadDashboard = useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
 
-        const [dashboardData, jobsResponse] = await Promise.all([
+      const [dashboardData, jobsResponse] = await Promise.all([
         fetchStudentDashboard(),
         fetchStudentJobs(),
       ]);
@@ -129,21 +129,29 @@ const Dashboard = () => {
 
       setDashboard(dashboardData);
       setJobs(jobList);
-      } catch (err) {
-        console.error("Dashboard error:", err);
+    } catch (err) {
+      console.error("Dashboard error:", err);
 
+      if (!silent) {
         setError(
           err.response?.data?.message ||
           err.message ||
           "Failed to load dashboard."
         );
-      } finally {
-        setLoading(false);
       }
-    };
-
-    loadDashboard();
+    } finally {
+      if (!silent) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadDashboard(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadDashboard]);
+
+  useAutoRefresh(loadDashboard, { intervalMs: 15000 });
 
   // UPDATE CURRENT TIME
   useEffect(() => {

@@ -6,11 +6,19 @@ import InterviewFields from "./InterviewFields";
 import {
   cleanInterview,
   emptyInterview,
+  getMinInterviewConstraint,
   validateInterview,
 } from "./bulkHelpers";
 
 // POST /bulk/assign-round1
-export default function AssignRoundOneDialog({ jobId, jobLabel, applications, onSuccess, onClose }) {
+export default function AssignRoundOneDialog({
+  jobId,
+  jobLabel,
+  jobDeadline,
+  applications,
+  onSuccess,
+  onClose,
+}) {
   const [withInterview, setWithInterview] = useState(false);
   const [form, setForm] = useState(emptyInterview);
   const [busy, setBusy] = useState(false);
@@ -23,8 +31,13 @@ export default function AssignRoundOneDialog({ jobId, jobLabel, applications, on
       ["Applied", "Under Review"].includes(app.status || "Applied")
   ).length;
 
+  const { minDate, hint } = getMinInterviewConstraint({
+    jobDeadline,
+    roundNumber: 1,
+  });
+
   const submit = async () => {
-    const problem = withInterview ? validateInterview(form) : "";
+    const problem = withInterview ? validateInterview(form, minDate) : "";
     if (problem) return setError(problem);
 
     try {
@@ -80,7 +93,13 @@ export default function AssignRoundOneDialog({ jobId, jobLabel, applications, on
             label="Also schedule the Round 1 interview and email students"
           />
           {withInterview && (
-            <InterviewFields value={form} onChange={setForm} disabled={busy} />
+            <InterviewFields
+              value={form}
+              onChange={setForm}
+              disabled={busy}
+              minDate={minDate}
+              dateHint={hint}
+            />
           )}
           <ErrorAlert message={error} />
         </Stack>

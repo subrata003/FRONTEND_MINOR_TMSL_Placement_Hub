@@ -5,8 +5,13 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   Grid,
+  IconButton,
   LinearProgress,
   MenuItem,
   Paper,
@@ -34,8 +39,8 @@ import {
 } from "@mui/icons-material";
 import { toast } from "react-toastify";
 
-import API, { openResume } from "../../api/api.js";
-import { departments } from "../../data/data.js";
+import API, { getResumeBlobUrl, openResume } from "../../api/api.js";
+import { branches, departments } from "../../data/data.js";
 
 const DEGREES = ["B.Tech", "M.Tech", "BCA", "MCA", "BBA", "MBA", "BHM", "Other"];
 
@@ -44,6 +49,7 @@ const initialProfile = {
   rollNumber: "",
   phone: "",
   department: "",
+  branch: "",
   degree: "",
   passingYear: "",
   cgpa: "",
@@ -191,6 +197,38 @@ const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [resumePreviewUrl, setResumePreviewUrl] = useState("");
+  const [resumeLoading, setResumeLoading] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (resumePreviewUrl) {
+        window.URL.revokeObjectURL(resumePreviewUrl);
+      }
+    };
+  }, [resumePreviewUrl]);
+
+  const handleViewResume = async () => {
+    try {
+      setResumeLoading(true);
+      const url = await getResumeBlobUrl("me");
+      if (resumePreviewUrl) {
+        window.URL.revokeObjectURL(resumePreviewUrl);
+      }
+      setResumePreviewUrl(url);
+    } catch (err) {
+      toast.error(err.message || "Unable to view resume.");
+    } finally {
+      setResumeLoading(false);
+    }
+  };
+
+  const handleCloseResumePreview = () => {
+    if (resumePreviewUrl) {
+      window.URL.revokeObjectURL(resumePreviewUrl);
+    }
+    setResumePreviewUrl("");
+  };
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -211,6 +249,7 @@ const Profile = () => {
         rollNumber: data.rollNumber || registeredUser.rollNumber || "",
         phone: data.phone ?? data.phoneNumber ?? "",
         department: data.department ?? "",
+        branch: data.branch ?? "",
         degree: data.degree ?? "",
         passingYear: data.passingYear ?? "",
         cgpa: data.cgpa ?? "",
@@ -261,6 +300,7 @@ const Profile = () => {
         name: profile.name.trim(),
         phone: profile.phone,
         department: profile.department,
+        branch: profile.branch,
         degree: profile.degree,
         cgpa: profile.cgpa,
         percentage: profile.percentage,
@@ -753,6 +793,16 @@ const Profile = () => {
             />
 
             <FieldItem
+              icon={<School />}
+              label="Branch"
+              name="branch"
+              value={profile.branch}
+              options={branches}
+              editing={editing}
+              onChange={handleChange}
+            />
+
+            <FieldItem
               icon={<CalendarMonth />}
               label="Passing Year"
               name="passingYear"
@@ -976,14 +1026,15 @@ const Profile = () => {
                     fullWidth
                     size="small"
                     variant="outlined"
-                    startIcon={<Visibility fontSize="small" />}
-                    onClick={() =>
-                      openResume("me").catch((err) =>
-                        toast.error(
-                          err.message || "Unable to view resume."
-                        )
+                    disabled={resumeLoading}
+                    startIcon={
+                      resumeLoading ? (
+                        <CircularProgress size={14} color="inherit" />
+                      ) : (
+                        <Visibility fontSize="small" />
                       )
                     }
+                    onClick={handleViewResume}
                     sx={{
                       borderRadius: "8px",
                       textTransform: "none",
@@ -992,7 +1043,7 @@ const Profile = () => {
                       color: "#334155",
                     }}
                   >
-                    View Resume
+                    {resumeLoading ? "Loading..." : "View Resume"}
                   </Button>
 
                   <Button
@@ -1082,6 +1133,85 @@ const Profile = () => {
           Placement Hub · Student Profile Management
         </Typography>
       </Box>
+
+      {/* RESUME PREVIEW MODAL */}
+      <Dialog
+        open={Boolean(resumePreviewUrl)}
+        onClose={handleCloseResumePreview}
+        fullWidth
+        maxWidth="md"
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle
+          sx={{
+            px: 3,
+            py: 2,
+            borderBottom: "1px solid #E2E8F0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Typography fontSize={17} fontWeight={700} color="#0F172A">
+            Resume Preview
+          </Typography>
+          <IconButton size="small" onClick={handleCloseResumePreview}>
+            <Close fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent sx={{ p: 0, height: { xs: "65vh", md: "75vh" } }}>
+          {resumePreviewUrl && (
+            <Box
+              component="iframe"
+              src={resumePreviewUrl}
+              title="Student Resume Preview"
+              sx={{
+                width: "100%",
+                height: "100%",
+                border: "none",
+                display: "block",
+              }}
+            />
+          )}
+        </DialogContent>
+
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 1.5,
+            borderTop: "1px solid #E2E8F0",
+            justifyContent: "space-between",
+          }}
+        >
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={handleCloseResumePreview}
+            sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+          >
+            Close
+          </Button>
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<Download fontSize="small" />}
+            onClick={() =>
+              openResume("me", {
+                download: true,
+                fileName: `${profile.name || "resume"}_${
+                  profile.rollNumber || ""
+                }.pdf`,
+              }).catch((err) =>
+                toast.error(err.message || "Unable to download resume.")
+              )
+            }
+            sx={primaryButtonSx}
+          >
+            Download PDF
+          </Button>
+        </DialogActions>
+      </Dialog>
 
     </Box>
   </Box>

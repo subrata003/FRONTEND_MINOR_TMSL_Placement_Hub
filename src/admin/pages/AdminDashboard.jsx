@@ -26,35 +26,42 @@ import {
 } from "@mui/icons-material";
 
 import { fetchAdminDashboard } from "../../api/api";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 const AdminDashboard = () => {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadDashboard = useCallback(async () => {
+  const loadDashboard = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
       const data = await fetchAdminDashboard();
       setDashboard(data);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Failed to load dashboard"
-      );
+      if (!silent) {
+        setError(
+          err.response?.data?.message ||
+            "Failed to load dashboard"
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadDashboard();
+      loadDashboard(false);
     }, 0);
     return () => clearTimeout(timer);
   }, [loadDashboard]);
+
+  useAutoRefresh(loadDashboard, { intervalMs: 15000 });
 
   const stats = [
     {

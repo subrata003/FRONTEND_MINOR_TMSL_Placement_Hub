@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 import { Work } from "@mui/icons-material";
 
@@ -59,6 +60,9 @@ const initialForm = {
   minCgpa: 0,
   minPercentage: 0,
   maxBacklogs: 0,
+  departments: [],
+  branches: [],
+  degrees: [],
   passingYear: "",
   deadline: "",
   status: "Open",
@@ -85,9 +89,9 @@ const ManageJobs = () => {
 
   // ================= FETCH DATA =================
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const [jobRes, companyRes] = await Promise.all([
         getAllJobs(),
@@ -106,43 +110,28 @@ const ManageJobs = () => {
       setCompanies(companyData);
 
     } catch (err) {
-      toast.error(
-        err.response?.data?.message ||
-        "Failed to load jobs and companies."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([getAllJobs(), getAllCompanies()])
-      .then(([jobRes, companyRes]) => {
-        if (!active) return;
-        const jobData = Array.isArray(jobRes.data)
-          ? jobRes.data
-          : jobRes.data?.jobs || [];
-        const companyData = Array.isArray(companyRes.data)
-          ? companyRes.data
-          : companyRes.data?.companies || [];
-        setJobs(jobData);
-        setCompanies(companyData);
-      })
-      .catch((err) => {
-        if (!active) return;
+      if (!silent) {
         toast.error(
           err.response?.data?.message ||
-            "Failed to load jobs and companies."
+          "Failed to load jobs and companies."
         );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchData(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchData]);
+
+  useAutoRefresh(fetchData, {
+    intervalMs: 15000,
+    enabled: !open && !confirmOpen,
+  });
 
   // ================= FORM INPUT =================
 
@@ -178,7 +167,9 @@ const ManageJobs = () => {
       minCgpa: job.eligibility?.minCgpa ?? 0,
       minPercentage: job.eligibility?.minPercentage ?? 0,
       maxBacklogs: job.eligibility?.maxBacklogs ?? 0,
+      departments: job.eligibility?.departments || [],
       branches: job.eligibility?.branches || [],
+      degrees: job.eligibility?.degrees || [],
       passingYear: job.eligibility?.passingYear ?? "",
       deadline: job.deadline
         ? new Date(job.deadline).toISOString().slice(0, 10)
@@ -227,8 +218,9 @@ const ManageJobs = () => {
           minCgpa: Number(form.minCgpa),
           minPercentage: Number(form.minPercentage),
           maxBacklogs: Number(form.maxBacklogs),
-          degrees: ["MCA", "BCA", "B.Tech", "M.Tech"],
+          departments: Array.isArray(form.departments) ? form.departments : [],
           branches: Array.isArray(form.branches) ? form.branches : [],
+          degrees: Array.isArray(form.degrees) ? form.degrees : [],
           ...(form.passingYear ? { passingYear: Number(form.passingYear) } : {}),
         },
 
@@ -686,12 +678,33 @@ const dialogInputStyle = {
                           color="text.secondary"
                           sx={{
                             mt: 0.5,
-                            maxWidth: 210,
+                            maxWidth: 220,
                             whiteSpace: "normal",
                           }}
                         >
-                          {job.eligibility?.degrees?.join(", ") ||
-                            "All degrees"}
+                          Dept:{" "}
+                          {job.eligibility?.departments?.length
+                            ? job.eligibility.departments.join(", ")
+                            : "All"}
+                          {" · "}
+                          Branch:{" "}
+                          {job.eligibility?.branches?.length
+                            ? job.eligibility.branches.join(", ")
+                            : "All"}
+                        </Typography>
+
+                        <Typography
+                          fontSize={11}
+                          color="text.secondary"
+                          sx={{
+                            maxWidth: 220,
+                            whiteSpace: "normal",
+                          }}
+                        >
+                          Degree:{" "}
+                          {job.eligibility?.degrees?.length
+                            ? job.eligibility.degrees.join(", ")
+                            : "All"}
                         </Typography>
 
                         <Typography
@@ -1103,63 +1116,79 @@ const dialogInputStyle = {
         </Stack>
       </Grid>
 
-<Grid size={{ xs: 12, sm: 6 }} sx={{ height: "100%", width: "300px" , overflow: "visible" }}>
-  <Autocomplete
-    multiple
-    options={departments}
-    value={form.department || []}
-    sx={{ width: "100%", direction: "row" }}
-    onChange={(event, newValue) =>
-      handleChange({
-        target: {
-          name: "department",
-          value: newValue,
-        },
-      })
-    }
-    renderInput={(params) => (
-      <TextField
-        {...params}
-        size="small"
-        label="Department"
-        sx={{ ...dialogInputStyle, direction: "row" }}
-      />
-    )}
-  />
-</Grid>
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <Autocomplete
+          multiple
+          options={departments}
+          value={form.departments || []}
+          onChange={(event, newValue) =>
+            handleChange({
+              target: {
+                name: "departments",
+                value: newValue,
+              },
+            })
+          }
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              size="small"
+              label="Eligible Departments"
+              placeholder="Select departments"
+              sx={dialogInputStyle}
+            />
+          )}
+        />
+      </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }} sx={{ height: "100%" , width:"200px "}}>
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="Eligible Branches"
-          name="branches"
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <Autocomplete
+          multiple
+          options={branches}
           value={form.branches || []}
-          onChange={handleChange}
-          SelectProps={{
-            multiple: true,
-            renderValue: (selected) => (
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5  }}>
-                {selected.map((branch) => (
-                  <Chip
-                    key={branch}
-                    label={branch}
-                    size="small"
-                    color="primary"
-                  />
-                ))}
-              </Box>
-            ),
-          }}
-          sx={dialogInputStyle}
-        >
-          {branches.map((branch) => (
-            <MenuItem key={branch} value={branch}>
-              {branch}
-            </MenuItem>
-          ))}
-        </TextField>
+          onChange={(event, newValue) =>
+            handleChange({
+              target: {
+                name: "branches",
+                value: newValue,
+              },
+            })
+          }
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              size="small"
+              label="Eligible Branches"
+              placeholder="Select branches"
+              sx={dialogInputStyle}
+            />
+          )}
+        />
+      </Grid>
+
+      <Grid size={{ xs: 12 }}>
+        <Autocomplete
+          multiple
+          options={["B.Tech", "M.Tech", "BCA", "MCA", "BBA", "MBA", "BHM", "Other"]}
+          value={form.degrees || []}
+          onChange={(event, newValue) =>
+            handleChange({
+              target: {
+                name: "degrees",
+                value: newValue,
+              },
+            })
+          }
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              size="small"
+              label="Eligible Degrees (Optional)"
+              placeholder="Leave empty for all degrees"
+              sx={dialogInputStyle}
+            />
+          )}
+        />
       </Grid>
 
       {/* ELIGIBILITY */}

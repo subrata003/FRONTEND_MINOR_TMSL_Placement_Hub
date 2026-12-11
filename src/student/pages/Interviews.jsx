@@ -1,288 +1,151 @@
-import React, { useEffect, useState, useCallback } from "react";
-import API, {
-  getAllInterviews,
-  getMyInterviews,
-} from "../../api/api";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { getMyInterviews } from "../../api/api";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 import {
-  Box,
-  Card,
-  Typography,
-  Button,
-  TextField,
-  MenuItem,
-  Chip,
-  Divider,
-  Stack,
   Alert,
+  Box,
+  Button,
+  Chip,
   CircularProgress,
   Dialog,
-  DialogTitle,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  Grid,
   IconButton,
-  Tooltip,
+  Paper,
+  Stack,
+  Typography,
 } from "@mui/material";
 
 import {
-  Add,
-  Delete,
-  Event,
   AccessTime,
   Business,
-  VideoCall,
+  Close,
+  Event,
   LocationOn,
   Refresh,
-  Work,
+  VideoCall,
   Visibility,
-  Close,
 } from "@mui/icons-material";
 
-// USER ROLE
-const getUserRole = () => {
-  try {
-    const user = JSON.parse(
-      localStorage.getItem("loggedUser") || "{}"
-    );
-    return user.role?.toLowerCase();
-  } catch {
-    return "";
-  }
-};
-
-// TOKEN CHECK
-const getToken = () => {
-  try {
-    const user = JSON.parse(
-      localStorage.getItem("loggedUser") || "{}"
-    );
-
-    return (
-      localStorage.getItem("placementToken") ||
-      localStorage.getItem("token") ||
-      localStorage.getItem("accessToken") ||
-      user.token ||
-      user.accessToken
-    );
-  } catch {
-    return null;
-  }
-};
-
-// INITIAL FORM
-const initialForm = {
-  applicationId: "",
-  roundNumber: 1,
-  roundName: "",
-  date: "",
-  time: "",
-  mode: "Online",
-  venue: "",
-};
-
-export default function Interviews() {
-  const role = getUserRole();
-  const isAdmin = role === "admin";
-
+const Interviews = () => {
   const [interviews, setInterviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const [openDialog, setOpenDialog] = useState(false);
   const [openDetails, setOpenDetails] = useState(false);
-
   const [selectedInterview, setSelectedInterview] = useState(null);
 
-  const [form, setForm] = useState(initialForm);
+  const fetchInterviews = useCallback(async (silent = false) => {
+    try {
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+      const res = await getMyInterviews();
+      const data = Array.isArray(res.data)
+        ? res.data
+        : res.data?.interviews || [];
 
-  // FETCH INTERVIEWS
-const fetchInterviews = useCallback(async () => {
-  try {
-    setLoading(true);
-    setError("");
-
-    const response = isAdmin
-      ? await getAllInterviews()
-      : await getMyInterviews();
-
-    const data = response.data;
-
-    setInterviews(
-      Array.isArray(data)
-        ? data
-        : data.interviews || []
-    );
-
-  } catch (err) {
-    console.error("Interview Error:", err);
-
-    setInterviews([]);
-
-    setError(
-      err.response?.data?.message ||
-      "Unable to load interviews."
-    );
-  } finally {
-    setLoading(false);
-  }
-}, [isAdmin]);
+      setInterviews(data);
+    } catch (err) {
+      if (!silent) {
+        setError(
+          err.response?.data?.message || "Failed to load interviews."
+        );
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchInterviews();
+      fetchInterviews(false);
     }, 0);
     return () => clearTimeout(timer);
   }, [fetchInterviews]);
 
-  // FORM CHANGE
-  const handleChange = (e) => {
-    setForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
+  useAutoRefresh(fetchInterviews, { intervalMs: 15000, enabled: !openDetails });
 
-  // OPEN SCHEDULE DIALOG
-  const handleOpen = () => {
-    setForm(initialForm);
-    setError("");
-    setSuccess("");
-    setOpenDialog(true);
-  };
-
-  // CLOSE SCHEDULE DIALOG
-  const handleClose = () => {
-    if (submitting) return;
-    setOpenDialog(false);
-  };
-
-  // SHOW INTERVIEW DETAILS
-  const handleShowDetails = (interview) => {
-    setSelectedInterview(interview);
-    setOpenDetails(true);
-  };
-
-  // CLOSE DETAILS
-  const handleCloseDetails = () => {
-    setOpenDetails(false);
-    setSelectedInterview(null);
-  };
-
-  // SCHEDULE INTERVIEW
-  const handleSchedule = async (e) => {
-    e.preventDefault();
-
-    try {
-      setSubmitting(true);
-      setError("");
-      setSuccess("");
-
-      const payload = {
-        applicationId: form.applicationId.trim(),
-        roundNumber: Number(form.roundNumber),
-        roundName: form.roundName,
-        date: form.date,
-        time: form.time,
-        mode: form.mode,
-        venue: form.venue,
-      };
-
-      await API.post("/interviews", payload);
-
-      setSuccess("Interview scheduled successfully!");
-
-      setOpenDialog(false);
-      setForm(initialForm);
-
-      await fetchInterviews();
-    } catch (err) {
-      console.error("Schedule Error:", err);
-
-      setError(
-        err.response?.data?.message ||
-          "Failed to schedule interview."
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  // DELETE INTERVIEW
-  const handleDelete = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to cancel this interview?"
-    );
-
-    if (!confirmDelete) return;
-
-    try {
-      setError("");
-      setSuccess("");
-
-      await API.delete(`/interviews/${id}`);
-
-      setSuccess("Interview cancelled successfully!");
-
-      setOpenDetails(false);
-      setSelectedInterview(null);
-
-      await fetchInterviews();
-    } catch (err) {
-      console.error("Delete Error:", err);
-
-      setError(
-        err.response?.data?.message ||
-          "Failed to cancel interview."
-      );
-    }
-  };
-
-  // DATE FORMAT
   const formatDate = (date) => {
     if (!date) return "Not available";
-
-    return new Date(date).toLocaleDateString("en-IN", {
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return "Not available";
+    return parsed.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
       year: "numeric",
     });
   };
 
-  // TIME FORMAT
   const formatTime = (time) => {
-    return time || "Time not available";
+    if (!time) return "Not available";
+    if (!time.includes(":")) return time;
+    const [hours, minutes] = time.split(":");
+    const hourNum = Number(hours);
+    if (Number.isNaN(hourNum)) return time;
+    const period = hourNum >= 12 ? "PM" : "AM";
+    const formattedHour = hourNum % 12 || 12;
+    return `${formattedHour}:${minutes} ${period}`;
   };
 
-  // GET COMPANY NAME
-  const getCompanyName = (interview) => {
-    return interview.job?.company?.name || "Company";
+  // Group interviews by job, with rounds sorted ascending
+  const jobGroups = useMemo(() => {
+    const map = new Map();
+
+    interviews.forEach((iv) => {
+      const companyName = iv.job?.company?.name || iv.company?.name || "Company";
+      const jobTitle = iv.job?.title || "Job Role";
+      const key = iv.job?._id ? String(iv.job._id) : `${companyName}::${jobTitle}`;
+
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          companyName,
+          jobTitle,
+          rounds: [],
+        });
+      }
+      map.get(key).rounds.push(iv);
+    });
+
+    return Array.from(map.values()).map((group) => ({
+      ...group,
+      rounds: [...group.rounds].sort(
+        (a, b) => (Number(a.roundNumber) || 1) - (Number(b.roundNumber) || 1)
+      ),
+    }));
+  }, [interviews]);
+
+  const handleShowDetails = (interview) => {
+    setSelectedInterview(interview);
+    setOpenDetails(true);
   };
 
-  // GET JOB ROLE
-  const getJobTitle = (interview) => {
-    return interview.job?.title || "Job Position";
+  const handleCloseDetails = () => {
+    setOpenDetails(false);
+    setSelectedInterview(null);
   };
 
-  // LOGIN VALIDATION
-  if (!getToken()) {
+  if (loading) {
     return (
-      <Box p={3}>
-        <Alert severity="warning">
-          Please login to view interviews.
-        </Alert>
-      </Box>
-    );
-  }
-
-  if (!["admin", "student"].includes(role)) {
-    return (
-      <Box p={3}>
-        <Alert severity="error">
-          User role not found. Please login again.
-        </Alert>
+      <Box
+        display="flex"
+        flexDirection="column"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="65vh"
+        gap={1.5}
+      >
+        <CircularProgress size={32} />
+        <Typography fontSize={14} color="text.secondary">
+          Loading your interviews...
+        </Typography>
       </Box>
     );
   }
@@ -292,708 +155,463 @@ const fetchInterviews = useCallback(async () => {
       sx={{
         p: { xs: 2, md: 3 },
         minHeight: "100vh",
-        backgroundColor: "#f8fafc",
+        backgroundColor: "#F8FAFC",
       }}
     >
-      {/* HEADER */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        mb={3}
-      >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight={700}
-            color="#172554"
-          >
-            {isAdmin ? "Manage Interviews" : "My Interviews"}
-          </Typography>
-
-          <Typography color="text.secondary" mt={1}>
-            {isAdmin
-              ? "Schedule and manage student interviews."
-              : "View your upcoming placement interviews."}
-          </Typography>
-        </Box>
-
-        <Stack direction="row" spacing={1}>
-          <Tooltip title="Refresh Interviews">
-            <IconButton
-              onClick={fetchInterviews}
-              color="primary"
-            >
-              <Refresh />
-            </IconButton>
-          </Tooltip>
-
-          {isAdmin && (
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={handleOpen}
-              sx={{ borderRadius: 2 }}
-            >
-              Schedule Interview
-            </Button>
-          )}
-        </Stack>
-      </Stack>
-
-      {/* ALERTS */}
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 2 }}
-          onClose={() => setError("")}
+      <Box sx={{ maxWidth: 1100, mx: "auto" }}>
+        {/* HEADER */}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          spacing={2}
+          mb={3}
         >
-          {error}
-        </Alert>
-      )}
-
-      {success && (
-        <Alert
-          severity="success"
-          sx={{ mb: 2 }}
-          onClose={() => setSuccess("")}
-        >
-          {success}
-        </Alert>
-      )}
-
-      {/* INTERVIEW COUNT */}
-      <Card
-        elevation={1}
-        sx={{
-          p: 2,
-          mb: 3,
-          borderRadius: 3,
-        }}
-      >
-        <Stack direction="row" alignItems="center" spacing={2}>
-          <Event color="primary" sx={{ fontSize: 35 }} />
-
           <Box>
-            <Typography variant="h5" fontWeight={700}>
-              {interviews.length}
+            <Typography fontSize={22} fontWeight={700} color="#0F172A">
+              My Interviews
             </Typography>
-
-            <Typography color="text.secondary">
-              {isAdmin
-                ? "Total Scheduled Interviews"
-                : "My Scheduled Interviews"}
+            <Typography fontSize={13.5} color="#64748B" mt={0.4}>
+              View your interview rounds organized by company and job role.
             </Typography>
           </Box>
-        </Stack>
-      </Card>
 
-      {/* LOADING */}
-      {loading ? (
-        <Box
-          display="flex"
-          justifyContent="center"
-          p={6}
-        >
-          <CircularProgress />
-        </Box>
-      ) : interviews.length === 0 ? (
-        <Card
-          sx={{
-            p: 5,
-            textAlign: "center",
-            borderRadius: 3,
-          }}
-        >
-          <Event
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<Refresh fontSize="small" />}
+            onClick={fetchInterviews}
             sx={{
-              fontSize: 60,
-              color: "text.disabled",
-              mb: 2,
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: 2,
+              borderColor: "#CBD5E1",
+              color: "#1E293B",
+              bgcolor: "#FFFFFF",
             }}
-          />
+          >
+            Refresh
+          </Button>
+        </Stack>
 
-          <Typography variant="h6" fontWeight={600}>
-            No Interviews Found
-          </Typography>
+        {error && (
+          <Alert
+            severity="error"
+            sx={{ mb: 2.5, borderRadius: 2 }}
+            onClose={() => setError("")}
+          >
+            {error}
+          </Alert>
+        )}
 
-          <Typography color="text.secondary" mt={1}>
-            {isAdmin
-              ? "No interviews have been scheduled yet."
-              : "You don't have any scheduled interviews yet."}
-          </Typography>
+        {jobGroups.length === 0 ? (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 6,
+              textAlign: "center",
+              borderRadius: 3,
+              border: "1px solid #E2E8F0",
+              bgcolor: "#FFFFFF",
+            }}
+          >
+            <Event sx={{ fontSize: 44, color: "#CBD5E1", mb: 1 }} />
+            <Typography fontSize={16} fontWeight={600} color="#334155">
+              No Interviews Scheduled Yet
+            </Typography>
+            <Typography fontSize={13.5} color="#64748B" mt={0.5}>
+              Once you are shortlisted for a job round, your interview schedule will appear here.
+            </Typography>
+          </Paper>
+        ) : (
+          <Stack spacing={3}>
+            {jobGroups.map((group) => {
+              const activeCount = group.rounds.filter(
+                (r) => (r.status || "Scheduled") === "Scheduled"
+              ).length;
 
-          {isAdmin && (
-            <Button
-              sx={{ mt: 2 }}
-              variant="contained"
-              startIcon={<Add />}
-              onClick={handleOpen}
-            >
-              Schedule First Interview
-            </Button>
-          )}
-        </Card>
-      ) : (
-        /* INTERVIEW LIST */
-        <Stack spacing={2}>
-          {interviews.map((interview) => (
-            <Card
-              key={interview._id}
-              elevation={0}
-              onClick={() => handleShowDetails(interview)}
-              sx={{
-                borderRadius: 3,
-                backgroundColor: "#cbd5e1",
-                border: "1px solid #cbd5e1",
-                cursor: "pointer",
-                transition: "0.25s",
-                "&:hover": {
-                  backgroundColor: "#dbeafe",
-                  borderColor: "#2563eb",
-                  boxShadow: 3,
-                  transform: "translateY(-2px)",
-                },
-              }}
-            >
-              <Box
+              return (
+                <Paper
+                  key={group.key}
+                  elevation={0}
+                  sx={{
+                    borderRadius: 3,
+                    border: "1px solid #E2E8F0",
+                    bgcolor: "#FFFFFF",
+                    overflow: "hidden",
+                  }}
+                >
+                  {/* JOB HEADER */}
+                  <Box
+                    sx={{
+                      px: { xs: 2, md: 3 },
+                      py: 2,
+                      bgcolor: "#F8FAFC",
+                      borderBottom: "1px solid #E2E8F0",
+                      display: "flex",
+                      flexDirection: { xs: "column", sm: "row" },
+                      justifyContent: "space-between",
+                      alignItems: { xs: "flex-start", sm: "center" },
+                      gap: 1.5,
+                    }}
+                  >
+                    <Stack direction="row" spacing={1.5} alignItems="center">
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 2,
+                          bgcolor: "#EFF6FF",
+                          color: "#1E40AF",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Business fontSize="small" />
+                      </Box>
+                      <Box>
+                        <Typography fontSize={16.5} fontWeight={700} color="#0F172A">
+                          {group.companyName}
+                        </Typography>
+                        <Typography fontSize={13.5} fontWeight={600} color="#1E40AF">
+                          {group.jobTitle}
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    <Stack direction="row" spacing={1}>
+                      <Chip
+                        size="small"
+                        label={`${group.rounds.length} Round${group.rounds.length === 1 ? "" : "s"}`}
+                        sx={{
+                          bgcolor: "#EFF6FF",
+                          color: "#1E40AF",
+                          fontWeight: 600,
+                          fontSize: 12,
+                        }}
+                      />
+                      <Chip
+                        size="small"
+                        label={`${activeCount} Active`}
+                        sx={{
+                          bgcolor: activeCount > 0 ? "#DCFCE7" : "#F1F5F9",
+                          color: activeCount > 0 ? "#15803D" : "#475569",
+                          fontWeight: 600,
+                          fontSize: 12,
+                        }}
+                      />
+                    </Stack>
+                  </Box>
+
+                  {/* ROUNDS LIST */}
+                  <Stack divider={<Divider sx={{ borderColor: "#F1F5F9" }} />}>
+                    {group.rounds.map((interview) => {
+                      const isCancelled =
+                        (interview.status || "").toLowerCase() === "cancelled";
+                      const isOnline =
+                        (interview.mode || "").toLowerCase() === "online";
+                      const location = isOnline
+                        ? interview.meetingLink || interview.venue
+                        : interview.venue;
+
+                      return (
+                        <Box
+                          key={interview._id}
+                          sx={{
+                            px: { xs: 2, md: 3 },
+                            py: 2.2,
+                            opacity: isCancelled ? 0.72 : 1,
+                            "&:hover": { bgcolor: "#FAFBFD" },
+                          }}
+                        >
+                          <Grid container spacing={2} alignItems="center">
+                            {/* ROUND */}
+                            <Grid size={{ xs: 12, md: 3.5 }}>
+                              <Stack direction="row" spacing={1} alignItems="center" mb={0.5}>
+                                <Chip
+                                  size="small"
+                                  label={`Round ${interview.roundNumber || 1}`}
+                                  sx={{
+                                    bgcolor: "#1E40AF",
+                                    color: "#FFFFFF",
+                                    fontWeight: 700,
+                                    fontSize: 11.5,
+                                  }}
+                                />
+                                <Chip
+                                  size="small"
+                                  label={isCancelled ? "Cancelled" : "Scheduled"}
+                                  sx={{
+                                    fontWeight: 600,
+                                    fontSize: 11.5,
+                                    bgcolor: isCancelled ? "#FEE2E2" : "#EEF2FF",
+                                    color: isCancelled ? "#DC2626" : "#3730A3",
+                                  }}
+                                />
+                              </Stack>
+                              <Typography fontSize={14.5} fontWeight={700} color="#0F172A">
+                                {interview.roundName || "Interview"}
+                              </Typography>
+                            </Grid>
+
+                            {/* DATE & TIME */}
+                            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                              <Stack spacing={0.5}>
+                                <Stack direction="row" spacing={0.8} alignItems="center">
+                                  <Event sx={{ fontSize: 16, color: "#1E40AF" }} />
+                                  <Typography fontSize={13.5} fontWeight={600} color="#0F172A">
+                                    {formatDate(interview.date)}
+                                  </Typography>
+                                </Stack>
+                                <Stack direction="row" spacing={0.8} alignItems="center">
+                                  <AccessTime sx={{ fontSize: 16, color: "#64748B" }} />
+                                  <Typography fontSize={13} color="#475569">
+                                    {formatTime(interview.time)}
+                                    {interview.endTime ? ` – ${formatTime(interview.endTime)}` : ""}
+                                  </Typography>
+                                </Stack>
+                              </Stack>
+                            </Grid>
+
+                            {/* MODE & VENUE */}
+                            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
+                              <Stack spacing={0.5}>
+                                <Stack direction="row" spacing={0.8} alignItems="center">
+                                  {isOnline ? (
+                                    <VideoCall sx={{ fontSize: 17, color: "#16A34A" }} />
+                                  ) : (
+                                    <LocationOn sx={{ fontSize: 17, color: "#D97706" }} />
+                                  )}
+                                  <Typography fontSize={13} fontWeight={600} color="#334155">
+                                    {interview.mode || "Online"}
+                                    {isOnline && interview.meetingPlatform
+                                      ? ` (${interview.meetingPlatform})`
+                                      : ""}
+                                  </Typography>
+                                </Stack>
+
+                                {location && /^https?:\/\//i.test(location) ? (
+                                  <Typography
+                                    component="a"
+                                    href={location}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    fontSize={12.5}
+                                    color="#1E40AF"
+                                    sx={{
+                                      wordBreak: "break-word",
+                                      textDecoration: "underline",
+                                    }}
+                                  >
+                                    {location}
+                                  </Typography>
+                                ) : (
+                                  <Typography
+                                    fontSize={12.5}
+                                    color="#475569"
+                                    sx={{ wordBreak: "break-word" }}
+                                  >
+                                    {location || "Details in view modal"}
+                                  </Typography>
+                                )}
+
+                                {isCancelled && interview.cancellationReason && (
+                                  <Typography fontSize={12} color="#DC2626">
+                                    Reason: {interview.cancellationReason}
+                                  </Typography>
+                                )}
+                              </Stack>
+                            </Grid>
+
+                            {/* ACTION */}
+                            <Grid size={{ xs: 12, md: 2 }} sx={{ textAlign: { md: "right" } }}>
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<Visibility fontSize="small" />}
+                                onClick={() => handleShowDetails(interview)}
+                                sx={{
+                                  textTransform: "none",
+                                  fontWeight: 600,
+                                  borderRadius: 2,
+                                  borderColor: "#CBD5E1",
+                                  color: "#1E293B",
+                                }}
+                              >
+                                Details
+                              </Button>
+                            </Grid>
+                          </Grid>
+                        </Box>
+                      );
+                    })}
+                  </Stack>
+                </Paper>
+              );
+            })}
+          </Stack>
+        )}
+
+        {/* INTERVIEW DETAILS MODAL */}
+        <Dialog
+          open={openDetails}
+          onClose={handleCloseDetails}
+          fullWidth
+          maxWidth="sm"
+          PaperProps={{ sx: { borderRadius: 3 } }}
+        >
+          {selectedInterview && (
+            <>
+              <DialogTitle
                 sx={{
-                  p: { xs: 2, md: 2.5 },
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr 1fr",
-                    md: "1.35fr 1fr 1fr 1.3fr 0.8fr",
-                  },
-                  gap: 2,
+                  px: 3,
+                  py: 2,
+                  borderBottom: "1px solid #E2E8F0",
+                  display: "flex",
+                  justifyContent: "space-between",
                   alignItems: "center",
                 }}
               >
-                {/* COMPANY AND JOB ROLE */}
                 <Box>
-                  <Typography
-                    fontWeight={700}
-                    fontSize={16}
-                    color="#172554"
-                  >
-                    {getCompanyName(interview)}
+                  <Typography fontSize={18} fontWeight={700} color="#0F172A">
+                    Round {selectedInterview.roundNumber || 1}:{" "}
+                    {selectedInterview.roundName || "Interview"}
                   </Typography>
-
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    mt={0.7}
-                  >
-                    {getJobTitle(interview)}
+                  <Typography fontSize={13} color="#1E40AF" fontWeight={600}>
+                    {selectedInterview.job?.company?.name || "Company"} —{" "}
+                    {selectedInterview.job?.title || "Job Role"}
                   </Typography>
                 </Box>
-
-                {/* INTERVIEW TYPE */}
-                <Box>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    Interview Type
-                  </Typography>
-
-                  <Typography fontWeight={600}>
-                    {interview.roundName || "Interview"}
-                  </Typography>
-                </Box>
-
-                {/* DATE AND TIME */}
-                <Box>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    Date and Time
-                  </Typography>
-
-                  <Stack spacing={0.5} mt={0.5}>
-                    <Stack
-                      direction="row"
-                      spacing={0.7}
-                      alignItems="center"
-                    >
-                      <Event fontSize="small" color="primary" />
-                      <Typography variant="body2" fontWeight={600}>
-                        {formatDate(interview.date)}
-                      </Typography>
-                    </Stack>
-
-                    <Stack
-                      direction="row"
-                      spacing={0.7}
-                      alignItems="center"
-                    >
-                      <AccessTime fontSize="small" color="primary" />
-                      <Typography variant="body2">
-                        {formatTime(interview.time)}
-                      </Typography>
-                    </Stack>
-                  </Stack>
-                </Box>
-
-                {/* VENUE / MODE */}
-                <Box>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    Venue / Mode
-                  </Typography>
-
-                  <Stack spacing={0.7} mt={0.5}>
-                    <Chip
-                      size="small"
-                      icon={
-                        interview.mode === "Online"
-                          ? <VideoCall />
-                          : <LocationOn />
-                      }
-                      label={interview.mode || "Online"}
-                      color={
-                        interview.mode === "Online"
-                          ? "success"
-                          : "warning"
-                      }
-                      sx={{ width: "fit-content" }}
-                    />
-
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        wordBreak: "break-word",
-                        maxWidth: 200,
-                      }}
-                    >
-                      {interview.mode === "Online"
-                        ? interview.meetingLink || interview.venue || "Not provided"
-                        : interview.venue || "Not provided"}
-                    </Typography>
-                    {interview.status === "Cancelled" && (
-                      <Chip
-                        size="small"
-                        color="error"
-                        label={`Cancelled${interview.cancellationReason ? `: ${interview.cancellationReason}` : ""}`}
-                        sx={{ width: "fit-content" }}
-                      />
-                    )}
-                  </Stack>
-                </Box>
-
-                {/* ROUND NUMBER AND SHOW */}
-                <Stack
-                  alignItems={{ xs: "flex-start", md: "center" }}
-                  spacing={1}
-                >
-                  <Chip
-                    label={`Round ${interview.roundNumber || 1}`}
-                    color="primary"
-                    variant="outlined"
-                    sx={{
-                      fontWeight: "bold",
-                      backgroundColor: "#ffffff",
-                    }}
-                  />
-
-                  <Button
-                    size="small"
-                    variant="contained"
-                    startIcon={<Visibility />}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleShowDetails(interview);
-                    }}
-                    sx={{
-                      borderRadius: 2,
-                      textTransform: "none",
-                    }}
-                  >
-                    Show
-                  </Button>
-                </Stack>
-              </Box>
-            </Card>
-          ))}
-        </Stack>
-      )}
-
-      {/* INTERVIEW DETAILS POPUP */}
-      <Dialog
-        open={openDetails}
-        onClose={handleCloseDetails}
-        fullWidth
-        maxWidth="sm"
-        PaperProps={{
-          sx: { borderRadius: 3 },
-        }}
-      >
-        {selectedInterview && (
-          <>
-            <DialogTitle
-              sx={{
-                backgroundColor: "#172554",
-                color: "white",
-              }}
-            >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-              >
-                <Box>
-                  <Typography variant="h6" fontWeight={700}>
-                    Interview Details
-                  </Typography>
-
-                  <Typography variant="body2" sx={{ opacity: 0.8 }}>
-                    Complete interview information
-                  </Typography>
-                </Box>
-
-                <IconButton
-                  onClick={handleCloseDetails}
-                  sx={{ color: "white" }}
-                >
-                  <Close />
+                <IconButton size="small" onClick={handleCloseDetails}>
+                  <Close fontSize="small" />
                 </IconButton>
-              </Stack>
-            </DialogTitle>
+              </DialogTitle>
 
-            <DialogContent sx={{ p: 3 }}>
-              <Box mt={1} mb={3}>
-                <Typography variant="h5" fontWeight={700}>
-                  {getCompanyName(selectedInterview)}
-                </Typography>
-
-                <Typography color="primary" fontWeight={600} mt={1}>
-                  {getJobTitle(selectedInterview)}
-                </Typography>
-              </Box>
-
-              <Divider sx={{ mb: 2 }} />
-
-              <Stack spacing={2.5}>
-                {/* COMPANY */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Business color="primary" />
-
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Company Name
-                    </Typography>
-
-                    <Typography fontWeight={600}>
-                      {getCompanyName(selectedInterview)}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {/* JOB ROLE */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Work color="primary" />
-
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Job Role
-                    </Typography>
-
-                    <Typography fontWeight={600}>
-                      {getJobTitle(selectedInterview)}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {/* DATE */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Event color="primary" />
-
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Interview Date
-                    </Typography>
-
-                    <Typography fontWeight={600}>
-                      {formatDate(selectedInterview.date)}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {/* TIME */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <AccessTime color="primary" />
-
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Interview Time
-                    </Typography>
-
-                    <Typography fontWeight={600}>
-                      {formatTime(selectedInterview.time)}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {/* INTERVIEW TYPE */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <VideoCall color="primary" />
-
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Interview Type
-                    </Typography>
-
-                    <Typography fontWeight={600}>
-                      {selectedInterview.roundName || "Interview"}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {/* ROUND NUMBER */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Event color="primary" />
-
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Round Number
-                    </Typography>
-
-                    <Typography fontWeight={600}>
-                      Round {selectedInterview.roundNumber || 1}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {/* VENUE / MEETING LINK */}
-                <Stack direction="row" spacing={2} alignItems="center">
-                  {selectedInterview.mode === "Online"
-                    ? <VideoCall color="primary" />
-                    : <LocationOn color="primary" />
-                  }
-
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      Venue / Meeting Link
-                    </Typography>
-
-                    <Typography
-                      fontWeight={600}
-                      sx={{ wordBreak: "break-word" }}
-                    >
-                      {selectedInterview.venue || "Not provided"}
-                    </Typography>
-
-                    {selectedInterview.mode === "Online" &&
-                      selectedInterview.venue?.startsWith("http") && (
-                        <Button
-                          size="small"
-                          sx={{ mt: 1 }}
-                          onClick={() =>
-                            window.open(
-                              selectedInterview.venue,
-                              "_blank",
-                              "noopener,noreferrer"
-                            )
-                          }
-                        >
-                          Join Interview
-                        </Button>
-                      )}
-                  </Box>
-                </Stack>
-
-                {/* INTERVIEW MODE */}
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    Interview Mode
+              <DialogContent sx={{ p: 3 }}>
+                <Stack spacing={1.5}>
+                  <Typography fontSize={13.5}>
+                    <b>Date:</b> {formatDate(selectedInterview.date)}
+                  </Typography>
+                  <Typography fontSize={13.5}>
+                    <b>Time:</b> {formatTime(selectedInterview.time)}
+                    {selectedInterview.endTime
+                      ? ` – ${formatTime(selectedInterview.endTime)}`
+                      : ""}
+                  </Typography>
+                  <Typography fontSize={13.5}>
+                    <b>Mode:</b> {selectedInterview.mode || "Online"}
                   </Typography>
 
-                  <Box mt={0.5}>
-                    <Chip
-                      label={selectedInterview.mode || "Online"}
-                      color={
-                        selectedInterview.mode === "Online"
-                          ? "success"
-                          : "warning"
-                      }
-                    />
-                  </Box>
-                </Box>
+                  {selectedInterview.mode === "Online" ? (
+                    <>
+                      {selectedInterview.meetingPlatform && (
+                        <Typography fontSize={13.5}>
+                          <b>Platform:</b> {selectedInterview.meetingPlatform}
+                        </Typography>
+                      )}
+                      {(selectedInterview.meetingLink || selectedInterview.venue) && (
+                        <Typography fontSize={13.5} sx={{ wordBreak: "break-word" }}>
+                          <b>Meeting Link:</b>{" "}
+                          <a
+                            href={selectedInterview.meetingLink || selectedInterview.venue}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {selectedInterview.meetingLink || selectedInterview.venue}
+                          </a>
+                        </Typography>
+                      )}
+                      {selectedInterview.meetingInstructions && (
+                        <Typography fontSize={13.5}>
+                          <b>Meeting Instructions:</b>{" "}
+                          {selectedInterview.meetingInstructions}
+                        </Typography>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <Typography fontSize={13.5}>
+                        <b>Venue:</b> {selectedInterview.venue || "Not specified"}
+                      </Typography>
+                      {selectedInterview.buildingRoom && (
+                        <Typography fontSize={13.5}>
+                          <b>Building / Room:</b> {selectedInterview.buildingRoom}
+                        </Typography>
+                      )}
+                      {selectedInterview.completeAddress && (
+                        <Typography fontSize={13.5}>
+                          <b>Address:</b> {selectedInterview.completeAddress}
+                        </Typography>
+                      )}
+                      {selectedInterview.reportingTime && (
+                        <Typography fontSize={13.5}>
+                          <b>Reporting Time:</b> {selectedInterview.reportingTime}
+                        </Typography>
+                      )}
+                      {selectedInterview.venueInstructions && (
+                        <Typography fontSize={13.5}>
+                          <b>Venue Instructions:</b> {selectedInterview.venueInstructions}
+                        </Typography>
+                      )}
+                    </>
+                  )}
 
-                {/* STUDENT NAME - ADMIN */}
-                {isAdmin && (
-                  <Box>
-                    <Typography variant="caption" color="text.secondary">
-                      Student Name
+                  {selectedInterview.whatWillHappen && (
+                    <>
+                      <Divider sx={{ my: 1 }} />
+                      <Typography fontSize={13.5}>
+                        <b>What Will Happen:</b> {selectedInterview.whatWillHappen}
+                      </Typography>
+                    </>
+                  )}
+
+                  {selectedInterview.topics && (
+                    <Typography fontSize={13.5}>
+                      <b>Topics / Skills:</b> {selectedInterview.topics}
                     </Typography>
+                  )}
 
-                    <Typography fontWeight={600}>
-                      {selectedInterview.student?.name || "Student"}
+                  {selectedInterview.description && (
+                    <Typography fontSize={13.5}>
+                      <b>Description:</b> {selectedInterview.description}
                     </Typography>
-                  </Box>
-                )}
-              </Stack>
-            </DialogContent>
+                  )}
 
-            <DialogActions sx={{ p: 2.5 }}>
-              {isAdmin && (
+                  {selectedInterview.additionalInstructions && (
+                    <Typography fontSize={13.5}>
+                      <b>Additional Instructions:</b>{" "}
+                      {selectedInterview.additionalInstructions}
+                    </Typography>
+                  )}
+
+                  {selectedInterview.status === "Cancelled" && (
+                    <Alert severity="error" sx={{ mt: 1 }}>
+                      This interview was cancelled.{" "}
+                      {selectedInterview.cancellationReason
+                        ? `Reason: ${selectedInterview.cancellationReason}`
+                        : ""}
+                    </Alert>
+                  )}
+                </Stack>
+              </DialogContent>
+
+              <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
                 <Button
-                  color="error"
                   variant="outlined"
-                  startIcon={<Delete />}
-                  onClick={() =>
-                    handleDelete(selectedInterview._id)
-                  }
+                  onClick={handleCloseDetails}
+                  sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
                 >
-                  Cancel Interview
+                  Close
                 </Button>
-              )}
-
-              <Button
-                variant="contained"
-                onClick={handleCloseDetails}
-              >
-                Close
-              </Button>
-            </DialogActions>
-          </>
-        )}
-      </Dialog>
-
-      {/* ADMIN SCHEDULE INTERVIEW DIALOG */}
-      {isAdmin && (
-        <Dialog
-          open={openDialog}
-          onClose={handleClose}
-          fullWidth
-          maxWidth="sm"
-          PaperProps={{
-            sx: { borderRadius: 3 },
-          }}
-        >
-          <DialogTitle fontWeight={700}>
-            Schedule New Interview
-          </DialogTitle>
-
-          <Box component="form" onSubmit={handleSchedule}>
-            <DialogContent dividers>
-              <Stack spacing={2}>
-                <TextField
-                  label="Application ID"
-                  name="applicationId"
-                  value={form.applicationId}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  placeholder="Enter shortlisted Application ID"
-                  helperText="Use the MongoDB Application document ID."
-                />
-
-                <TextField
-                  label="Round Number"
-                  name="roundNumber"
-                  type="number"
-                  value={form.roundNumber}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  inputProps={{ min: 1 }}
-                />
-
-                <TextField
-                  label="Round Name"
-                  name="roundName"
-                  value={form.roundName}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  placeholder="Technical Interview"
-                />
-
-                <TextField
-                  label="Interview Date"
-                  name="date"
-                  type="date"
-                  value={form.date}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{
-                    min: new Date().toISOString().split("T")[0],
-                  }}
-                />
-
-                <TextField
-                  label="Interview Time"
-                  name="time"
-                  type="time"
-                  value={form.time}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  InputLabelProps={{ shrink: true }}
-                />
-
-                <TextField
-                  select
-                  label="Interview Mode"
-                  name="mode"
-                  value={form.mode}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                >
-                  <MenuItem value="Online">Online</MenuItem>
-                  <MenuItem value="Offline">Offline</MenuItem>
-                </TextField>
-
-                <TextField
-                  label={
-                    form.mode === "Online"
-                      ? "Meeting Link"
-                      : "Interview Venue"
-                  }
-                  name="venue"
-                  value={form.venue}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                  placeholder={
-                    form.mode === "Online"
-                      ? "Enter Google Meet / Zoom link"
-                      : "Enter office address"
-                  }
-                />
-              </Stack>
-            </DialogContent>
-
-            <DialogActions sx={{ p: 2 }}>
-              <Button
-                onClick={handleClose}
-                color="inherit"
-                disabled={submitting}
-              >
-                Cancel
-              </Button>
-
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={submitting}
-                startIcon={<Add />}
-              >
-                {submitting
-                  ? "Scheduling..."
-                  : "Schedule Interview"}
-              </Button>
-            </DialogActions>
-          </Box>
+              </DialogActions>
+            </>
+          )}
         </Dialog>
-      )}
+      </Box>
     </Box>
   );
-}
+};
+
+export default Interviews;

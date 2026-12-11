@@ -34,6 +34,7 @@ import {
 import { toast } from "react-toastify";
 
 import api from "../../api/api";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 const initialForm = {
   name: "",
@@ -55,9 +56,9 @@ const Company = () => {
   const [errors, setErrors] = useState({});
 
   // FETCH COMPANIES
-  const fetchCompanies = async () => {
+  const fetchCompanies = React.useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const response = await api.get("/companies/");
 
@@ -65,36 +66,25 @@ const Company = () => {
         Array.isArray(response.data) ? response.data : []
       );
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-        "Failed to load companies"
-      );
+      if (!silent) {
+        toast.error(
+          error.response?.data?.message ||
+          "Failed to load companies"
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    api
-      .get("/companies/")
-      .then((response) => {
-        if (!active) return;
-        setCompanies(Array.isArray(response.data) ? response.data : []);
-      })
-      .catch((error) => {
-        if (!active) return;
-        toast.error(
-          error.response?.data?.message || "Failed to load companies"
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    const timer = setTimeout(() => {
+      fetchCompanies(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchCompanies]);
+
+  useAutoRefresh(fetchCompanies, { intervalMs: 20000, enabled: !open });
 
   // ADD COMPANY
   const handleAdd = () => {

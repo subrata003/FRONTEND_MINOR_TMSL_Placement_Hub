@@ -227,6 +227,8 @@ export default function BulkOperationsPanel({
   const common = {
     jobId,
     jobLabel,
+    jobDeadline: stats?.job?.deadline || job?.deadline,
+    roundDates: stats?.roundDates || {},
     applications,
     maxRound,
     onSuccess: refresh,

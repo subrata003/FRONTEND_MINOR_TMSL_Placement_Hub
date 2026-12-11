@@ -1,5 +1,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 import {
   Box,
@@ -58,15 +59,15 @@ const Notifications = () => {
       fetchNotifications(true);
     }, 0);
 
-    const interval = setInterval(() => {
-      fetchNotifications(false);
-    }, 10000);
-
     return () => {
       clearTimeout(timer);
-      clearInterval(interval);
     };
   }, [fetchNotifications]);
+
+  useAutoRefresh(
+    useCallback(() => fetchNotifications(false), [fetchNotifications]),
+    { intervalMs: 10000 }
+  );
 
   // Mark all notifications as read
   const handleReadAll = async () => {

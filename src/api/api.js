@@ -214,56 +214,17 @@ export const fetchStudentDashboard = async () => {
 };
 
 
-export async function openResume(
-  studentId = "me",
-  {
-    download = false,
-    fileName = "resume.pdf",
-  } = {}
-) {
+export async function getResumeBlobUrl(studentId = "me", { download = false } = {}) {
   try {
     const response = await API.get(
       `/students/${studentId}/resume${download ? "?download=1" : ""}`,
-      {
-        responseType: "blob",
-      }
+      { responseType: "blob" }
     );
-
-    const blob = new Blob([response.data], {
-      type: "application/pdf",
-    });
-
-    const url = window.URL.createObjectURL(blob);
-
-    if (download) {
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = fileName;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => {
-        window.URL.revokeObjectURL(url);
-      }, 1000);
-    } else {
-      const newWindow = window.open(url, "_blank");
-
-      if (!newWindow) {
-        window.URL.revokeObjectURL(url);
-        throw new Error("Please allow pop-ups to view your resume.");
-      }
-
-      setTimeout(() => {
-        window.URL.revokeObjectURL(url);
-      }, 60000);
-    }
+    const blob = new Blob([response.data], { type: "application/pdf" });
+    return window.URL.createObjectURL(blob);
   } catch (error) {
     if (error.response?.data instanceof Blob) {
       const text = await error.response.data.text();
-
       try {
         const json = JSON.parse(text);
         throw new Error(json.message || "Failed to load resume.");
@@ -274,7 +235,47 @@ export async function openResume(
         throw parseError;
       }
     }
+    throw error;
+  }
+}
 
+export async function openResume(
+  studentId = "me",
+  {
+    download = false,
+    fileName = "resume.pdf",
+  } = {}
+) {
+  // Open preview window synchronously before await so browsers don't block it as a popup
+  const previewWindow = !download ? window.open("", "_blank") : null;
+  if (!download && !previewWindow) {
+    throw new Error("Please allow pop-ups to view your resume.");
+  }
+
+  try {
+    const url = await getResumeBlobUrl(studentId, { download });
+
+    if (download) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 1000);
+    } else {
+      previewWindow.location.href = url;
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 60000);
+    }
+  } catch (error) {
+    if (previewWindow && !previewWindow.closed) {
+      previewWindow.close();
+    }
     throw error;
   }
 }

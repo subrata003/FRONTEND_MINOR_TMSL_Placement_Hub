@@ -1,775 +1,453 @@
-import React, { useEffect, useState, useCallback } from "react";
-import API from "../../api/api.js";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import API from "../../api/api";
+import useAutoRefresh from "../../hooks/useAutoRefresh";
 
 import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Grid,
-  TextField,
-  MenuItem,
-  Divider,
-  Stack,
   Alert,
+  Box,
+  Button,
+  Chip,
   CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  Tooltip,
+  Grid,
+  Paper,
+  Stack,
+  Tab,
+  Tabs,
+  Typography,
 } from "@mui/material";
 
 import {
-  EmojiEvents,
-  Add,
-  Refresh,
-  CheckCircle,
-  Cancel,
   Assignment,
+  Business,
+  Cancel,
+  CheckCircle,
+  EmojiEvents,
+  Refresh,
 } from "@mui/icons-material";
 
-const initialForm = {
-  applicationId: "",
-  status: "Selected",
-  package: "",
-  remarks: "",
-};
-
-const getToken = () => {
-  const user = JSON.parse(
-    localStorage.getItem("loggedUser") || "{}"
-  );
-
-  return (
-    localStorage.getItem("token") ||
-    localStorage.getItem("accessToken") ||
-    user.token ||
-    user.accessToken
-  );
-};
-
-const getUserRole = () => {
-  const user = JSON.parse(
-    localStorage.getItem("loggedUser") || "{}"
-  );
-
-  return user.role?.toLowerCase();
-};
-
-export default function Result() {
-  const role = getUserRole();
-  const isAdmin = role === "admin";
-
+const Results = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-
-  const [openDialog, setOpenDialog] = useState(false);
-  const [form, setForm] = useState(initialForm);
-
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [tab, setTab] = useState("all");
 
-  // FETCH RESULTS - EXISTING API
-  const fetchResults = useCallback(async () => {
+  const fetchResults = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
-      const endpoint = isAdmin
-        ? "/results"
-        : "/results/my";
-
-      const response = await API.get(endpoint);
-
-      setResults(
-        Array.isArray(response.data)
-          ? response.data
-          : []
-      );
+      const res = await API.get("/results/my");
+      const data = Array.isArray(res.data)
+        ? res.data
+        : res.data?.results || [];
+      setResults(data);
     } catch (err) {
-      console.error("Result API Error:", err);
-
-      setError(
-        err.response?.data?.message ||
-        "Unable to fetch results. Please check your API."
-      );
+      if (!silent) {
+        setError(err.response?.data?.message || "Failed to load results.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  }, [isAdmin]);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchResults();
+      fetchResults(false);
     }, 0);
     return () => clearTimeout(timer);
   }, [fetchResults]);
 
-  // FORM CHANGE
-  const handleChange = (e) => {
-    setForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
+  useAutoRefresh(fetchResults, { intervalMs: 15000 });
 
-  // OPEN DIALOG
-  const handleOpen = () => {
-    setForm(initialForm);
-    setError("");
-    setSuccess("");
-    setOpenDialog(true);
-  };
+  const selectedCount = useMemo(
+    () => results.filter((r) => r.status === "Selected").length,
+    [results]
+  );
 
-  // CLOSE DIALOG
-  const handleClose = () => {
-    setOpenDialog(false);
-  };
+  const rejectedCount = useMemo(
+    () => results.filter((r) => r.status === "Rejected").length,
+    [results]
+  );
 
-  // DECLARE RESULT
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const filteredResults = useMemo(() => {
+    if (tab === "selected") return results.filter((r) => r.status === "Selected");
+    if (tab === "rejected") return results.filter((r) => r.status === "Rejected");
+    return results;
+  }, [results, tab]);
 
-    try {
-      setSubmitting(true);
-      setError("");
-      setSuccess("");
-
-      const payload = {
-        applicationId: form.applicationId.trim(),
-        status: form.status,
-        remarks: form.remarks.trim(),
-      };
-
-      if (
-        form.status === "Selected" &&
-        form.package !== ""
-      ) {
-        payload.package = Number(form.package);
-      }
-
-      await API.post("/results", payload);
-
-      setOpenDialog(false);
-      setForm(initialForm);
-
-      setSuccess("Result declared successfully!");
-
-      await fetchResults();
-    } catch (err) {
-      console.error("Declare Result Error:", err);
-
-      setError(
-        err.response?.data?.message ||
-        "Failed to declare result."
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  // FORMAT DATE
   const formatDate = (date) => {
-    if (!date) return "Not available";
-
-    return new Date(date).toLocaleDateString("en-IN", {
+    if (!date) return "N/A";
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return "N/A";
+    return parsed.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
       year: "numeric",
     });
   };
 
-  // RESULT ROW - NEW DESIGN
-  const ResultRow = ({ result }) => {
-    const selected = result.status === "Selected";
-
-    const studentName =
-      result.student?.name || "Student";
-
-    const rollNo =
-      result.student?.rollNumber || result.student?.rollNo || "Not available";
-
-    const companyName =
-      result.job?.company?.name || "Company";
-
-    const jobTitle =
-      result.job?.title || "Job Position";
-
-    const packageValue =
-      result.package !== undefined &&
-      result.package !== null
-        ? result.package
-        : result.job?.package;
-
-    return (
-      <Card
-        elevation={0}
-        sx={{
-          width: "100%",
-          borderRadius: "32px",
-          backgroundColor: "#CBD4DC",
-          border: "1px solid #CBD4DC",
-          transition: "0.25s ease",
-          overflow: "hidden",
-
-          "&:hover": {
-            backgroundColor: "#C2CDD7",
-            boxShadow: "0 5px 18px rgba(0,0,0,0.08)",
-          },
-        }}
-      >
-        <CardContent
-          sx={{
-            px: { xs: 2, sm: 3, md: 4 },
-            py: 2.5,
-            "&:last-child": {
-              pb: 2.5,
-            },
-          }}
-        >
-          {/* FOUR COLUMN LAYOUT */}
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr 1fr",
-                md: "1.3fr 1fr 0.8fr 1.2fr",
-              },
-              alignItems: "center",
-              columnGap: { xs: 1, md: 2 },
-              rowGap: 2,
-              textAlign: "center",
-            }}
-          >
-            {/* COMPANY */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: { xs: 12, sm: 17, md: 15 },
-                  fontWeight: 400,
-                  color: "#171717",
-                  textTransform: "uppercase",
-                  letterSpacing: 0.3,
-                }}
-              >
-                Company Name
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: { xs: 15, sm: 17, md: 15 },
-                  fontWeight: 700,
-                  color: "#172B4D",
-                  mt: 1,
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {companyName}
-              </Typography>
-
-              {isAdmin && (
-                <Typography
-                  sx={{
-                    fontSize: 12,
-                    color: "#4B5563",
-                    mt: 0.5,
-                  }}
-                >
-                  {studentName} | Roll No: {rollNo}
-                </Typography>
-              )}
-            </Box>
-
-            {/* JOB ROLE */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: { xs: 15, sm: 17, md: 15 },
-                  fontWeight: 400,
-                  color: "#171717",
-                  textTransform: "uppercase",
-                }}
-              >
-                Job Role
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: { xs: 12, sm: 17, md: 15 },
-                  fontWeight: 600,
-                  color: "#172B4D",
-                  mt: 1,
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {jobTitle}
-              </Typography>
-            </Box>
-
-            {/* PACKAGE */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: { xs: 12, sm: 17, md: 15 },
-                  fontWeight: 400,
-                  color: "#171717",
-                  textTransform: "uppercase",
-                }}
-              >
-                Package
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: { xs: 14, sm: 17, md: 15  },
-                  fontWeight: 600,
-                  color: "#172B4D",
-                  mt: 1,
-                }}
-              >
-                {selected
-                  ? packageValue !== undefined &&
-                    packageValue !== null
-                    ? `${packageValue} LPA`
-                    : "Not available"
-                  : "—"}
-              </Typography>
-            </Box>
-
-            {/* SELECTED / REJECTED */}
-            <Box>
-             
-              <Box
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 0.7,
-                  mt: 1,
-                  px: 2,
-                  py: 0.7,
-                  borderRadius: "30px",
-                  backgroundColor: selected
-                    ? "#D1F4DF"
-                    : "#FCE1E1",
-                  color: selected
-                    ? "#137A42"
-                    : "#C62828",
-                  fontWeight: 700,
-                  fontSize: { xs: 12, sm: 15 },
-                }}
-              >
-                {selected ? (
-                  <CheckCircle sx={{ fontSize: 18 }} />
-                ) : (
-                  <Cancel sx={{ fontSize: 18 }} />
-                )}
-
-                {result.status || "Pending"}
-              </Box>
-            </Box>
-          </Box>
-
-          {/* REMARKS */}
-          <Box
-            sx={{
-              mt: 1.5,
-              pt: 1,
-              borderTop: "1px solid rgba(50,60,70,0.12)",
-               display: "flex",
-              justifyContent: "space-between",
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: { xs: 16, sm: 20 },
-                fontWeight: 500,
-                color: "#171717",
-              }}
-            >
-              Remarks
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: 14,
-                color: "#4B5563",
-                mt: 0.5,
-                overflowWrap: "anywhere",
-              }}
-            >
-              {result.remarks || "No remarks provided."}
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: 11,
-                color: "#64748B",
-                textAlign: "right",
-                mt: 1,
-              }}
-            >
-              Declared on: {formatDate(result.createdAt)}
-            </Typography>
-          </Box>
-        </CardContent>
-      </Card>
-    );
-  };
-
-  // AUTH CHECK
-  if (!getToken()) {
-    return (
-      <Box p={3}>
-        <Alert severity="warning">
-          Please login to view placement results.
-        </Alert>
-      </Box>
-    );
-  }
-
-  if (!["admin", "student"].includes(role)) {
-    return (
-      <Box p={3}>
-        <Alert severity="error">
-          User role not found. Please login again.
-        </Alert>
-      </Box>
-    );
-  }
-
-  // COUNTS
-  const selectedCount = results.filter(
-    (r) => r.status === "Selected"
-  ).length;
-
-  const rejectedCount = results.filter(
-    (r) => r.status === "Rejected"
-  ).length;
-
   return (
     <Box
       sx={{
         p: { xs: 2, md: 3 },
-        width: "100%",
         minHeight: "100vh",
-        backgroundColor: "#FFFFFF",
+        bgcolor: "#F8FAFC",
       }}
     >
-      {/* HEADER */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        mb={3}
-      >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight={700}
-            sx={{ color: "#172B4D" }}
+      <Box sx={{ maxWidth: 1100, mx: "auto" }}>
+        {/* HEADER */}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          spacing={2}
+          mb={3}
+        >
+          <Box>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <EmojiEvents sx={{ color: "#1E40AF", fontSize: 24 }} />
+              <Typography fontSize={22} fontWeight={700} color="#0F172A">
+                Placement Results
+              </Typography>
+            </Stack>
+            <Typography fontSize={13.5} color="#64748B" mt={0.4}>
+              View your final selection and round rejection outcomes.
+            </Typography>
+          </Box>
+
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<Refresh fontSize="small" />}
+            onClick={fetchResults}
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: 2,
+              borderColor: "#CBD5E1",
+              color: "#1E293B",
+              bgcolor: "#FFFFFF",
+            }}
           >
-            {isAdmin
-              ? "Manage Placement Results"
-              : "My Placement Results"}
-          </Typography>
+            Refresh
+          </Button>
+        </Stack>
 
-          <Typography color="text.secondary" mt={1}>
-            {isAdmin
-              ? "Declare and manage final student placement results."
-              : "Check your final placement selection results."}
-          </Typography>
-        </Box>
+        {error && (
+          <Alert
+            severity="error"
+            sx={{ mb: 2.5, borderRadius: 2 }}
+            onClose={() => setError("")}
+          >
+            {error}
+          </Alert>
+        )}
 
-        <Stack direction="row" spacing={1}>
-          <Tooltip title="Refresh Results">
-            <IconButton
-              color="primary"
-              onClick={fetchResults}
-            >
-              <Refresh />
-            </IconButton>
-          </Tooltip>
-
-          {isAdmin && (
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={handleOpen}
+        {/* STATS */}
+        <Grid container spacing={2} mb={2.5}>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Paper
+              elevation={0}
               sx={{
-                borderRadius: 2,
-                textTransform: "none",
-                px: 2.5,
+                p: 2.2,
+                borderRadius: 3,
+                border: "1px solid #E2E8F0",
+                bgcolor: "#FFFFFF",
               }}
             >
-              Declare Result
-            </Button>
-          )}
-        </Stack>
-      </Stack>
-
-      {/* ALERTS */}
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 2 }}
-          onClose={() => setError("")}
-        >
-          {error}
-        </Alert>
-      )}
-
-      {success && (
-        <Alert
-          severity="success"
-          sx={{ mb: 2 }}
-          onClose={() => setSuccess("")}
-        >
-          {success}
-        </Alert>
-      )}
-
-      {/* STATISTICS */}
-      <Grid container spacing={2} mb={3}>
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <Card sx={{ borderRadius: 3 }}>
-            <CardContent>
-              <Stack
-                direction="row"
-                spacing={2}
-                alignItems="center"
-              >
-                <Assignment
-                  color="primary"
-                  sx={{ fontSize: 35 }}
-                />
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Box
+                  sx={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 2,
+                    bgcolor: "#EFF6FF",
+                    color: "#1E40AF",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Assignment fontSize="small" />
+                </Box>
                 <Box>
-                  <Typography variant="h5" fontWeight={700}>
+                  <Typography fontSize={22} fontWeight={700} color="#0F172A">
                     {results.length}
                   </Typography>
-                  <Typography color="text.secondary">
+                  <Typography fontSize={12.5} color="#64748B">
                     Total Results
                   </Typography>
                 </Box>
               </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
+            </Paper>
+          </Grid>
 
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <Card sx={{ borderRadius: 3 }}>
-            <CardContent>
-              <Stack
-                direction="row"
-                spacing={2}
-                alignItems="center"
-              >
-                <CheckCircle
-                  color="success"
-                  sx={{ fontSize: 35 }}
-                />
-                <Box>
-                  <Typography variant="h5" fontWeight={700}>
-                    {selectedCount}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    Selected
-                  </Typography>
-                </Box>
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <Card sx={{ borderRadius: 3 }}>
-            <CardContent>
-              <Stack
-                direction="row"
-                spacing={2}
-                alignItems="center"
-              >
-                <Cancel
-                  color="error"
-                  sx={{ fontSize: 35 }}
-                />
-                <Box>
-                  <Typography variant="h5" fontWeight={700}>
-                    {rejectedCount}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    Rejected
-                  </Typography>
-                </Box>
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      <Divider sx={{ mb: 3 }} />
-
-      {/* RESULT LIST */}
-      <Stack spacing={3}>
-        {loading ? (
-          <Box
-            display="flex"
-            justifyContent="center"
-            p={6}
-          >
-            <CircularProgress />
-          </Box>
-        ) : results.length === 0 ? (
-          <Card sx={{ borderRadius: 3 }}>
-            <CardContent
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Paper
+              elevation={0}
               sx={{
-                textAlign: "center",
-                py: 7,
+                p: 2.2,
+                borderRadius: 3,
+                border: "1px solid #E2E8F0",
+                bgcolor: "#FFFFFF",
               }}
             >
-              <EmojiEvents
-                sx={{
-                  fontSize: 65,
-                  color: "text.disabled",
-                  mb: 2,
-                }}
-              />
-
-              <Typography variant="h6" fontWeight={600}>
-                No Results Found
-              </Typography>
-
-              <Typography color="text.secondary" mt={1}>
-                {isAdmin
-                  ? "No placement results have been declared yet."
-                  : "Your placement results have not been declared yet."}
-              </Typography>
-
-              {isAdmin && (
-                <Button
-                  sx={{ mt: 2 }}
-                  variant="contained"
-                  startIcon={<Add />}
-                  onClick={handleOpen}
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Box
+                  sx={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 2,
+                    bgcolor: "#DCFCE7",
+                    color: "#16A34A",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                 >
-                  Declare First Result
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-        ) : (
-          results.map((result) => (
-            <ResultRow
-              key={result._id}
-              result={result}
-            />
-          ))
-        )}
-      </Stack>
-
-      {/* DECLARE RESULT DIALOG */}
-      {isAdmin && (
-        <Dialog
-          open={openDialog}
-          onClose={handleClose}
-          fullWidth
-          maxWidth="sm"
-        >
-          <DialogTitle fontWeight={700}>
-            Declare Final Result
-          </DialogTitle>
-
-          <Box
-            component="form"
-            onSubmit={handleSubmit}
-          >
-            <DialogContent dividers>
-              <Stack spacing={2}>
-                <TextField
-                  label="Application ID"
-                  name="applicationId"
-                  value={form.applicationId}
-                  onChange={handleChange}
-                  placeholder="Enter Application MongoDB ID"
-                  helperText="Enter the ID of the student's application."
-                  fullWidth
-                  required
-                />
-
-                <TextField
-                  select
-                  label="Final Result"
-                  name="status"
-                  value={form.status}
-                  onChange={handleChange}
-                  fullWidth
-                  required
-                >
-                  <MenuItem value="Selected">
+                  <CheckCircle fontSize="small" />
+                </Box>
+                <Box>
+                  <Typography fontSize={22} fontWeight={700} color="#0F172A">
+                    {selectedCount}
+                  </Typography>
+                  <Typography fontSize={12.5} color="#64748B">
                     Selected
-                  </MenuItem>
-
-                  <MenuItem value="Rejected">
-                    Rejected
-                  </MenuItem>
-                </TextField>
-
-                {form.status === "Selected" && (
-                  <TextField
-                    label="Package (LPA)"
-                    name="package"
-                    type="number"
-                    value={form.package}
-                    onChange={handleChange}
-                    fullWidth
-                    placeholder="Example: 7.5"
-                    helperText="Leave blank to use the job's existing package."
-                    inputProps={{
-                      min: 0,
-                      step: 0.01,
-                    }}
-                  />
-                )}
-
-                <TextField
-                  label="Remarks"
-                  name="remarks"
-                  value={form.remarks}
-                  onChange={handleChange}
-                  multiline
-                  rows={3}
-                  fullWidth
-                  placeholder="Enter final result remarks..."
-                />
+                  </Typography>
+                </Box>
               </Stack>
-            </DialogContent>
+            </Paper>
+          </Grid>
 
-            <DialogActions sx={{ p: 2 }}>
-              <Button
-                onClick={handleClose}
-                color="inherit"
-              >
-                Cancel
-              </Button>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2.2,
+                borderRadius: 3,
+                border: "1px solid #E2E8F0",
+                bgcolor: "#FFFFFF",
+              }}
+            >
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Box
+                  sx={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 2,
+                    bgcolor: "#FEE2E2",
+                    color: "#DC2626",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Cancel fontSize="small" />
+                </Box>
+                <Box>
+                  <Typography fontSize={22} fontWeight={700} color="#0F172A">
+                    {rejectedCount}
+                  </Typography>
+                  <Typography fontSize={12.5} color="#64748B">
+                    Rejected
+                  </Typography>
+                </Box>
+              </Stack>
+            </Paper>
+          </Grid>
+        </Grid>
 
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={submitting}
-              >
-                {submitting
-                  ? "Submitting..."
-                  : "Declare Result"}
-              </Button>
-            </DialogActions>
+        {/* FILTER TABS */}
+        <Paper
+          elevation={0}
+          sx={{
+            p: 1.5,
+            mb: 2.5,
+            borderRadius: 3,
+            border: "1px solid #E2E8F0",
+            bgcolor: "#FFFFFF",
+          }}
+        >
+          <Tabs
+            value={tab}
+            onChange={(e, val) => setTab(val)}
+            sx={{
+              minHeight: 38,
+              "& .MuiTabs-indicator": { display: "none" },
+              "& .MuiTab-root": {
+                minHeight: 36,
+                textTransform: "none",
+                fontWeight: 600,
+                fontSize: 13,
+                color: "#475569",
+                borderRadius: 2,
+                px: 2,
+                mr: 1,
+              },
+              "& .Mui-selected": {
+                bgcolor: "#1E40AF",
+                color: "#FFFFFF !important",
+              },
+            }}
+          >
+            <Tab label={`All (${results.length})`} value="all" />
+            <Tab label={`Selected (${selectedCount})`} value="selected" />
+            <Tab label={`Rejected (${rejectedCount})`} value="rejected" />
+          </Tabs>
+        </Paper>
+
+        {/* RESULT CARDS */}
+        {loading ? (
+          <Box display="flex" justifyContent="center" py={8}>
+            <CircularProgress size={32} />
           </Box>
-        </Dialog>
-      )}
+        ) : filteredResults.length === 0 ? (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 6,
+              textAlign: "center",
+              borderRadius: 3,
+              border: "1px solid #E2E8F0",
+              bgcolor: "#FFFFFF",
+            }}
+          >
+            <EmojiEvents sx={{ fontSize: 44, color: "#CBD5E1", mb: 1 }} />
+            <Typography fontSize={16} fontWeight={600} color="#334155">
+              No Results Yet
+            </Typography>
+            <Typography fontSize={13.5} color="#64748B" mt={0.5}>
+              Your placement outcomes will appear here once declared.
+            </Typography>
+          </Paper>
+        ) : (
+          <Stack spacing={2}>
+            {filteredResults.map((result) => {
+              const selected = result.status === "Selected";
+              const companyName = result.job?.company?.name || "Company";
+              const jobTitle = result.job?.title || "Job Position";
+              const packageValue =
+                result.package !== undefined && result.package !== null
+                  ? result.package
+                  : result.job?.package;
+
+              return (
+                <Paper
+                  key={result._id}
+                  elevation={0}
+                  sx={{
+                    p: 2.5,
+                    borderRadius: 3,
+                    border: "1px solid #E2E8F0",
+                    borderLeft: `4px solid ${selected ? "#16A34A" : "#DC2626"}`,
+                    bgcolor: "#FFFFFF",
+                  }}
+                >
+                  <Stack
+                    direction={{ xs: "column", md: "row" }}
+                    justifyContent="space-between"
+                    alignItems={{ xs: "flex-start", md: "center" }}
+                    spacing={2}
+                  >
+                    <Stack direction="row" spacing={1.5} alignItems="center">
+                      <Box
+                        sx={{
+                          width: 42,
+                          height: 42,
+                          borderRadius: 2,
+                          bgcolor: selected ? "#DCFCE7" : "#FEE2E2",
+                          color: selected ? "#16A34A" : "#DC2626",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Business fontSize="small" />
+                      </Box>
+
+                      <Box>
+                        <Typography fontSize={16} fontWeight={700} color="#0F172A">
+                          {companyName}
+                        </Typography>
+                        <Typography fontSize={13.5} fontWeight={600} color="#1E40AF">
+                          {jobTitle}
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    <Stack
+                      direction="row"
+                      spacing={1.5}
+                      alignItems="center"
+                      flexWrap="wrap"
+                      useFlexGap
+                    >
+                      {selected && packageValue != null && (
+                        <Chip
+                          size="small"
+                          label={`Package: ${packageValue} LPA`}
+                          sx={{
+                            bgcolor: "#EFF6FF",
+                            color: "#1E40AF",
+                            fontWeight: 600,
+                            fontSize: 12,
+                          }}
+                        />
+                      )}
+
+                      <Chip
+                        size="small"
+                        icon={
+                          selected ? (
+                            <CheckCircle fontSize="small" />
+                          ) : (
+                            <Cancel fontSize="small" />
+                          )
+                        }
+                        label={result.status || "Rejected"}
+                        sx={{
+                          fontWeight: 700,
+                          fontSize: 12.5,
+                          bgcolor: selected ? "#DCFCE7" : "#FEE2E2",
+                          color: selected ? "#15803D" : "#DC2626",
+                          "& .MuiChip-icon": {
+                            color: selected ? "#15803D" : "#DC2626",
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Stack>
+
+                  <Box
+                    sx={{
+                      mt: 2,
+                      pt: 1.5,
+                      borderTop: "1px solid #F1F5F9",
+                      display: "flex",
+                      flexDirection: { xs: "column", sm: "row" },
+                      justifyContent: "space-between",
+                      gap: 1,
+                    }}
+                  >
+                    <Typography fontSize={13} color="#475569">
+                      <b>Remarks:</b>{" "}
+                      {result.remarks || "No remarks provided."}
+                    </Typography>
+                    <Typography fontSize={12} color="#64748B" whiteSpace="nowrap">
+                      Updated: {formatDate(result.createdAt)}
+                    </Typography>
+                  </Box>
+                </Paper>
+              );
+            })}
+          </Stack>
+        )}
+      </Box>
     </Box>
   );
-}
+};
+
+export default Results;
