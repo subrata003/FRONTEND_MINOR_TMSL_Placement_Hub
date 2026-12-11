@@ -21,8 +21,6 @@ import {
   School,
   Event,
   Refresh,
-  Dashboard,
-
 } from "@mui/icons-material";
 
 import { fetchAdminDashboard } from "../../api/api";
@@ -140,111 +138,59 @@ const AdminDashboard = () => {
     <Box
       sx={{
         minHeight: "100%",
-        bgcolor: "#F1F5F9",
+        bgcolor: "#F8FAFC",
         p: { xs: 2, md: 3 },
       }}
     >
-      {/* Welcome Header */}
-
-      <Box
-        sx={{
-          background:
-            "linear-gradient(120deg, #172554 0%, #1E40AF 100%)",
-          borderRadius: 3,
-          p: { xs: 3, md: 4 },
-          mb: 4,
-          color: "#fff",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 2,
-        }}
+      {/* Header */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        spacing={2}
+        sx={{ mb: 3 }}
       >
         <Box>
           <Typography
-            variant="h4"
+            fontSize={22}
             fontWeight={700}
-            sx={{ fontSize: { xs: 24, md: 30 } }}
+            color="#0F172A"
           >
-            Welcome, Admin!
+            Admin Dashboard
           </Typography>
 
           <Typography
-            sx={{
-              color: "#CBD5E1",
-              mt: 1,
-              fontSize: 14,
-            }}
+            color="#64748B"
+            fontSize={13.5}
+            mt={0.3}
           >
-            Here's what's happening with your placement portal.
+            Overview of your placement activities and statistics
           </Typography>
         </Box>
 
-        <Avatar
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<Refresh fontSize="small" />}
+          onClick={() => loadDashboard(false)}
           sx={{
-            width: 58,
-            height: 58,
-            bgcolor: "rgba(255,255,255,0.15)",
-            color: "#fff",
+            bgcolor: "#FFFFFF",
+            color: "#1E293B",
+            borderColor: "#CBD5E1",
+            borderRadius: 2,
+            px: 2,
+            textTransform: "none",
+            fontWeight: 600,
+            flexShrink: 0,
+            "&:hover": {
+              bgcolor: "#F8FAFC",
+              borderColor: "#2563EB",
+            },
           }}
         >
-          <Dashboard fontSize="large" />
-        </Avatar>
-      </Box>
-
-
-      
-{/* Statistics Heading */}
-
-<Stack
-  direction={{ xs: "column", sm: "row" }}
-  justifyContent="space-between"
-  alignItems={{ xs: "flex-start", sm: "center" }}
-  spacing={2}
-  sx={{ mb: 3 }}
->
-  <Box>
-    <Typography
-      variant="h5"
-      fontWeight={700}
-      color="#1E293B"
-    >
-      Platform Statistics
-    </Typography>
-
-    <Typography
-      color="#64748B"
-      fontSize={14}
-      mt={0.5}
-    >
-      Overview of your placement activities
-    </Typography>
-  </Box>
-
-  <Button
-    variant="outlined"
-    startIcon={<Refresh />}
-    onClick={loadDashboard}
-    sx={{
-      bgcolor: "#FFFFFF",
-      color: "#334155",
-      borderColor: "#E2E8F0",
-      borderRadius: 2,
-      px: 2.5,
-      py: 1,
-      textTransform: "none",
-      fontWeight: 600,
-      flexShrink: 0,
-      "&:hover": {
-        bgcolor: "#EFF6FF",
-        borderColor: "#2563EB",
-      },
-    }}
-  >
-    Refresh
-  </Button>
-</Stack>
+          Refresh
+        </Button>
+      </Stack>
 
 {/* Statistics Cards */}
 
@@ -266,15 +212,12 @@ const AdminDashboard = () => {
       elevation={0}
       sx={{
         minWidth: 0,
-        minHeight: 155,
         borderRadius: 3,
         bgcolor: "#FFFFFF",
         border: "1px solid #E2E8F0",
-        transition: "all 0.25s ease",
+        transition: "border-color 0.2s ease",
 
         "&:hover": {
-          transform: "translateY(-4px)",
-          boxShadow: "0 8px 22px rgba(15,23,42,0.06)",
           borderColor: "#CBD5E1",
         },
       }}

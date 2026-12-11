@@ -89,150 +89,188 @@ const AdminSidebar = () => {
 
   const drawerContent = (
     <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        background: "#02022a",
-        color: "#ffffff",
-      }}
-    >
-      {/* ================= LOGO ================= */}
-      <Box
+  sx={{
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    background: "#252525",
+    color: "#ffffff",
+  }}
+>
+  {/* ================= LOGO ================= */}
+  <Box
+    sx={{
+      p: 2.5,
+      background: "#252525",
+      minHeight: 80,
+      display: "flex",
+      alignItems: "center",
+      gap: 1.5,
+      borderBottom: "1px solid rgba(255,255,255,0.08)",
+    }}
+  >
+    <School sx={{ fontSize: 29, color: "#4ADE80" }} />
+
+    <Box>
+      <Typography
+        variant="h6"
+        fontWeight={800}
         sx={{
-          p: 2.5,
-          background: "#061335",
           color: "#ffffff",
-          minHeight: 80,
-          display: "flex",
-          alignItems: "center",
-          gap: 1.5,
+          lineHeight: 1.2,
+          fontSize: 19,
+          letterSpacing: "-0.4px",
         }}
       >
-        <School sx={{ fontSize: 28, color: "#60a5fa" }} />
-        <Box>
-          <Typography
-            variant="h6"
-            fontWeight={700}
-            sx={{ color: "#ffffff", lineHeight: 1.2, fontSize: 18 }}
-          >
-            Placement Hub
-          </Typography>
-          <Typography variant="caption" sx={{ color: "#b8c8ed" }}>
-            Admin Panel
-          </Typography>
-        </Box>
-      </Box>
+        Placement Hub
+      </Typography>
 
-      {/* ================= MENU ================= */}
-      <List sx={{ p: 1.5, flexGrow: 1, overflowY: "auto" }}>
-        {menuItems.map((item) => {
-          const active =
-            location.pathname.toLowerCase() === item.path.toLowerCase();
+      <Typography
+        variant="caption"
+        sx={{ color: "#A3A3A3", letterSpacing: "0.3px" }}
+      >
+        Admin Panel
+      </Typography>
+    </Box>
+  </Box>
 
-          return (
-            <ListItemButton
-              key={item.path}
-              onClick={() => handleNavigate(item.path)}
-              selected={active}
-              sx={{
-                borderRadius: 2,
-                mb: 0.7,
-                py: 1.2,
-                color: "#b8c8ed",
-                "&.Mui-selected": {
-                  background: "#1e3a8a",
-                  color: "#ffffff",
-                },
-                "&.Mui-selected:hover": {
-                  background: "#1e3a8a",
-                  color: "#ffffff",
-                },
-                "&:hover": {
-                  background: "#1b3b83",
-                  color: "#ffffff",
-                },
-              }}
-            >
-              <ListItemIcon
-                sx={{
-                  minWidth: 40,
-                  color: active ? "#ffffff" : "#b8c8ed",
-                }}
-              >
-                {item.icon}
-              </ListItemIcon>
-              <ListItemText
-                primary={item.name}
-                slotProps={{
-                  primary: {
-                    fontSize: 14,
-                    fontWeight: active ? 700 : 500,
-                  },
-                }}
-              />
-            </ListItemButton>
-          );
-        })}
-      </List>
+  {/* ================= MENU ================= */}
+  <List sx={{ p: 1.5, flexGrow: 1, overflowY: "auto" }}>
+    {menuItems.map((item) => {
+      const active =
+        location.pathname.toLowerCase() === item.path.toLowerCase();
 
-      {/* ================= ADMIN INFO & LOGOUT ================= */}
-      <Box sx={{ p: 2, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.5 }}>
-          <Avatar
-            sx={{
-              width: 34,
-              height: 34,
-              bgcolor: "#2563eb",
-              fontSize: 14,
-              fontWeight: 700,
-            }}
-          >
-            {displayInitial}
-          </Avatar>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant="body2"
-              fontWeight={600}
-              noWrap
-              sx={{ color: "#ffffff" }}
-            >
-              {displayName}
-            </Typography>
-            {loggedUser.email && (
-              <Typography
-                variant="caption"
-                noWrap
-                display="block"
-                sx={{ color: "#b8c8ed" }}
-              >
-                {loggedUser.email}
-              </Typography>
-            )}
-          </Box>
-        </Box>
-
-        <Button
-          fullWidth
-          startIcon={<Logout />}
-          onClick={logout}
+      return (
+        <ListItemButton
+          key={item.path}
+          onClick={() => handleNavigate(item.path)}
+          selected={active}
           sx={{
-            justifyContent: "flex-start",
-            color: "#ffffff",
-            border: "1px solid #8da5d8",
             borderRadius: 2,
-            textTransform: "none",
-            py: 1,
+            mb: 0.7,
+            py: 1.2,
+            color: "#BDBDBD",
+            borderLeft: "3px solid transparent",
+            transition: "all 0.2s ease",
+
+            "&.Mui-selected": {
+              background: "rgba(22, 163, 74, 0.16)",
+              color: "#4ADE80",
+              borderLeft: "3px solid #16A34A",
+
+              "& .MuiListItemIcon-root": {
+                color: "#4ADE80",
+              },
+            },
+
+            "&.Mui-selected:hover": {
+              background: "rgba(22, 163, 74, 0.22)",
+            },
+
             "&:hover": {
-              background: "#dc2626",
-              borderColor: "#dc2626",
+              background: "rgba(255,255,255,0.07)",
+              color: "#ffffff",
+
+              "& .MuiListItemIcon-root": {
+                color: "#ffffff",
+              },
             },
           }}
         >
-          Logout
-        </Button>
+          <ListItemIcon
+            sx={{
+              minWidth: 40,
+              color: active ? "#4ADE80" : "#A3A3A3",
+              transition: "color 0.2s ease",
+            }}
+          >
+            {item.icon}
+          </ListItemIcon>
+
+          <ListItemText
+            primary={item.name}
+            slotProps={{
+              primary: {
+                fontSize: 14,
+                fontWeight: active ? 700 : 500,
+              },
+            }}
+          />
+        </ListItemButton>
+      );
+    })}
+  </List>
+
+  {/* ================= ADMIN INFO & LOGOUT ================= */}
+  <Box
+    sx={{
+      p: 2,
+      background: "#202020",
+      borderTop: "1px solid rgba(255,255,255,0.10)",
+    }}
+  >
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
+      <Avatar
+        sx={{
+          width: 36,
+          height: 36,
+          bgcolor: "#166534",
+          color: "#DCFCE7",
+          fontSize: 14,
+          fontWeight: 700,
+        }}
+      >
+        {displayInitial}
+      </Avatar>
+
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
+          variant="body2"
+          fontWeight={600}
+          noWrap
+          sx={{ color: "#ffffff" }}
+        >
+          {displayName}
+        </Typography>
+
+        {loggedUser.email && (
+          <Typography
+            variant="caption"
+            noWrap
+            display="block"
+            sx={{ color: "#A3A3A3", fontSize: 11 }}
+          >
+            {loggedUser.email}
+          </Typography>
+        )}
       </Box>
     </Box>
+
+    <Button
+      fullWidth
+      startIcon={<Logout />}
+      onClick={logout}
+      sx={{
+        justifyContent: "flex-start",
+        color: "#D4D4D4",
+        border: "1px solid #525252",
+        borderRadius: 2,
+        textTransform: "none",
+        fontWeight: 600,
+        py: 1,
+        transition: "all 0.2s ease",
+
+        "&:hover": {
+          background: "#DC2626",
+          borderColor: "#DC2626",
+          color: "#ffffff",
+        },
+      }}
+    >
+      Logout
+    </Button>
+  </Box>
+</Box>
   );
 
   return (

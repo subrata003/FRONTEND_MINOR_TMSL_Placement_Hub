@@ -60,25 +60,25 @@ const ForgotPassword = () => {
 
   const inputStyle = {
     "& .MuiOutlinedInput-root": {
-      backgroundColor: "rgba(255,255,255,0.08)",
-      borderRadius: "13px",
-      color: "#fff",
-      height: 54,
+      backgroundColor: "#F8FAFC",
+      borderRadius: "10px",
+      color: "#0F172A",
+      height: 48,
       "& fieldset": {
-        borderColor: "rgba(255,255,255,0.15)",
+        borderColor: "#CBD5E1",
       },
       "&:hover fieldset": {
-        borderColor: "#8050ed",
+        borderColor: "#94A3B8",
       },
       "&.Mui-focused fieldset": {
-        borderColor: "#8b5cf6",
+        borderColor: "#1E40AF",
       },
     },
     "& .MuiInputBase-input": {
-      color: "#fff",
+      color: "#0F172A",
     },
     "& .MuiInputAdornment-root": {
-      color: "#aaa8c3",
+      color: "#64748B",
     },
   };
 
@@ -217,45 +217,46 @@ const ForgotPassword = () => {
         alignItems: "center",
         px: 2,
         py: 4,
-        background:
-          "radial-gradient(circle at 20% 20%, #21143f 0%, transparent 40%), linear-gradient(135deg,#0c0b1b,#080b19 70%,#10142a)",
+        backgroundColor: "#F8FAFC",
       }}
     >
       <Card
+        elevation={0}
         sx={{
           width: "100%",
-          maxWidth: 470,
-          borderRadius: "24px",
-          background: "rgba(26,25,49,0.95)",
-          border: "1px solid rgba(139,92,246,0.25)",
-          boxShadow: "0 20px 70px rgba(0,0,0,0.5)",
-          color: "#fff",
+          maxWidth: 460,
+          borderRadius: 3,
+          background: "#FFFFFF",
+          border: "1px solid #E2E8F0",
+          boxShadow: "0 4px 20px rgba(15, 23, 42, 0.05)",
+          color: "#0F172A",
         }}
       >
-        <CardContent sx={{ p: { xs: 3, sm: 5 } }}>
+        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           {/* HEADER */}
           <Box sx={{ textAlign: "center", mb: 3 }}>
             <Box
               sx={{
-                width: 55,
-                height: 55,
+                width: 48,
+                height: 48,
                 mx: "auto",
-                mb: 2,
-                borderRadius: "17px",
+                mb: 1.5,
+                borderRadius: 2.5,
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                background: "linear-gradient(135deg,#8738f4,#5739e8)",
+                bgcolor: "#1E40AF",
+                color: "#FFFFFF",
               }}
             >
-              <Layers sx={{ fontSize: 30 }} />
+              <Layers sx={{ fontSize: 26 }} />
             </Box>
 
-            <Typography variant="h4" fontWeight={800}>
+            <Typography fontSize={24} fontWeight={700} color="#0F172A">
               Reset Password
             </Typography>
 
-            <Typography sx={{ color: "#aaa8c3", mt: 1 }}>
+            <Typography fontSize={14} sx={{ color: "#64748B", mt: 0.5 }}>
               Recover your Placement Hub account
             </Typography>
           </Box>
@@ -265,16 +266,17 @@ const ForgotPassword = () => {
             activeStep={step}
             alternativeLabel
             sx={{
-              mb: 4,
+              mb: 3.5,
               "& .MuiStepLabel-label": {
-                color: "#aaa8c3 !important",
-                fontSize: 11,
+                color: "#64748B !important",
+                fontSize: 12,
+                fontWeight: 500,
               },
               "& .MuiStepIcon-root.Mui-active": {
-                color: "#8b5cf6",
+                color: "#1E40AF",
               },
               "& .MuiStepIcon-root.Mui-completed": {
-                color: "#22c55e",
+                color: "#16A34A",
               },
             }}
           >
@@ -302,7 +304,7 @@ const ForgotPassword = () => {
             {/* STEP 1: EMAIL */}
             {step === 0 && (
               <>
-                <Typography sx={{ color: "#aaa8c3", mb: 1 }}>
+                <Typography fontSize={13.5} fontWeight={600} sx={{ color: "#334155", mb: 1 }}>
                   Registered Email Address
                 </Typography>
 
@@ -324,7 +326,7 @@ const ForgotPassword = () => {
                 />
 
                 <Typography
-                  sx={{ color: "#aaa8c3", fontSize: 12, mt: 2 }}
+                  sx={{ color: "#64748B", fontSize: 12, mt: 1.5 }}
                 >
                   We will send a 6-digit OTP to your registered email.
                 </Typography>
@@ -334,11 +336,11 @@ const ForgotPassword = () => {
             {/* STEP 2: OTP */}
             {step === 1 && (
               <>
-                <Typography sx={{ color: "#aaa8c3", mb: 1 }}>
+                <Typography fontSize={13.5} sx={{ color: "#64748B", mb: 0.5 }}>
                   Enter the OTP sent to
                 </Typography>
 
-                <Typography sx={{ color: "#a78bfa", mb: 3 }}>
+                <Typography fontSize={14} fontWeight={600} sx={{ color: "#1E40AF", mb: 2.5 }}>
                   {email}
                 </Typography>
 
@@ -364,9 +366,10 @@ const ForgotPassword = () => {
                   onClick={handleSendOtp}
                   disabled={loading}
                   sx={{
-                    color: "#a78bfa",
-                    mt: 2,
+                    color: "#1E40AF",
+                    mt: 1.5,
                     textTransform: "none",
+                    fontWeight: 600,
                   }}
                 >
                   Resend OTP
@@ -377,7 +380,7 @@ const ForgotPassword = () => {
             {/* STEP 3: NEW PASSWORD */}
             {step === 2 && (
               <>
-                <Typography sx={{ color: "#aaa8c3", mb: 2 }}>
+                <Typography fontSize={13.5} sx={{ color: "#64748B", mb: 2 }}>
                   Create your new password
                 </Typography>
 
@@ -402,7 +405,7 @@ const ForgotPassword = () => {
                           onClick={() =>
                             setShowPassword(!showPassword)
                           }
-                          sx={{ color: "#aaa8c3" }}
+                          sx={{ color: "#64748B" }}
                         >
                           {showPassword ? (
                             <VisibilityOff />
@@ -438,7 +441,7 @@ const ForgotPassword = () => {
                           onClick={() =>
                             setShowConfirmPassword(!showConfirmPassword)
                           }
-                          sx={{ color: "#aaa8c3" }}
+                          sx={{ color: "#64748B" }}
                         >
                           {showConfirmPassword ? (
                             <VisibilityOff />
@@ -460,15 +463,17 @@ const ForgotPassword = () => {
               disabled={loading}
               sx={{
                 mt: 3,
-                py: 1.6,
-                borderRadius: "13px",
+                py: 1.35,
+                borderRadius: 2,
                 color: "#fff",
-                fontSize: 15,
-                fontWeight: 700,
+                fontSize: 14.5,
+                fontWeight: 600,
                 textTransform: "none",
-                background: "linear-gradient(100deg,#8738f4,#5140e9)",
+                bgcolor: "#1E40AF",
+                boxShadow: "none",
                 "&:hover": {
-                  background: "linear-gradient(100deg,#7026df,#4030d9)",
+                  bgcolor: "#1D4ED8",
+                  boxShadow: "none",
                 },
               }}
             >
@@ -499,9 +504,10 @@ const ForgotPassword = () => {
               }
             }}
             sx={{
-              mt: 2,
-              color: "#aaa8c3",
+              mt: 1.5,
+              color: "#64748B",
               textTransform: "none",
+              fontWeight: 600,
             }}
           >
             {step === 0 ? "Back to Login" : "Previous Step"}

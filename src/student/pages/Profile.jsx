@@ -22,16 +22,21 @@ import {
 import {
   AssignmentInd,
   Badge,
+  BadgeOutlined,
   Business,
   CalendarMonth,
+  CalendarMonthOutlined,
+  CheckCircleRounded,
   Close,
   CloudUpload,
   Description,
   Download,
   Edit,
+  EditOutlined,
   Email,
   Percent,
   Person,
+  PersonOutlineRounded,
   Phone,
   Save,
   School,
@@ -106,9 +111,9 @@ const FieldItem = ({
         SelectProps={
           options
             ? {
-                displayEmpty: true,
-                MenuProps: { PaperProps: { sx: { maxHeight: 260 } } },
-              }
+              displayEmpty: true,
+              MenuProps: { PaperProps: { sx: { maxHeight: 260 } } },
+            }
             : undefined
         }
         sx={{
@@ -375,8 +380,8 @@ const Profile = () => {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          error.message ||
-          "Resume upload failed."
+        error.message ||
+        "Resume upload failed."
       );
     } finally {
       setUploading(false);
@@ -421,800 +426,934 @@ const Profile = () => {
 
   const hasResume = Boolean(
     profile.resume &&
-      (typeof profile.resume === "string"
-        ? profile.resume
-        : profile.resume?.url)
+    (typeof profile.resume === "string"
+      ? profile.resume
+      : profile.resume?.url)
   );
 
   return (
     <Box
-    sx={{
-      minHeight: "100vh",
-      backgroundColor: "#F5F7FB",
-      p: { xs: 1.5, sm: 2.5, md: 3 },
-    }}
-  >
-    <Box sx={{ maxWidth: 1150, mx: "auto" }}>
+      sx={{
+        minHeight: "100vh",
+        backgroundColor: "#F5F7FB",
+        p: { xs: 1.5, sm: 2.5, md: 3 },
+      }}
+    >
+      <Box sx={{ maxWidth: 1150, mx: "auto" }}>
 
-      {/* PAGE TITLE */}
+        {/* PAGE TITLE */}
 
-      <Box mb={2.5}>
-        <Typography
-          fontSize={12}
-          fontWeight={700}
-          color="#64748B"
-          letterSpacing={1}
-          mb={0.5}
+
+
+        {/* ================= PROFILE OVERVIEW ================= */}
+
+
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 2.5, sm: 3.5 },
+            borderRadius: 3,
+            border: "1px solid #E2E8F0",
+            background: "#FFFFFF",
+            boxShadow: "0 2px 12px rgba(15, 23, 42, 0.04)",
+          }}
         >
-          STUDENT PORTAL / ACCOUNT
-        </Typography>
+          <Grid container spacing={3} alignItems="center">
 
-        <Typography
-          fontSize={{ xs: 23, sm: 26 }}
-          fontWeight={750}
-          color="#172033"
-        >
-          My Profile
-        </Typography>
+            {/* STUDENT PROFILE */}
+            <Grid size={{ xs: 12, md: 7 }}>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={2.5}
+                alignItems="center"
+                textAlign={{ xs: "center", sm: "left" }}
+              >
+                <Avatar
+                  sx={{
+                    width: 82,
+                    height: 82,
+                    bgcolor: "#EFF6FF",
+                    color: "#1D4ED8",
+                    fontSize: 27,
+                    fontWeight: 700,
+                    border: "1px solid #DBEAFE",
+                  }}
+                >
+                  {getInitials(profile.name)}
+                </Avatar>
 
-        <Typography fontSize={13} color="#64748B" mt={0.5}>
-          Manage your personal information and academic records.
-        </Typography>
-      </Box>
+                <Box minWidth={0} flex={1}>
+                  <Typography
+                    sx={{
+                      fontSize: { xs: 21, sm: 24 },
+                      fontWeight: 750,
+                      color: "#0F172A",
+                      letterSpacing: "-0.6px",
+                      lineHeight: 1.3,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {profile.name || "Student Name"}
+                  </Typography>
 
-      {/* ================= PROFILE OVERVIEW ================= */}
+                  <Stack
+                    direction="row"
+                    spacing={0.8}
+                    alignItems="center"
+                    justifyContent={{
+                      xs: "center",
+                      sm: "flex-start",
+                    }}
+                    mt={0.8}
+                  >
+                    <Email sx={{ fontSize: 16, color: "#94A3B8" }} />
 
-      <Paper elevation={0} sx={cardSx}>
-        <Grid container spacing={3} alignItems="center">
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        color: "#64748B",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {getEmail()}
+                    </Typography>
+                  </Stack>
 
-          {/* STUDENT DETAILS */}
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    mt={1.8}
+                    flexWrap="wrap"
+                    useFlexGap
+                    justifyContent={{
+                      xs: "center",
+                      sm: "flex-start",
+                    }}
+                  >
+                    {profile.rollNumber && (
+                      <Chip
+                        icon={<BadgeOutlined sx={{ fontSize: 15 }} />}
+                        label={`Roll No. ${profile.rollNumber}`}
+                        size="small"
+                        sx={{
+                          bgcolor: "#F1F5F9",
+                          color: "#334155",
+                          fontWeight: 600,
+                          borderRadius: 1.5,
+                          fontSize: 11,
+                          height: 27,
+                          "& .MuiChip-icon": { color: "#64748B" },
+                        }}
+                      />
+                    )}
 
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={2}
-              alignItems="center"
-              textAlign={{ xs: "center", sm: "left" }}
-            >
-              <Avatar
+                    {profile.passingYear && (
+                      <Chip
+                        icon={<CalendarMonthOutlined sx={{ fontSize: 15 }} />}
+                        label={`Batch ${profile.passingYear}`}
+                        size="small"
+                        sx={{
+                          bgcolor: "#EFF6FF",
+                          color: "#1D4ED8",
+                          fontWeight: 600,
+                          borderRadius: 1.5,
+                          fontSize: 11,
+                          height: 27,
+                          "& .MuiChip-icon": { color: "#2563EB" },
+                        }}
+                      />
+                    )}
+                  </Stack>
+                </Box>
+              </Stack>
+            </Grid>
+
+            {/* PROFILE COMPLETION */}
+            <Grid size={{ xs: 12, md: 5 }}>
+              <Box
                 sx={{
-                  width: 76,
-                  height: 76,
-                  bgcolor: "#1E40AF",
-                  fontSize: 25,
-                  fontWeight: 700,
-                  border: "4px solid #EFF4FF",
+                  pl: { xs: 0, md: 3 },
+                  pt: { xs: 2.5, md: 0 },
+                  borderTop: {
+                    xs: "1px solid #E2E8F0",
+                    md: "none",
+                  },
+                  borderLeft: {
+                    xs: "none",
+                    md: "1px solid #E2E8F0",
+                  },
                 }}
               >
-                {getInitials(profile.name)}
-              </Avatar>
-
-              <Box minWidth={0}>
-                <Typography
-                  fontSize={{ xs: 21, sm: 23 }}
-                  fontWeight={700}
-                  color="#172033"
-                  sx={{ overflowWrap: "anywhere" }}
-                >
-                  {profile.name || "Student Name"}
-                </Typography>
-
                 <Stack
                   direction="row"
-                  spacing={0.8}
+                  justifyContent="space-between"
                   alignItems="center"
-                  justifyContent={{
-                    xs: "center",
-                    sm: "flex-start",
-                  }}
-                  mt={0.6}
+                  mb={1.5}
                 >
-                  <Email sx={{ fontSize: 16, color: "#94A3B8" }} />
+                  <Box>
+                    <Typography
+                      sx={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: "#334155",
+                      }}
+                    >
+                      Profile Completion
+                    </Typography>
+
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        color: "#94A3B8",
+                        mt: 0.4,
+                      }}
+                    >
+                      Keep your profile updated
+                    </Typography>
+                  </Box>
 
                   <Typography
-                    fontSize={13}
-                    color="#64748B"
-                    sx={{ overflowWrap: "anywhere" }}
+                    sx={{
+                      fontSize: 23,
+                      fontWeight: 750,
+                      color: completion >= 80 ? "#15803D" : "#2563EB",
+                      letterSpacing: "-0.8px",
+                    }}
                   >
-                    {getEmail()}
+                    {completion}%
                   </Typography>
                 </Stack>
 
+                <LinearProgress
+                  variant="determinate"
+                  value={Math.min(100, Math.max(0, completion || 0))}
+                  sx={{
+                    height: 9,
+                    borderRadius: 10,
+                    bgcolor: "#F1F5F9",
+                    "& .MuiLinearProgress-bar": {
+                      borderRadius: 10,
+                      bgcolor: completion >= 80 ? "#16A34A" : "#2563EB",
+                      transition: "transform 0.5s ease",
+                    },
+                  }}
+                />
+
                 <Stack
                   direction="row"
-                  spacing={1}
-                  mt={1.3}
-                  flexWrap="wrap"
-                  useFlexGap
-                  justifyContent={{
-                    xs: "center",
-                    sm: "flex-start",
-                  }}
+                  justifyContent="space-between"
+                  alignItems="center"
+                  mt={1.5}
                 >
-                  {profile.rollNumber && (
-                    <Chip
-                      size="small"
-                      label={`Roll No. ${profile.rollNumber}`}
-                      sx={{
-                        bgcolor: "#EFF4FF",
-                        color: "#1E40AF",
-                        fontWeight: 600,
-                        borderRadius: "6px",
-                        fontSize: 11,
-                      }}
-                    />
-                  )}
+                  <Typography
+                    sx={{
+                      fontSize: 11,
+                      color: "#64748B",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {completion >= 80
+                      ? "Your profile is almost ready for placements."
+                      : "Complete your details and upload your resume."}
+                  </Typography>
 
-                  {profile.passingYear && (
-                    <Chip
-                      size="small"
-                      label={`Batch ${profile.passingYear}`}
-                      sx={{
-                        bgcolor: "#F1F5F9",
-                        color: "#475569",
-                        fontWeight: 600,
-                        borderRadius: "6px",
-                        fontSize: 11,
-                      }}
+                  {completion >= 80 && (
+                    <CheckCircleRounded
+                      sx={{ fontSize: 18, color: "#16A34A", ml: 1 }}
                     />
                   )}
                 </Stack>
               </Box>
-            </Stack>
+            </Grid>
           </Grid>
+        </Paper>
 
-          {/* PROFILE COMPLETION */}
 
-          <Grid size={{ xs: 12, md: 5 }}>
-            <Box
-              sx={{
-                pl: { xs: 0, md: 3 },
-                pt: { xs: 2, md: 0 },
-                borderTop: {
-                  xs: "1px solid #E5EAF2",
-                  md: "none",
-                },
-                borderLeft: {
-                  xs: "none",
-                  md: "1px solid #E5EAF2",
-                },
-              }}
-            >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={1.2}
-              >
-                <Typography
-                  fontSize={13}
-                  fontWeight={600}
-                  color="#475569"
-                >
-                  Profile Completion
-                </Typography>
+        {/* ================= PERSONAL & ACADEMIC DETAILS ================= */}
 
-                <Typography
-                  fontSize={19}
-                  fontWeight={750}
-                  color={completion >= 80 ? "#15803D" : "#1E40AF"}
-                >
-                  {completion}%
-                </Typography>
-              </Stack>
+        
+<Paper
+  elevation={0}
+  sx={{
+    mt: 2.5,
+    p: { xs: 2, sm: 3 },
+    borderRadius: 3,
+    bgcolor: "#FFFFFF",
+    border: "1px solid #E2E8F0",
+    boxShadow: "0 2px 12px rgba(15,23,42,0.035)",
+  }}
+>
+  {/* HEADER */}
+  <Stack
+    direction={{ xs: "column", sm: "row" }}
+    justifyContent="space-between"
+    alignItems={{ xs: "flex-start", sm: "center" }}
+    spacing={2}
+    mb={3}
+  >
+    
+<Box sx={{padding:"10px"}}>
+  <Stack direction="row" alignItems="center" spacing={1.9}>
+    <Box
+      sx={{
+        width: 42,
+        height: 42,
+        borderRadius: "12px",
+        bgcolor: "#EFF6FF",
+        border: "1px solid #DBEAFE",
+        color: "#2563EB",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <PersonOutlineRounded sx={{ fontSize: 22 }} />
+    </Box>
 
-              <LinearProgress
-                variant="determinate"
-                value={Math.min(100, Math.max(0, completion || 0))}
-                sx={{
-                  height: 8,
-                  borderRadius: 5,
-                  bgcolor: "#E9EEF5",
-                  "& .MuiLinearProgress-bar": {
-                    borderRadius: 5,
-                    bgcolor:
-                      completion >= 80 ? "#16A34A" : "#2563EB",
-                  },
-                }}
-              />
+    <Box>
+      <Typography
+        sx={{
+          fontSize: { xs: 16, sm: 18 },
+          fontWeight: 750,
+          color: "#0F172A",
+          letterSpacing: "-0.45px",
+          lineHeight: 1.4,
+        }}
+      >
+        Personal & Academic Details
+      </Typography>
 
-              <Typography
-                fontSize={12}
-                color="#64748B"
-                mt={1}
-              >
-                {completion >= 80
-                  ? "Your profile is ready for placement opportunities."
-                  : "Complete your profile and upload your resume."}
-              </Typography>
-            </Box>
-          </Grid>
-        </Grid>
-      </Paper>
+      <Typography
+        sx={{
+          fontSize: 12,
+          color: "#64748B",
+          mt: 0.3,
+          lineHeight: 1.5,
+        }}
+      >
+        Your personal profile and academic information
+      </Typography>
+    </Box>
+  </Stack>
+</Box>
 
-      {/* ================= PERSONAL & ACADEMIC DETAILS ================= */}
 
-      <Paper elevation={0} sx={{ ...cardSx, mt: 2.5 }}>
+    {!editing ? (
+      <Button
+        variant="outlined"
+        size="medium"
+        startIcon={<EditOutlined fontSize="small" />}
+        onClick={handleEdit}
+        sx={{
+          borderRadius: 2,
+       borderColor: "#CBD5E1",
+          color: "#334155",
+          fontSize: 12.5,
+          fontWeight: 650,
+          textTransform: "none",
+          "&:hover": {
+            borderColor: "#2563EB",
+            color: "#2563EB",
+            bgcolor: "#EFF6FF",
+          },
+        }}
+      >
+        Edit Profile
+      </Button>
+    ) : (
+      <Chip
+        icon={<EditOutlined sx={{ fontSize: 15 }} />}
+        label="Editing Mode"
+        size="small"
+        sx={{
+          bgcolor: "#FFF7ED",
+          color: "#C2410C",
+          fontWeight: 650,
+          borderRadius: 1.5,
+          height: 29,
+          "& .MuiChip-icon": { color: "#C2410C" },
+        }}
+      />
+    )}
+  </Stack>
 
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "flex-start", sm: "center" }}
-          spacing={1.5}
-          mb={2.5}
+  <Divider sx={{ borderColor: "#E8EDF4", mb: 3 }} />
+
+  <Box component="form" onSubmit={handleSubmit}>
+
+    {/* PERSONAL INFORMATION */}
+    <Box mb={2.5}>
+      <Stack direction="row" alignItems="center" spacing={1}>
+        <Box
+          sx={{
+            width: 4,
+            height: 19,
+            borderRadius: 2,
+            bgcolor: "#2563EB",
+          }}
+        />
+        <Typography
+          sx={{
+            fontSize: 12,
+            fontWeight: 750,
+            color: "#334155",
+            letterSpacing: 0.7,
+          }}
         >
-          <Box>
+          PERSONAL INFORMATION
+        </Typography>
+      </Stack>
+
+      <Typography
+        sx={{
+          fontSize: 12,
+          color: "#94A3B8",
+          mt: 0.7,
+          ml: 1.5,
+        }}
+      >
+        Basic details used for your student account.
+      </Typography>
+    </Box>
+
+    <Grid container spacing={2.5}>
+      <FieldItem
+        icon={<Person />}
+        label="Full Name"
+        name="name"
+        value={profile.name}
+        editing={editing}
+        onChange={handleChange}
+      />
+
+      <FieldItem
+        icon={<Badge />}
+        label="Roll Number"
+        name="rollNumber"
+        value={profile.rollNumber}
+        editing={editing}
+        onChange={handleChange}
+        disabled
+      />
+
+      <FieldItem
+        icon={<Phone />}
+        label="Phone Number"
+        name="phone"
+        value={profile.phone}
+        editing={editing}
+        onChange={handleChange}
+        inputProps={{
+          maxLength: 10,
+          inputMode: "numeric",
+        }}
+      />
+
+      <FieldItem
+        icon={<Business />}
+        label="Department"
+        name="department"
+        value={profile.department}
+        options={departments}
+        editing={editing}
+        onChange={handleChange}
+      />
+    </Grid>
+
+    {/* ACADEMIC INFORMATION */}
+    <Box mt={4} mb={2.5}>
+      <Divider sx={{ borderColor: "#E8EDF4", mb: 3 }} />
+
+      <Stack direction="row" alignItems="center" spacing={1}>
+        <Box
+          sx={{
+            width: 4,
+            height: 19,
+            borderRadius: 2,
+            bgcolor: "#2563EB",
+          }}
+        />
+
+        <Typography
+          sx={{
+            fontSize: 12,
+            fontWeight: 750,
+            color: "#334155",
+            letterSpacing: 0.7,
+          }}
+        >
+          ACADEMIC INFORMATION
+        </Typography>
+      </Stack>
+
+      <Typography
+        sx={{
+          fontSize: 12,
+          color: "#94A3B8",
+          mt: 0.7,
+          ml: 1.5,
+        }}
+      >
+        Your qualification, academic performance and eligibility details.
+      </Typography>
+    </Box>
+
+    <Grid container spacing={2.5}>
+      <FieldItem
+        icon={<School />}
+        label="Degree"
+        name="degree"
+        value={profile.degree}
+        options={DEGREES}
+        editing={editing}
+        onChange={handleChange}
+      />
+
+      <FieldItem
+        icon={<School />}
+        label="Branch"
+        name="branch"
+        value={profile.branch}
+        options={branches}
+        editing={editing}
+        onChange={handleChange}
+      />
+
+      <FieldItem
+        icon={<CalendarMonth />}
+        label="Passing Year"
+        name="passingYear"
+        value={profile.passingYear}
+        type="number"
+        editing={editing}
+        onChange={handleChange}
+        disabled
+      />
+
+      <FieldItem
+        icon={<Percent />}
+        label="Current CGPA"
+        name="cgpa"
+        value={profile.cgpa}
+        type="number"
+        editing={editing}
+        onChange={handleChange}
+        inputProps={{
+          min: 0,
+          max: 10,
+          step: 0.01,
+        }}
+      />
+
+      <FieldItem
+        icon={<Percent />}
+        label="Overall Percentage"
+        name="percentage"
+        value={profile.percentage}
+        type="number"
+        editing={editing}
+        onChange={handleChange}
+        inputProps={{
+          min: 0,
+          max: 100,
+          step: 0.01,
+        }}
+      />
+
+      <FieldItem
+        icon={<School />}
+        label="10th Percentage"
+        name="tenthPercentage"
+        value={profile.tenthPercentage}
+        type="number"
+        editing={editing}
+        onChange={handleChange}
+        inputProps={{
+          min: 0,
+          max: 100,
+          step: 0.01,
+        }}
+      />
+
+      <FieldItem
+        icon={<School />}
+        label="12th Percentage"
+        name="twelfthPercentage"
+        value={profile.twelfthPercentage}
+        type="number"
+        editing={editing}
+        onChange={handleChange}
+        inputProps={{
+          min: 0,
+          max: 100,
+          step: 0.01,
+        }}
+      />
+
+      <FieldItem
+        icon={<AssignmentInd />}
+        label="Active Backlogs"
+        name="backlogs"
+        value={profile.backlogs}
+        type="number"
+        editing={editing}
+        onChange={handleChange}
+        inputProps={{
+          min: 0,
+          step: 1,
+        }}
+      />
+    </Grid>
+
+    {/* FORM ACTIONS */}
+    {editing && (
+      <Stack
+        direction={{ xs: "column-reverse", sm: "row" }}
+        justifyContent="flex-end"
+        spacing={1.5}
+        mt={4}
+        pt={2.5}
+        sx={{
+          borderTop: "1px solid #E8EDF4",
+        }}
+      >
+        <Button
+          variant="outlined"
+          onClick={handleCancel}
+          disabled={saving}
+          sx={{
+            minWidth: 115,
+            borderRadius: 2,
+            py: 1,
+            borderColor: "#CBD5E1",
+            color: "#475569",
+            fontSize: 13,
+            fontWeight: 650,
+            textTransform: "none",
+            "&:hover": {
+              bgcolor: "#F8FAFC",
+              borderColor: "#94A3B8",
+            },
+          }}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={saving}
+          startIcon={
+            saving ? (
+              <CircularProgress size={16} color="inherit" />
+            ) : (
+              <Save fontSize="small" />
+            )
+          }
+          sx={{
+            minWidth: 155,
+            borderRadius: 2,
+            py: 1,
+            bgcolor: "#1D4ED8",
+            boxShadow: "none",
+            fontSize: 13,
+            fontWeight: 650,
+            textTransform: "none",
+            "&:hover": {
+              bgcolor: "#1E40AF",
+              boxShadow: "0 3px 10px rgba(37,99,235,0.18)",
+            },
+            "&:disabled": {
+              bgcolor: "#94A3B8",
+              color: "#FFFFFF",
+            },
+          }}
+        >
+          {saving ? "Saving Changes..." : "Save Changes"}
+        </Button>
+      </Stack>
+    )}
+  </Box>
+</Paper>
+
+
+        {/* ================= RESUME MANAGEMENT ================= */}
+
+        <Paper elevation={0} sx={{ ...cardSx, mt: 2.5 }}>
+
+          <Box mb={2.5}>
             <Typography sx={sectionTitleSx}>
-              Personal & Academic Details
+              Resume Management
             </Typography>
 
-            <Typography
-              fontSize={12.5}
-              color="#64748B"
-              mt={0.5}
-            >
-              Your registered contact and academic information.
+            <Typography fontSize={12.5} color="#64748B" mt={0.5}>
+
             </Typography>
           </Box>
 
-          {!editing ? (
+          <Divider sx={{ mb: 2.5, borderColor: "#E5EAF2" }} />
+
+          <Grid container spacing={2.5} alignItems="stretch">
+
+            {/* RESUME INFORMATION */}
+
+            <Grid size={{ xs: 12, md: 7 }}>
+              <Box
+                sx={{
+                  height: "100%",
+                  p: 2,
+                  borderRadius: "10px",
+                  border: "1px solid #E5EAF2",
+                  bgcolor: "#FAFBFD",
+                }}
+              >
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={1.5}
+                >
+                  <Box
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: "10px",
+                      bgcolor: hasResume ? "#DCFCE7" : "#EFF4FF",
+                      color: hasResume ? "#15803D" : "#1E40AF",
+                    }}
+                  >
+                    <Description />
+                  </Box>
+
+                  <Box flex={1} minWidth={0}>
+                    <Typography
+                      fontSize={14}
+                      fontWeight={700}
+                      color="#172033"
+                    >
+                      {hasResume ? "Resume Uploaded" : "No Resume Uploaded"}
+                    </Typography>
+
+                    <Typography fontSize={12} color="#64748B" mt={0.3}>
+                      {hasResume
+                        ? "Your resume is available for placement applications."
+                        : "Upload your resume to get started with placement applications."}
+                    </Typography>
+                  </Box>
+
+                  <Chip
+                    size="small"
+                    label={hasResume ? "Available" : "Required"}
+                    sx={{
+                      bgcolor: hasResume ? "#DCFCE7" : "#FFF7ED",
+                      color: hasResume ? "#15803D" : "#C2410C",
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      borderRadius: "6px",
+                    }}
+                  />
+                </Stack>
+
+                {hasResume && (
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={1}
+                    mt={2.5}
+                  >
+                    <Button
+                      fullWidth
+                      size="small"
+                      variant="outlined"
+                      disabled={resumeLoading}
+                      startIcon={
+                        resumeLoading ? (
+                          <CircularProgress size={14} color="inherit" />
+                        ) : (
+                          <Visibility fontSize="small" />
+                        )
+                      }
+                      onClick={handleViewResume}
+                      sx={{
+                        borderRadius: "8px",
+                        textTransform: "none",
+                        fontWeight: 600,
+                        borderColor: "#CBD5E1",
+                        color: "#334155",
+                      }}
+                    >
+                      {resumeLoading ? "Loading..." : "View Resume"}
+                    </Button>
+
+                    <Button
+                      fullWidth
+                      size="small"
+                      variant="contained"
+                      startIcon={<Download fontSize="small" />}
+                      onClick={() =>
+                        openResume("me", {
+                          download: true,
+                          fileName: `${profile.name || "resume"}_${profile.rollNumber || ""
+                            }.pdf`,
+                        }).catch((err) =>
+                          toast.error(
+                            err.message || "Unable to download resume."
+                          )
+                        )
+                      }
+                      sx={primaryButtonSx}
+                    >
+                      Download Resume
+                    </Button>
+                  </Stack>
+                )}
+              </Box>
+            </Grid>
+
+            {/* UPLOAD AREA */}
+
+            <Grid size={{ xs: 12, md: 5 }}>
+              <Button
+                component="label"
+                fullWidth
+                disabled={uploading}
+                sx={{
+                  height: "100%",
+                  minHeight: 125,
+                  p: 2,
+                  border: "1.5px dashed #A5BDEB",
+                  borderRadius: "10px",
+                  bgcolor: "#F8FAFF",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 0.8,
+                  color: "#1E40AF",
+                  textTransform: "none",
+                  "&:hover": {
+                    bgcolor: "#EFF4FF",
+                    borderColor: "#1E40AF",
+                  },
+                }}
+              >
+                {uploading ? (
+                  <CircularProgress size={25} color="inherit" />
+                ) : (
+                  <CloudUpload sx={{ fontSize: 30 }} />
+                )}
+
+                <Typography fontSize={13.5} fontWeight={700}>
+                  {uploading
+                    ? "Uploading Resume..."
+                    : hasResume
+                      ? "Replace Resume"
+                      : "Upload Your Resume"}
+                </Typography>
+
+                <Typography fontSize={11.5} color="#64748B">
+                  PDF format · Maximum 2 MB
+                </Typography>
+
+                <input
+                  hidden
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  onChange={handleResumeUpload}
+                />
+              </Button>
+            </Grid>
+          </Grid>
+        </Paper>
+
+        {/* FOOTER */}
+
+        <Box textAlign="center" mt={3} mb={1}>
+          <Typography fontSize={11.5} color="#94A3B8">
+            Placement Hub · Student Profile Management
+          </Typography>
+        </Box>
+
+        {/* RESUME PREVIEW MODAL */}
+        <Dialog
+          open={Boolean(resumePreviewUrl)}
+          onClose={handleCloseResumePreview}
+          fullWidth
+          maxWidth="md"
+          PaperProps={{ sx: { borderRadius: 3 } }}
+        >
+          <DialogTitle
+            sx={{
+              px: 3,
+              py: 2,
+              borderBottom: "1px solid #E2E8F0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Typography fontSize={17} fontWeight={700} color="#0F172A">
+              Resume Preview
+            </Typography>
+            <IconButton size="small" onClick={handleCloseResumePreview}>
+              <Close fontSize="small" />
+            </IconButton>
+          </DialogTitle>
+
+          <DialogContent sx={{ p: 0, height: { xs: "65vh", md: "75vh" } }}>
+            {resumePreviewUrl && (
+              <Box
+                component="iframe"
+                src={resumePreviewUrl}
+                title="Student Resume Preview"
+                sx={{
+                  width: "100%",
+                  height: "100%",
+                  border: "none",
+                  display: "block",
+                }}
+              />
+            )}
+          </DialogContent>
+
+          <DialogActions
+            sx={{
+              px: 3,
+              py: 1.5,
+              borderTop: "1px solid #E2E8F0",
+              justifyContent: "space-between",
+            }}
+          >
             <Button
               variant="outlined"
               size="small"
-              startIcon={<Edit fontSize="small" />}
-              onClick={handleEdit}
-              sx={{
-                borderRadius: "8px",
-                px: 2,
-                py: 0.8,
-                borderColor: "#CBD5E1",
-                color: "#334155",
-                fontSize: 12.5,
-                fontWeight: 600,
-                textTransform: "none",
-                "&:hover": {
-                  borderColor: "#1E40AF",
-                  color: "#1E40AF",
-                  bgcolor: "#F8FAFF",
-                },
-              }}
+              onClick={handleCloseResumePreview}
+              sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
             >
-              Edit Profile
+              Close
             </Button>
-          ) : (
-            <Chip
-              size="small"
-              label="Editing Mode"
-              sx={{
-                bgcolor: "#FFF7ED",
-                color: "#C2410C",
-                fontWeight: 600,
-                borderRadius: "6px",
-              }}
-            />
-          )}
-        </Stack>
-
-        <Divider sx={{ mb: 2.5, borderColor: "#E5EAF2" }} />
-
-        <Box component="form" onSubmit={handleSubmit}>
-
-          {/* PERSONAL INFORMATION */}
-
-          <Box mb={2}>
-            <Typography
-              fontSize={12}
-              fontWeight={700}
-              color="#64748B"
-              letterSpacing={0.6}
-              mb={0.5}
-            >
-              PERSONAL INFORMATION
-            </Typography>
-
-            <Typography fontSize={12} color="#94A3B8">
-              Basic details used for student identification.
-            </Typography>
-          </Box>
-
-          <Grid container spacing={2}>
-            <FieldItem
-              icon={<Person />}
-              label="Full Name"
-              name="name"
-              value={profile.name}
-              editing={editing}
-              onChange={handleChange}
-            />
-
-            <FieldItem
-              icon={<Badge />}
-              label="Roll Number"
-              name="rollNumber"
-              value={profile.rollNumber}
-              editing={editing}
-              onChange={handleChange}
-              disabled
-            />
-
-            <FieldItem
-              icon={<Phone />}
-              label="Phone Number"
-              name="phone"
-              value={profile.phone}
-              editing={editing}
-              onChange={handleChange}
-              inputProps={{
-                maxLength: 10,
-                inputMode: "numeric",
-              }}
-            />
-
-            <FieldItem
-              icon={<Business />}
-              label="Department"
-              name="department"
-              value={profile.department}
-              options={departments}
-              editing={editing}
-              onChange={handleChange}
-            />
-          </Grid>
-
-          {/* ACADEMIC INFORMATION */}
-
-          <Box mt={3} mb={2}>
-            <Divider sx={{ mb: 2.5, borderColor: "#E5EAF2" }} />
-
-            <Typography
-              fontSize={12}
-              fontWeight={700}
-              color="#64748B"
-              letterSpacing={0.6}
-              mb={0.5}
-            >
-              ACADEMIC INFORMATION
-            </Typography>
-
-            <Typography fontSize={12} color="#94A3B8">
-              Academic qualifications and placement eligibility details.
-            </Typography>
-          </Box>
-
-          <Grid container spacing={2}>
-            <FieldItem
-              icon={<School />}
-              label="Degree"
-              name="degree"
-              value={profile.degree}
-              options={DEGREES}
-              editing={editing}
-              onChange={handleChange}
-            />
-
-            <FieldItem
-              icon={<School />}
-              label="Branch"
-              name="branch"
-              value={profile.branch}
-              options={branches}
-              editing={editing}
-              onChange={handleChange}
-            />
-
-            <FieldItem
-              icon={<CalendarMonth />}
-              label="Passing Year"
-              name="passingYear"
-              value={profile.passingYear}
-              type="number"
-              editing={editing}
-              onChange={handleChange}
-              disabled
-            />
-
-            <FieldItem
-              icon={<Percent />}
-              label="Current CGPA"
-              name="cgpa"
-              value={profile.cgpa}
-              type="number"
-              editing={editing}
-              onChange={handleChange}
-              inputProps={{
-                min: 0,
-                max: 10,
-                step: 0.01,
-              }}
-            />
-
-            <FieldItem
-              icon={<Percent />}
-              label="Overall Percentage"
-              name="percentage"
-              value={profile.percentage}
-              type="number"
-              editing={editing}
-              onChange={handleChange}
-              inputProps={{
-                min: 0,
-                max: 100,
-                step: 0.01,
-              }}
-            />
-
-            <FieldItem
-              icon={<School />}
-              label="10th Percentage"
-              name="tenthPercentage"
-              value={profile.tenthPercentage}
-              type="number"
-              editing={editing}
-              onChange={handleChange}
-              inputProps={{
-                min: 0,
-                max: 100,
-                step: 0.01,
-              }}
-            />
-
-            <FieldItem
-              icon={<School />}
-              label="12th Percentage"
-              name="twelfthPercentage"
-              value={profile.twelfthPercentage}
-              type="number"
-              editing={editing}
-              onChange={handleChange}
-              inputProps={{
-                min: 0,
-                max: 100,
-                step: 0.01,
-              }}
-            />
-
-            <FieldItem
-              icon={<AssignmentInd />}
-              label="Active Backlogs"
-              name="backlogs"
-              value={profile.backlogs}
-              type="number"
-              editing={editing}
-              onChange={handleChange}
-              inputProps={{
-                min: 0,
-                step: 1,
-              }}
-            />
-          </Grid>
-
-          {/* FORM ACTIONS */}
-
-          {editing && (
-            <Stack
-              direction={{ xs: "column-reverse", sm: "row" }}
-              justifyContent="flex-end"
-              spacing={1.5}
-              mt={3}
-              pt={2.5}
-              borderTop="1px solid #E5EAF2"
-            >
-              <Button
-                variant="outlined"
-                onClick={handleCancel}
-                disabled={saving}
-                sx={{
-                  borderRadius: "8px",
-                  borderColor: "#CBD5E1",
-                  color: "#475569",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  textTransform: "none",
-                  px: 2.5,
-                }}
-              >
-                Cancel
-              </Button>
-
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={saving}
-                startIcon={
-                  saving ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <Save fontSize="small" />
-                  )
-                }
-                sx={primaryButtonSx}
-              >
-                {saving ? "Saving Changes..." : "Save Changes"}
-              </Button>
-            </Stack>
-          )}
-        </Box>
-      </Paper>
-
-      {/* ================= RESUME MANAGEMENT ================= */}
-
-      <Paper elevation={0} sx={{ ...cardSx, mt: 2.5 }}>
-
-        <Box mb={2.5}>
-          <Typography sx={sectionTitleSx}>
-            Resume Management
-          </Typography>
-
-          <Typography fontSize={12.5} color="#64748B" mt={0.5}>
-            Maintain your latest resume for placement applications.
-          </Typography>
-        </Box>
-
-        <Divider sx={{ mb: 2.5, borderColor: "#E5EAF2" }} />
-
-        <Grid container spacing={2.5} alignItems="stretch">
-
-          {/* RESUME INFORMATION */}
-
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Box
-              sx={{
-                height: "100%",
-                p: 2,
-                borderRadius: "10px",
-                border: "1px solid #E5EAF2",
-                bgcolor: "#FAFBFD",
-              }}
-            >
-              <Stack
-                direction="row"
-                alignItems="center"
-                spacing={1.5}
-              >
-                <Box
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    flexShrink: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "10px",
-                    bgcolor: hasResume ? "#DCFCE7" : "#EFF4FF",
-                    color: hasResume ? "#15803D" : "#1E40AF",
-                  }}
-                >
-                  <Description />
-                </Box>
-
-                <Box flex={1} minWidth={0}>
-                  <Typography
-                    fontSize={14}
-                    fontWeight={700}
-                    color="#172033"
-                  >
-                    {hasResume ? "Resume Uploaded" : "No Resume Uploaded"}
-                  </Typography>
-
-                  <Typography fontSize={12} color="#64748B" mt={0.3}>
-                    {hasResume
-                      ? "Your resume is available for placement applications."
-                      : "Upload your resume to get started with placement applications."}
-                  </Typography>
-                </Box>
-
-                <Chip
-                  size="small"
-                  label={hasResume ? "Available" : "Required"}
-                  sx={{
-                    bgcolor: hasResume ? "#DCFCE7" : "#FFF7ED",
-                    color: hasResume ? "#15803D" : "#C2410C",
-                    fontSize: 10.5,
-                    fontWeight: 700,
-                    borderRadius: "6px",
-                  }}
-                />
-              </Stack>
-
-              {hasResume && (
-                <Stack
-                  direction={{ xs: "column", sm: "row" }}
-                  spacing={1}
-                  mt={2.5}
-                >
-                  <Button
-                    fullWidth
-                    size="small"
-                    variant="outlined"
-                    disabled={resumeLoading}
-                    startIcon={
-                      resumeLoading ? (
-                        <CircularProgress size={14} color="inherit" />
-                      ) : (
-                        <Visibility fontSize="small" />
-                      )
-                    }
-                    onClick={handleViewResume}
-                    sx={{
-                      borderRadius: "8px",
-                      textTransform: "none",
-                      fontWeight: 600,
-                      borderColor: "#CBD5E1",
-                      color: "#334155",
-                    }}
-                  >
-                    {resumeLoading ? "Loading..." : "View Resume"}
-                  </Button>
-
-                  <Button
-                    fullWidth
-                    size="small"
-                    variant="contained"
-                    startIcon={<Download fontSize="small" />}
-                    onClick={() =>
-                      openResume("me", {
-                        download: true,
-                        fileName: `${profile.name || "resume"}_${
-                          profile.rollNumber || ""
-                        }.pdf`,
-                      }).catch((err) =>
-                        toast.error(
-                          err.message || "Unable to download resume."
-                        )
-                      )
-                    }
-                    sx={primaryButtonSx}
-                  >
-                    Download Resume
-                  </Button>
-                </Stack>
-              )}
-            </Box>
-          </Grid>
-
-          {/* UPLOAD AREA */}
-
-          <Grid size={{ xs: 12, md: 5 }}>
             <Button
-              component="label"
-              fullWidth
-              disabled={uploading}
-              sx={{
-                height: "100%",
-                minHeight: 125,
-                p: 2,
-                border: "1.5px dashed #A5BDEB",
-                borderRadius: "10px",
-                bgcolor: "#F8FAFF",
-                display: "flex",
-                flexDirection: "column",
-                gap: 0.8,
-                color: "#1E40AF",
-                textTransform: "none",
-                "&:hover": {
-                  bgcolor: "#EFF4FF",
-                  borderColor: "#1E40AF",
-                },
-              }}
+              variant="contained"
+              size="small"
+              startIcon={<Download fontSize="small" />}
+              onClick={() =>
+                openResume("me", {
+                  download: true,
+                  fileName: `${profile.name || "resume"}_${profile.rollNumber || ""
+                    }.pdf`,
+                }).catch((err) =>
+                  toast.error(err.message || "Unable to download resume.")
+                )
+              }
+              sx={primaryButtonSx}
             >
-              {uploading ? (
-                <CircularProgress size={25} color="inherit" />
-              ) : (
-                <CloudUpload sx={{ fontSize: 30 }} />
-              )}
-
-              <Typography fontSize={13.5} fontWeight={700}>
-                {uploading
-                  ? "Uploading Resume..."
-                  : hasResume
-                    ? "Replace Resume"
-                    : "Upload Your Resume"}
-              </Typography>
-
-              <Typography fontSize={11.5} color="#64748B">
-                PDF format · Maximum 2 MB
-              </Typography>
-
-              <input
-                hidden
-                type="file"
-                accept=".pdf,application/pdf"
-                onChange={handleResumeUpload}
-              />
+              Download PDF
             </Button>
-          </Grid>
-        </Grid>
-      </Paper>
+          </DialogActions>
+        </Dialog>
 
-      {/* FOOTER */}
-
-      <Box textAlign="center" mt={3} mb={1}>
-        <Typography fontSize={11.5} color="#94A3B8">
-          Placement Hub · Student Profile Management
-        </Typography>
       </Box>
-
-      {/* RESUME PREVIEW MODAL */}
-      <Dialog
-        open={Boolean(resumePreviewUrl)}
-        onClose={handleCloseResumePreview}
-        fullWidth
-        maxWidth="md"
-        PaperProps={{ sx: { borderRadius: 3 } }}
-      >
-        <DialogTitle
-          sx={{
-            px: 3,
-            py: 2,
-            borderBottom: "1px solid #E2E8F0",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Typography fontSize={17} fontWeight={700} color="#0F172A">
-            Resume Preview
-          </Typography>
-          <IconButton size="small" onClick={handleCloseResumePreview}>
-            <Close fontSize="small" />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent sx={{ p: 0, height: { xs: "65vh", md: "75vh" } }}>
-          {resumePreviewUrl && (
-            <Box
-              component="iframe"
-              src={resumePreviewUrl}
-              title="Student Resume Preview"
-              sx={{
-                width: "100%",
-                height: "100%",
-                border: "none",
-                display: "block",
-              }}
-            />
-          )}
-        </DialogContent>
-
-        <DialogActions
-          sx={{
-            px: 3,
-            py: 1.5,
-            borderTop: "1px solid #E2E8F0",
-            justifyContent: "space-between",
-          }}
-        >
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={handleCloseResumePreview}
-            sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
-          >
-            Close
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<Download fontSize="small" />}
-            onClick={() =>
-              openResume("me", {
-                download: true,
-                fileName: `${profile.name || "resume"}_${
-                  profile.rollNumber || ""
-                }.pdf`,
-              }).catch((err) =>
-                toast.error(err.message || "Unable to download resume.")
-              )
-            }
-            sx={primaryButtonSx}
-          >
-            Download PDF
-          </Button>
-        </DialogActions>
-      </Dialog>
-
     </Box>
-  </Box>
   );
 };
 

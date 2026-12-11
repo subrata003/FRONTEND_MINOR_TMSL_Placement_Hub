@@ -13,6 +13,8 @@ import {
   Divider,
   CircularProgress,
   Alert,
+  Grid,
+  Chip,
 } from "@mui/material";
 
 import {
@@ -21,6 +23,7 @@ import {
   DoneAll,
   Refresh,
   MarkEmailRead,
+  AccessTimeRounded,
 } from "@mui/icons-material";
 
 import api from "../../api/api";
@@ -102,203 +105,394 @@ const Notifications = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    
+<Box sx={{ p: { xs: 2, sm: 2.5, md: 3 } }}>
 
-      {/* Header */}
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={2}
-        mb={3}
+  {/* PAGE HEADER */}
+  <Stack
+    direction={{ xs: "column", sm: "row" }}
+    justifyContent="space-between"
+    alignItems={{ xs: "flex-start", sm: "center" }}
+    spacing={2}
+    mb={3}
+  >
+    <Stack direction="row" spacing={1.5} alignItems="center">
+      <Box
+        sx={{
+          width: 46,
+          height: 46,
+          borderRadius: "12px",
+          bgcolor: "#EFF6FF",
+          border: "1px solid #DBEAFE",
+          color: "#2563EB",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
-        <Box>
-          <Typography variant="h5" fontWeight={700}>
-            Notifications
-          </Typography>
+        <NotificationsActive sx={{ fontSize: 23 }} />
+      </Box>
 
-          <Typography color="text.secondary" variant="body2">
-            Stay updated with your latest activities
-          </Typography>
+      <Box>
+        <Typography
+          sx={{
+            fontSize: { xs: 20, sm: 23 },
+            fontWeight: 750,
+            color: "#0F172A",
+            letterSpacing: "-0.5px",
+          }}
+        >
+          Notifications
+        </Typography>
+
+        <Typography sx={{ fontSize: 12.5, color: "#64748B", mt: 0.3 }}>
+          Stay informed about your placement activities.
+        </Typography>
+      </Box>
+    </Stack>
+
+    <Button
+      variant="contained"
+      startIcon={<DoneAll />}
+      onClick={handleReadAll}
+      disabled={unread === 0}
+      sx={{
+        borderRadius: 2,
+        px: 2.2,
+        py: 1,
+        bgcolor: "#2563EB",
+        boxShadow: "none",
+        fontSize: 12.5,
+        fontWeight: 650,
+        textTransform: "none",
+        "&:hover": {
+          bgcolor: "#1D4ED8",
+          boxShadow: "none",
+        },
+      }}
+    >
+      Mark All as Read
+    </Button>
+  </Stack>
+
+  {/* NOTIFICATION SUMMARY */}
+  <Paper
+    elevation={0}
+    sx={{
+      margin:"10px 0px",
+      p: { xs: 2, sm: 2.5 },
+      mb: 3,
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      bgcolor: "#FFFFFF",
+    }}
+  >
+    <Grid container spacing={2} alignItems="center">
+
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <Stack direction="row" spacing={1.8} alignItems="center">
+          <Box
+            sx={{
+              width: 46,
+              height: 46,
+              borderRadius: 2.5,
+              bgcolor: "#EFF6FF",
+              color: "#2563EB",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <NotificationsActive />
+          </Box>
+
+          <Box >
+            <Typography
+              sx={{ fontSize: 13, color: "#64748B", fontWeight: 600 }}
+            >
+              Notification Overview
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: 21,
+                fontWeight: 750,
+                color: "#0F172A",
+                mt: 0.2,
+              }}
+            >
+              {notifications.length} Notifications
+            </Typography>
+          </Box>
+        </Stack>
+      </Grid>
+
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <Stack
+          direction="row"
+          justifyContent={{ xs: "flex-start", sm: "flex-end" }}
+          alignItems="center"
+          spacing={1.5}
+          sx={{
+            borderTop: { xs: "1px solid #E2E8F0", sm: "none" },
+            pt: { xs: 1.8, sm: 0 },
+          }}
+        >
+          <Box
+            sx={{
+              px: 2,
+              py: 1,
+              borderRadius: 2,
+              bgcolor: "#FFF1F2",
+              border: "1px solid #FFE4E6",
+            }}
+          >
+            <Typography
+              sx={{ fontSize: 20, fontWeight: 750, color: "#E11D48" }}
+            >
+              {unread}
+            </Typography>
+            <Typography sx={{ fontSize: 10.5, color: "#9F1239" }}>
+              Unread
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              px: 2,
+              py: 1,
+              borderRadius: 2,
+              bgcolor: "#F0FDF4",
+              border: "1px solid #DCFCE7",
+            }}
+          >
+            <Typography
+              sx={{ fontSize: 20, fontWeight: 750, color: "#15803D" }}
+            >
+              {notifications.length - unread}
+            </Typography>
+            <Typography sx={{ fontSize: 10.5, color: "#166534" }}>
+              Read
+            </Typography>
+          </Box>
+        </Stack>
+      </Grid>
+    </Grid>
+  </Paper>
+
+  {/* ERROR */}
+  {error && (
+    <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
+      {error}
+    </Alert>
+  )}
+
+  {/* NOTIFICATION LIST */}
+  <Paper
+    elevation={0}
+    sx={{
+      borderRadius: 3,
+      border: "1px solid #E2E8F0",
+      overflow: "hidden",
+      bgcolor: "#FFFFFF",
+    }}
+  >
+    {/* LIST HEADER */}
+    <Box
+      sx={{
+        px: 2.5,
+        py: 2,
+        borderBottom: "1px solid #E2E8F0",
+      }}
+    >
+      <Typography
+        sx={{ fontSize: 14, fontWeight: 700, color: "#1E293B" }}
+      >
+        Recent Activity
+      </Typography>
+      <Typography sx={{ fontSize: 11.5, color: "#94A3B8", mt: 0.3 }}>
+        Your latest updates and announcements
+      </Typography>
+    </Box>
+
+    {loading ? (
+      <Box sx={{ py: 7, textAlign: "center" }}>
+        <CircularProgress size={30} />
+        <Typography sx={{ mt: 2, fontSize: 13, color: "#64748B" }}>
+          Loading notifications...
+        </Typography>
+      </Box>
+    ) : notifications.length === 0 ? (
+      <Box sx={{ py: 8, px: 2, textAlign: "center" }}>
+        <Box
+          sx={{
+            width: 65,
+            height: 65,
+            borderRadius: "50%",
+            bgcolor: "#F1F5F9",
+            color: "#94A3B8",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            mx: "auto",
+            mb: 2,
+          }}
+        >
+          <NotificationsNone sx={{ fontSize: 32 }} />
         </Box>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Typography
+          sx={{ fontSize: 16, fontWeight: 700, color: "#334155" }}
+        >
+          You're all caught up!
+        </Typography>
 
-          <Badge badgeContent={unread} color="error">
-            <NotificationsActive color="primary" />
-          </Badge>
-
-          <Button
-            variant="outlined"
-            startIcon={<Refresh />}
-            onClick={() => fetchNotifications(true)}
+        <Typography sx={{ fontSize: 12.5, color: "#94A3B8", mt: 0.7 }}>
+          There are no notifications to display right now.
+        </Typography>
+      </Box>
+    ) : (
+      notifications.map((item, index) => (
+        <React.Fragment key={item._id || item.id || index}>
+          <Box
+            sx={{
+              px: { xs: 2, sm: 2.5 },
+              py: 2.2,
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 1.8,
+              bgcolor: item.read ? "#FFFFFF" : "#F8FBFF",
+              transition: "background-color 0.2s ease",
+              "&:hover": {
+                bgcolor: "#F1F7FF",
+              },
+            }}
           >
-            Refresh
-          </Button>
+            {/* ICON */}
+            <Box
+              sx={{
+                width: 42,
+                height: 42,
+                flexShrink: 0,
+                borderRadius: 2,
+                bgcolor: item.read ? "#F1F5F9" : "#EFF6FF",
+                color: item.read ? "#64748B" : "#2563EB",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {item.read ? (
+                <MarkEmailRead fontSize="small" />
+              ) : (
+                <NotificationsActive fontSize="small" />
+              )}
+            </Box>
 
-          <Button
-            variant="contained"
-            startIcon={<DoneAll />}
-            onClick={handleReadAll}
-            disabled={unread === 0}
-          >
-            Read All
-          </Button>
-
-        </Stack>
-      </Stack>
-
-      {/* Unread Count */}
-      <Paper
-        elevation={0}
-        sx={{
-          p: 2,
-          mb: 3,
-          borderRadius: 2,
-          bgcolor: "#eaf4ff",
-          border: "1px solid #cce5ff",
-        }}
-      >
-        <Stack direction="row" alignItems="center" spacing={2}>
-          <Avatar sx={{ bgcolor: "#0796f5" }}>
-            <NotificationsActive />
-          </Avatar>
-
-          <Box>
-            <Typography fontWeight={700}>
-              {unread} Unread Notifications
-            </Typography>
-
-            <Typography variant="body2" color="text.secondary">
-              You have {notifications.length} recent notifications
-            </Typography>
-          </Box>
-        </Stack>
-      </Paper>
-
-      {/* Error */}
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-
-      {/* Notification List */}
-      <Paper
-        elevation={0}
-        sx={{
-          border: "1px solid #e0e0e0",
-          borderRadius: 2,
-          overflow: "hidden",
-        }}
-      >
-        {loading ? (
-          <Box sx={{ p: 5, textAlign: "center" }}>
-            <CircularProgress />
-            <Typography mt={2} color="text.secondary">
-              Loading notifications...
-            </Typography>
-          </Box>
-        ) : notifications.length === 0 ? (
-          <Box sx={{ p: 6, textAlign: "center" }}>
-            <NotificationsNone
-              sx={{ fontSize: 55, color: "text.secondary" }}
-            />
-
-            <Typography variant="h6" mt={1}>
-              No Notifications
-            </Typography>
-
-            <Typography color="text.secondary">
-              You don't have any notifications yet.
-            </Typography>
-          </Box>
-        ) : (
-          notifications.map((item, index) => (
-            <React.Fragment key={item._id || item.id || index}>
-
-              <Box
-                sx={{
-                  p: 2.5,
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 2,
-                  bgcolor: item.read ? "#fff" : "#f0f7ff",
-                  transition: "0.2s",
-                  "&:hover": {
-                    bgcolor: "#f5f9ff",
-                  },
-                }}
+            {/* CONTENT */}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="flex-start"
+                spacing={1}
               >
-                <Avatar
+                <Typography
                   sx={{
-                    bgcolor: item.read ? "#e0e0e0" : "#0796f5",
-                    color: item.read ? "#555" : "#fff",
+                    fontSize: 13.5,
+                    fontWeight: 700,
+                    color: "#1E293B",
+                    overflowWrap: "anywhere",
                   }}
                 >
-                  {item.read ? (
-                    <MarkEmailRead />
-                  ) : (
-                    <NotificationsActive />
-                  )}
-                </Avatar>
+                  {item.title || item.type || "Notification"}
+                </Typography>
 
-                <Box sx={{ flex: 1, minWidth: 0 }}>
+                {!item.read && (
+                  <Chip
+                    label="New"
+                    size="small"
+                    sx={{
+                      height: 21,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      bgcolor: "#EFF6FF",
+                      color: "#2563EB",
+                      borderRadius: 1,
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
+              </Stack>
 
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    gap={1}
-                  >
-                    <Typography fontWeight={700}>
-                      {item.title || item.type || "Notification"}
+              <Typography
+                sx={{
+                  fontSize: 12.5,
+                  color: "#64748B",
+                  mt: 0.7,
+                  lineHeight: 1.7,
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {item.message || item.body || "New notification"}
+              </Typography>
+
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={0.7}
+                mt={1.2}
+              >
+                <AccessTimeRounded
+                  sx={{ fontSize: 13, color: "#94A3B8" }}
+                />
+
+                <Typography
+                  sx={{ fontSize: 11, color: "#94A3B8" }}
+                >
+                  {formatDate(item.createdAt)}
+                </Typography>
+
+                {item.read && (
+                  <>
+                    <Typography sx={{ color: "#CBD5E1", fontSize: 11 }}>
+                      •
                     </Typography>
+                    <Typography sx={{ fontSize: 11, color: "#16A34A" }}>
+                      Read
+                    </Typography>
+                  </>
+                )}
+              </Stack>
+            </Box>
+          </Box>
 
-                    {!item.read && (
-                      <Badge color="error" variant="dot" />
-                    )}
-                  </Stack>
+          {index !== notifications.length - 1 && (
+            <Divider sx={{ borderColor: "#F1F5F9" }} />
+          )}
+        </React.Fragment>
+      ))
+    )}
+  </Paper>
 
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mt: 0.5, whiteSpace: "pre-wrap" }}
-                  >
-                    {item.message || item.body || "New notification"}
-                  </Typography>
+  {/* FOOTER */}
+  <Stack
+    direction="row"
+    justifyContent="center"
+    alignItems="center"
+    spacing={0.7}
+    mt={2.5}
+  >
+    <AccessTimeRounded sx={{ fontSize: 13, color: "#94A3B8" }} />
 
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    display="block"
-                    mt={1}
-                  >
-                    {formatDate(item.createdAt)}
-                  </Typography>
+    <Typography sx={{ fontSize: 11, color: "#94A3B8" }}>
+      Notifications automatically refresh every 10 seconds.
+    </Typography>
+  </Stack>
 
-                </Box>
-              </Box>
+</Box>
 
-              {index !== notifications.length - 1 && <Divider />}
-
-            </React.Fragment>
-          ))
-        )}
-      </Paper>
-
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        display="block"
-        textAlign="center"
-        mt={2}
-      >
-        Notifications automatically refresh every 10 seconds.
-      </Typography>
-
-    </Box>
   );
 };
 

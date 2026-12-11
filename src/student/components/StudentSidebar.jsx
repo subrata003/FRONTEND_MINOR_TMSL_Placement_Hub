@@ -93,11 +93,11 @@ const StudentLayout = () => {
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        background: "#001f6d",
+        background: "#252525",
         color: "#ffffff",
       }}
     >
-      {/* ================= PLACEMENT HUB LOGO ================= */}
+      {/* PLACEMENT HUB HEADER */}
       <Box
         sx={{
           height: 88,
@@ -105,42 +105,31 @@ const StudentLayout = () => {
           display: "flex",
           alignItems: "center",
           px: 2.5,
-          background: "#102d78",
+          background: "#252525",
           color: "#ffffff",
           position: "relative",
           overflow: "hidden",
           isolation: "isolate",
+          borderBottom: "1px solid rgba(255,255,255,0.08)",
         }}
       >
         <Box
           sx={{
             position: "absolute",
-            right: -37,
-            top: -40,
+            right: -35,
+            top: -45,
             width: 100,
-            height: 190,
+            height: 180,
             borderRadius: "50%",
-            background: "#93c5fd",
-            opacity: 0.15,
+            background: "#16A34A",
+            opacity: 0.12,
             transform: "rotate(-15deg)",
             zIndex: -1,
           }}
         />
-        <Box
-          sx={{
-            position: "absolute",
-            right: -20,
-            top: -30,
-            width: 75,
-            height: 140,
-            borderRadius: "50%",
-            background: "#ffffff",
-            opacity: 0.08,
-            transform: "rotate(-15deg)",
-            zIndex: -1,
-          }}
-        />
-        <School sx={{ fontSize: 30, mr: 1.5, color: "#ffffff" }} />
+
+        <School sx={{ fontSize: 30, mr: 1.5, color: "#4ADE80" }} />
+
         <Box>
           <Typography
             variant="h6"
@@ -155,13 +144,14 @@ const StudentLayout = () => {
           >
             Placement Hub
           </Typography>
-          <Typography variant="caption" sx={{ color: "#b8c8ed" }}>
+
+          <Typography variant="caption" sx={{ color: "#A3A3A3" }}>
             Student Portal
           </Typography>
         </Box>
       </Box>
 
-      {/* ================= MENU ================= */}
+      {/* MENU */}
       <List sx={{ px: 1.5, py: 2, flexGrow: 1, overflowY: "auto" }}>
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
@@ -175,28 +165,41 @@ const StudentLayout = () => {
                 borderRadius: 2,
                 mb: 0.8,
                 py: 1.2,
-                color: "#b8c8ed",
+                color: "#BDBDBD",
+                transition: "all 0.2s ease",
+
                 "&.Mui-selected": {
-                  background: "#25468f",
-                  color: "#ffffff",
+                  background: "rgba(22, 163, 74, 0.16)",
+                  color: "#4ADE80",
+                  borderLeft: "3px solid #16A34A",
+                  "& .MuiListItemIcon-root": {
+                    color: "#4ADE80",
+                  },
                 },
+
                 "&.Mui-selected:hover": {
-                  background: "#25468f",
+                  background: "rgba(22, 163, 74, 0.22)",
                 },
+
                 "&:hover": {
-                  background: "#1b3b83",
+                  background: "rgba(255,255,255,0.07)",
                   color: "#ffffff",
+                  "& .MuiListItemIcon-root": {
+                    color: "#ffffff",
+                  },
                 },
               }}
             >
               <ListItemIcon
                 sx={{
                   minWidth: 40,
-                  color: isActive ? "#ffffff" : "#b8c8ed",
+                  color: isActive ? "#4ADE80" : "#A3A3A3",
+                  transition: "color 0.2s ease",
                 }}
               >
                 {item.icon}
               </ListItemIcon>
+
               <ListItemText
                 primary={item.title}
                 slotProps={{
@@ -211,20 +214,28 @@ const StudentLayout = () => {
         })}
       </List>
 
-      {/* ================= USER & LOGOUT ================= */}
-      <Box sx={{ p: 2, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.5 }}>
+      {/* USER PROFILE & LOGOUT */}
+      <Box
+        sx={{
+          p: 2,
+          borderTop: "1px solid rgba(255,255,255,0.10)",
+          background: "#202020",
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
           <Avatar
             sx={{
-              width: 34,
-              height: 34,
-              bgcolor: "#2563eb",
+              width: 36,
+              height: 36,
+              bgcolor: "#166534",
+              color: "#DCFCE7",
               fontSize: 14,
               fontWeight: 700,
             }}
           >
             {displayInitial}
           </Avatar>
+
           <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="body2"
@@ -234,12 +245,13 @@ const StudentLayout = () => {
             >
               {displayName}
             </Typography>
+
             {loggedUser.email && (
               <Typography
                 variant="caption"
                 noWrap
                 display="block"
-                sx={{ color: "#b8c8ed" }}
+                sx={{ color: "#A3A3A3", fontSize: 11 }}
               >
                 {loggedUser.email}
               </Typography>
@@ -253,13 +265,18 @@ const StudentLayout = () => {
           startIcon={<Logout />}
           onClick={logout}
           sx={{
-            color: "#ffffff",
-            borderColor: "#8da5d8",
+            color: "#D4D4D4",
+            borderColor: "#525252",
             textTransform: "none",
             borderRadius: 2,
+            py: 1,
+            fontWeight: 600,
+            transition: "all 0.2s ease",
+
             "&:hover": {
-              background: "#dc2626",
-              borderColor: "#dc2626",
+              background: "#DC2626",
+              borderColor: "#DC2626",
+              color: "#ffffff",
             },
           }}
         >
@@ -270,18 +287,28 @@ const StudentLayout = () => {
   );
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f8fafc" }}>
-      {/* Mobile Top Bar */}
+
+
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100vh",
+        bgcolor: "#F7F7F5",
+      }}
+    >
+      {/* MOBILE TOP BAR */}
       <AppBar
         position="fixed"
         elevation={0}
         sx={{
           display: { xs: "flex", md: "none" },
-          bgcolor: "#001f6d",
-          borderBottom: "1px solid rgba(255,255,255,0.12)",
+          bgcolor: "#252525",
+          color: "#FFFFFF",
+          borderBottom: "1px solid #3A3A3A",
+          zIndex: (theme) => theme.zIndex.drawer + 1,
         }}
       >
-        <Toolbar>
+        <Toolbar sx={{ minHeight: "64px !important" }}>
           <IconButton
             color="inherit"
             edge="start"
@@ -291,17 +318,29 @@ const StudentLayout = () => {
           >
             <MenuIcon />
           </IconButton>
-          <School sx={{ mr: 1, fontSize: 22 }} />
-          <Typography variant="subtitle1" fontWeight={700} noWrap>
+
+          <School sx={{ mr: 1.2, fontSize: 23, color: "#D4D4D4" }} />
+
+          <Typography
+            sx={{
+              fontSize: 15,
+              fontWeight: 700,
+              letterSpacing: "-0.3px",
+            }}
+            noWrap
+          >
             TMSL Placement Hub
           </Typography>
         </Toolbar>
       </AppBar>
 
-      {/* Sidebar Drawers */}
+      {/* SIDEBAR */}
       <Box
         component="nav"
-        sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}
+        sx={{
+          width: { md: drawerWidth },
+          flexShrink: { md: 0 },
+        }}
       >
         <Drawer
           variant="temporary"
@@ -313,6 +352,8 @@ const StudentLayout = () => {
             "& .MuiDrawer-paper": {
               width: drawerWidth,
               boxSizing: "border-box",
+              bgcolor: "#252525",
+              color: "#FFFFFF",
               borderRight: "none",
             },
           }}
@@ -328,7 +369,10 @@ const StudentLayout = () => {
             "& .MuiDrawer-paper": {
               width: drawerWidth,
               boxSizing: "border-box",
+              bgcolor: "#252525",
+              color: "#FFFFFF",
               borderRight: "none",
+              boxShadow: "2px 0 12px rgba(0,0,0,0.06)",
             },
           }}
         >
@@ -336,20 +380,30 @@ const StudentLayout = () => {
         </Drawer>
       </Box>
 
-      {/* Main Content */}
+      {/* MAIN CONTENT */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           minWidth: 0,
-          pt: { xs: 8, md: 0 },
+          minHeight: "100vh",
+          pt: { xs: "64px", md: 0 },
+          bgcolor: "#F7F7F5",
         }}
       >
-        <Box sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
+        <Box
+          sx={{
+            p: { xs: 2, sm: 2.5, md: 3, lg: 3.5 },
+            maxWidth: 1800,
+            mx: "auto",
+          }}
+        >
           <Outlet />
         </Box>
       </Box>
     </Box>
+
+
   );
 };
 

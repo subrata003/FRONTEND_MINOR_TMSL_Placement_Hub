@@ -117,22 +117,7 @@ const Results = () => {
             </Typography>
           </Box>
 
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<Refresh fontSize="small" />}
-            onClick={fetchResults}
-            sx={{
-              textTransform: "none",
-              fontWeight: 600,
-              borderRadius: 2,
-              borderColor: "#CBD5E1",
-              color: "#1E293B",
-              bgcolor: "#FFFFFF",
-            }}
-          >
-            Refresh
-          </Button>
+         
         </Stack>
 
         {error && (
