@@ -35,9 +35,11 @@ import {
   CancelOutlined,
   ChevronRight,
   Event,
+  EventNote,
   LocationOn,
   Search,
   Videocam,
+  Work,
 } from "@mui/icons-material";
 
 const Interview = () => {
@@ -69,7 +71,7 @@ const Interview = () => {
       if (!silent) {
         setError(
           err.response?.data?.message ||
-            "Failed to fetch interviews. Please try again."
+          "Failed to fetch interviews. Please try again."
         );
       }
     } finally {
@@ -275,16 +277,95 @@ const Interview = () => {
     >
       <Box sx={{ maxWidth: 1200, mx: "auto" }}>
         {/* HEADER */}
-        <Box mb={3}>
-          <Typography fontSize={{ xs: 22, md: 25 }} fontWeight={700} color="#0F172A">
-            Interview Schedule
-          </Typography>
-          <Typography fontSize={13.5} color="#64748B" mt={0.4}>
-            {activeGroup
-              ? `Viewing all scheduled and cancelled rounds for ${activeGroup.companyName} — ${activeGroup.jobTitle}.`
-              : "Select a job to view all interview rounds and candidates for that company."}
-          </Typography>
-        </Box>
+        <Paper
+          elevation={0}
+          sx={{
+            mb: 3,
+            p: { xs: 2, sm: 2.5 },
+            borderRadius: 3,
+            border: "1px solid #E2E8F0",
+            bgcolor: "#FFFFFF",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={2}
+          >
+            {/* ICON */}
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                flexShrink: 0,
+                borderRadius: "12px",
+                bgcolor: "#EFF6FF",
+                border: "1px solid #DBEAFE",
+                color: "#2563EB",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <EventNote sx={{ fontSize: 24 }} />
+            </Box>
+
+            {/* TEXT */}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography
+                sx={{
+                  fontSize: { xs: 20, md: 23 },
+                  fontWeight: 750,
+                  color: "#0F172A",
+                  letterSpacing: "-0.5px",
+                  lineHeight: 1.25,
+                }}
+              >
+                Interview Schedule
+              </Typography>
+
+              <Typography sx={{ fontSize: 13, color: "#64748B", mt: 0.4 }}>
+                {activeGroup
+                  ? "All scheduled and cancelled rounds for this drive."
+                  : "Select a job to view interview rounds and candidates."}
+              </Typography>
+
+              {/* SELECTED COMPANY + JOB */}
+              {activeGroup && (
+                <Stack direction="row" spacing={1} mt={1.3} flexWrap="wrap" useFlexGap>
+                  <Chip
+                    icon={<Business sx={{ fontSize: 15 }} />}
+                    label={activeGroup.companyName}
+                    size="small"
+                    sx={{
+                      height: 26,
+                      fontSize: 12,
+                      fontWeight: 650,
+                      bgcolor: "#F1F5F9",
+                      color: "#334155",
+                      borderRadius: 1.5,
+                      "& .MuiChip-icon": { color: "#64748B" },
+                    }}
+                  />
+                  <Chip
+                    icon={<Work sx={{ fontSize: 15 }} />}
+                    label={activeGroup.jobTitle}
+                    size="small"
+                    sx={{
+                      height: 26,
+                      fontSize: 12,
+                      fontWeight: 650,
+                      bgcolor: "#EFF6FF",
+                      color: "#1D4ED8",
+                      borderRadius: 1.5,
+                      "& .MuiChip-icon": { color: "#2563EB" },
+                    }}
+                  />
+                </Stack>
+              )}
+            </Box>
+          </Stack>
+        </Paper>
 
         {error && (
           <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }} onClose={() => setError("")}>

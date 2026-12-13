@@ -227,6 +227,20 @@ const Profile = () => {
       setResumeLoading(false);
     }
   };
+  const cgpaToPercentage = (cgpa) => {
+    const c = parseFloat(cgpa);
+    if (isNaN(c) || c <= 0) return '';
+    return Math.min(100, Math.max(0, (c - 0.75) * 10)).toFixed(2);
+  };
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setProfile((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'cgpa' && { percentage: cgpaToPercentage(value) }),
+    }));
+  };
 
   const handleCloseResumePreview = () => {
     if (resumePreviewUrl) {
@@ -282,10 +296,10 @@ const Profile = () => {
     return () => clearTimeout(timer);
   }, [fetchProfile]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setProfile((prev) => ({ ...prev, [name]: value }));
-  };
+  // const handleChange = (e) => {
+  //   const { name, value } = e.target;
+  //   setProfile((prev) => ({ ...prev, [name]: value }));
+  // };
 
   const handleEdit = () => {
     setOriginalProfile({ ...profile });
@@ -671,410 +685,407 @@ const Profile = () => {
 
         {/* ================= PERSONAL & ACADEMIC DETAILS ================= */}
 
-        
-<Paper
-  elevation={0}
-  sx={{
-    mt: 2.5,
-    p: { xs: 2, sm: 3 },
-    borderRadius: 3,
-    bgcolor: "#FFFFFF",
-    border: "1px solid #E2E8F0",
-    boxShadow: "0 2px 12px rgba(15,23,42,0.035)",
-  }}
->
-  {/* HEADER */}
-  <Stack
-    direction={{ xs: "column", sm: "row" }}
-    justifyContent="space-between"
-    alignItems={{ xs: "flex-start", sm: "center" }}
-    spacing={2}
-    mb={3}
-  >
-    
-<Box sx={{padding:"10px"}}>
-  <Stack direction="row" alignItems="center" spacing={1.9}>
-    <Box
-      sx={{
-        width: 42,
-        height: 42,
-        borderRadius: "12px",
-        bgcolor: "#EFF6FF",
-        border: "1px solid #DBEAFE",
-        color: "#2563EB",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <PersonOutlineRounded sx={{ fontSize: 22 }} />
-    </Box>
 
-    <Box>
-      <Typography
-        sx={{
-          fontSize: { xs: 16, sm: 18 },
-          fontWeight: 750,
-          color: "#0F172A",
-          letterSpacing: "-0.45px",
-          lineHeight: 1.4,
-        }}
-      >
-        Personal & Academic Details
-      </Typography>
-
-      <Typography
-        sx={{
-          fontSize: 12,
-          color: "#64748B",
-          mt: 0.3,
-          lineHeight: 1.5,
-        }}
-      >
-        Your personal profile and academic information
-      </Typography>
-    </Box>
-  </Stack>
-</Box>
-
-
-    {!editing ? (
-      <Button
-        variant="outlined"
-        size="medium"
-        startIcon={<EditOutlined fontSize="small" />}
-        onClick={handleEdit}
-        sx={{
-          borderRadius: 2,
-       borderColor: "#CBD5E1",
-          color: "#334155",
-          fontSize: 12.5,
-          fontWeight: 650,
-          textTransform: "none",
-          "&:hover": {
-            borderColor: "#2563EB",
-            color: "#2563EB",
-            bgcolor: "#EFF6FF",
-          },
-        }}
-      >
-        Edit Profile
-      </Button>
-    ) : (
-      <Chip
-        icon={<EditOutlined sx={{ fontSize: 15 }} />}
-        label="Editing Mode"
-        size="small"
-        sx={{
-          bgcolor: "#FFF7ED",
-          color: "#C2410C",
-          fontWeight: 650,
-          borderRadius: 1.5,
-          height: 29,
-          "& .MuiChip-icon": { color: "#C2410C" },
-        }}
-      />
-    )}
-  </Stack>
-
-  <Divider sx={{ borderColor: "#E8EDF4", mb: 3 }} />
-
-  <Box component="form" onSubmit={handleSubmit}>
-
-    {/* PERSONAL INFORMATION */}
-    <Box mb={2.5}>
-      <Stack direction="row" alignItems="center" spacing={1}>
-        <Box
+        <Paper
+          elevation={0}
           sx={{
-            width: 4,
-            height: 19,
-            borderRadius: 2,
-            bgcolor: "#2563EB",
-          }}
-        />
-        <Typography
-          sx={{
-            fontSize: 12,
-            fontWeight: 750,
-            color: "#334155",
-            letterSpacing: 0.7,
+            mt: 2.5,
+            p: { xs: 2, sm: 3 },
+            borderRadius: 3,
+            bgcolor: "#FFFFFF",
+            border: "1px solid #E2E8F0",
+            boxShadow: "0 2px 12px rgba(15,23,42,0.035)",
           }}
         >
-          PERSONAL INFORMATION
-        </Typography>
-      </Stack>
+          {/* HEADER */}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={2}
+            mb={3}
+          >
 
-      <Typography
-        sx={{
-          fontSize: 12,
-          color: "#94A3B8",
-          mt: 0.7,
-          ml: 1.5,
-        }}
-      >
-        Basic details used for your student account.
-      </Typography>
-    </Box>
+            <Box sx={{ padding: "10px" }}>
+              <Stack direction="row" alignItems="center" spacing={1.9}>
+                <Box
+                  sx={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: "12px",
+                    bgcolor: "#EFF6FF",
+                    border: "1px solid #DBEAFE",
+                    color: "#2563EB",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <PersonOutlineRounded sx={{ fontSize: 22 }} />
+                </Box>
 
-    <Grid container spacing={2.5}>
-      <FieldItem
-        icon={<Person />}
-        label="Full Name"
-        name="name"
-        value={profile.name}
-        editing={editing}
-        onChange={handleChange}
-      />
+                <Box>
+                  <Typography
+                    sx={{
+                      fontSize: { xs: 16, sm: 18 },
+                      fontWeight: 750,
+                      color: "#0F172A",
+                      letterSpacing: "-0.45px",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    Personal & Academic Details
+                  </Typography>
 
-      <FieldItem
-        icon={<Badge />}
-        label="Roll Number"
-        name="rollNumber"
-        value={profile.rollNumber}
-        editing={editing}
-        onChange={handleChange}
-        disabled
-      />
+                  <Typography
+                    sx={{
+                      fontSize: 12,
+                      color: "#64748B",
+                      mt: 0.3,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    Your personal profile and academic information
+                  </Typography>
+                </Box>
+              </Stack>
+            </Box>
 
-      <FieldItem
-        icon={<Phone />}
-        label="Phone Number"
-        name="phone"
-        value={profile.phone}
-        editing={editing}
-        onChange={handleChange}
-        inputProps={{
-          maxLength: 10,
-          inputMode: "numeric",
-        }}
-      />
 
-      <FieldItem
-        icon={<Business />}
-        label="Department"
-        name="department"
-        value={profile.department}
-        options={departments}
-        editing={editing}
-        onChange={handleChange}
-      />
-    </Grid>
-
-    {/* ACADEMIC INFORMATION */}
-    <Box mt={4} mb={2.5}>
-      <Divider sx={{ borderColor: "#E8EDF4", mb: 3 }} />
-
-      <Stack direction="row" alignItems="center" spacing={1}>
-        <Box
-          sx={{
-            width: 4,
-            height: 19,
-            borderRadius: 2,
-            bgcolor: "#2563EB",
-          }}
-        />
-
-        <Typography
-          sx={{
-            fontSize: 12,
-            fontWeight: 750,
-            color: "#334155",
-            letterSpacing: 0.7,
-          }}
-        >
-          ACADEMIC INFORMATION
-        </Typography>
-      </Stack>
-
-      <Typography
-        sx={{
-          fontSize: 12,
-          color: "#94A3B8",
-          mt: 0.7,
-          ml: 1.5,
-        }}
-      >
-        Your qualification, academic performance and eligibility details.
-      </Typography>
-    </Box>
-
-    <Grid container spacing={2.5}>
-      <FieldItem
-        icon={<School />}
-        label="Degree"
-        name="degree"
-        value={profile.degree}
-        options={DEGREES}
-        editing={editing}
-        onChange={handleChange}
-      />
-
-      <FieldItem
-        icon={<School />}
-        label="Branch"
-        name="branch"
-        value={profile.branch}
-        options={branches}
-        editing={editing}
-        onChange={handleChange}
-      />
-
-      <FieldItem
-        icon={<CalendarMonth />}
-        label="Passing Year"
-        name="passingYear"
-        value={profile.passingYear}
-        type="number"
-        editing={editing}
-        onChange={handleChange}
-        disabled
-      />
-
-      <FieldItem
-        icon={<Percent />}
-        label="Current CGPA"
-        name="cgpa"
-        value={profile.cgpa}
-        type="number"
-        editing={editing}
-        onChange={handleChange}
-        inputProps={{
-          min: 0,
-          max: 10,
-          step: 0.01,
-        }}
-      />
-
-      <FieldItem
-        icon={<Percent />}
-        label="Overall Percentage"
-        name="percentage"
-        value={profile.percentage}
-        type="number"
-        editing={editing}
-        onChange={handleChange}
-        inputProps={{
-          min: 0,
-          max: 100,
-          step: 0.01,
-        }}
-      />
-
-      <FieldItem
-        icon={<School />}
-        label="10th Percentage"
-        name="tenthPercentage"
-        value={profile.tenthPercentage}
-        type="number"
-        editing={editing}
-        onChange={handleChange}
-        inputProps={{
-          min: 0,
-          max: 100,
-          step: 0.01,
-        }}
-      />
-
-      <FieldItem
-        icon={<School />}
-        label="12th Percentage"
-        name="twelfthPercentage"
-        value={profile.twelfthPercentage}
-        type="number"
-        editing={editing}
-        onChange={handleChange}
-        inputProps={{
-          min: 0,
-          max: 100,
-          step: 0.01,
-        }}
-      />
-
-      <FieldItem
-        icon={<AssignmentInd />}
-        label="Active Backlogs"
-        name="backlogs"
-        value={profile.backlogs}
-        type="number"
-        editing={editing}
-        onChange={handleChange}
-        inputProps={{
-          min: 0,
-          step: 1,
-        }}
-      />
-    </Grid>
-
-    {/* FORM ACTIONS */}
-    {editing && (
-      <Stack
-        direction={{ xs: "column-reverse", sm: "row" }}
-        justifyContent="flex-end"
-        spacing={1.5}
-        mt={4}
-        pt={2.5}
-        sx={{
-          borderTop: "1px solid #E8EDF4",
-        }}
-      >
-        <Button
-          variant="outlined"
-          onClick={handleCancel}
-          disabled={saving}
-          sx={{
-            minWidth: 115,
-            borderRadius: 2,
-            py: 1,
-            borderColor: "#CBD5E1",
-            color: "#475569",
-            fontSize: 13,
-            fontWeight: 650,
-            textTransform: "none",
-            "&:hover": {
-              bgcolor: "#F8FAFC",
-              borderColor: "#94A3B8",
-            },
-          }}
-        >
-          Cancel
-        </Button>
-
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={saving}
-          startIcon={
-            saving ? (
-              <CircularProgress size={16} color="inherit" />
+            {!editing ? (
+              <Button
+                variant="outlined"
+                size="medium"
+                startIcon={<EditOutlined fontSize="small" />}
+                onClick={handleEdit}
+                sx={{
+                  borderRadius: 2,
+                  borderColor: "#CBD5E1",
+                  color: "#334155",
+                  fontSize: 12.5,
+                  fontWeight: 650,
+                  textTransform: "none",
+                  "&:hover": {
+                    borderColor: "#2563EB",
+                    color: "#2563EB",
+                    bgcolor: "#EFF6FF",
+                  },
+                }}
+              >
+                Edit Profile
+              </Button>
             ) : (
-              <Save fontSize="small" />
-            )
-          }
-          sx={{
-            minWidth: 155,
-            borderRadius: 2,
-            py: 1,
-            bgcolor: "#1D4ED8",
-            boxShadow: "none",
-            fontSize: 13,
-            fontWeight: 650,
-            textTransform: "none",
-            "&:hover": {
-              bgcolor: "#1E40AF",
-              boxShadow: "0 3px 10px rgba(37,99,235,0.18)",
-            },
-            "&:disabled": {
-              bgcolor: "#94A3B8",
-              color: "#FFFFFF",
-            },
-          }}
-        >
-          {saving ? "Saving Changes..." : "Save Changes"}
-        </Button>
-      </Stack>
-    )}
-  </Box>
-</Paper>
+              <Chip
+                icon={<EditOutlined sx={{ fontSize: 15 }} />}
+                label="Editing Mode"
+                size="small"
+                sx={{
+                  bgcolor: "#FFF7ED",
+                  color: "#C2410C",
+                  fontWeight: 650,
+                  borderRadius: 1.5,
+                  height: 29,
+                  "& .MuiChip-icon": { color: "#C2410C" },
+                }}
+              />
+            )}
+          </Stack>
+
+          <Divider sx={{ borderColor: "#E8EDF4", mb: 3 }} />
+
+          <Box component="form" onSubmit={handleSubmit}>
+
+            {/* PERSONAL INFORMATION */}
+            <Box mb={2.5}>
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <Box
+                  sx={{
+                    width: 4,
+                    height: 19,
+                    borderRadius: 2,
+                    bgcolor: "#2563EB",
+                  }}
+                />
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: 750,
+                    color: "#334155",
+                    letterSpacing: 0.7,
+                  }}
+                >
+                  PERSONAL INFORMATION
+                </Typography>
+              </Stack>
+
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  color: "#94A3B8",
+                  mt: 0.7,
+                  ml: 1.5,
+                }}
+              >
+                Basic details used for your student account.
+              </Typography>
+            </Box>
+
+            <Grid container spacing={2.5}>
+              <FieldItem
+                icon={<Person />}
+                label="Full Name"
+                name="name"
+                value={profile.name}
+                editing={editing}
+                onChange={handleChange}
+              />
+
+              <FieldItem
+                icon={<Badge />}
+                label="Roll Number"
+                name="rollNumber"
+                value={profile.rollNumber}
+                editing={editing}
+                onChange={handleChange}
+                disabled
+              />
+
+              <FieldItem
+                icon={<Phone />}
+                label="Phone Number"
+                name="phone"
+                value={profile.phone}
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{
+                  maxLength: 10,
+                  inputMode: "numeric",
+                }}
+              />
+
+              <FieldItem
+                icon={<Business />}
+                label="Department"
+                name="department"
+                value={profile.department}
+                options={departments}
+                editing={editing}
+                onChange={handleChange}
+              />
+            </Grid>
+
+            {/* ACADEMIC INFORMATION */}
+            <Box mt={4} mb={2.5}>
+              <Divider sx={{ borderColor: "#E8EDF4", mb: 3 }} />
+
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <Box
+                  sx={{
+                    width: 4,
+                    height: 19,
+                    borderRadius: 2,
+                    bgcolor: "#2563EB",
+                  }}
+                />
+
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: 750,
+                    color: "#334155",
+                    letterSpacing: 0.7,
+                  }}
+                >
+                  ACADEMIC INFORMATION
+                </Typography>
+              </Stack>
+
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  color: "#94A3B8",
+                  mt: 0.7,
+                  ml: 1.5,
+                }}
+              >
+                Your qualification, academic performance and eligibility details.
+              </Typography>
+            </Box>
+
+            <Grid container spacing={2.5}>
+              <FieldItem
+                icon={<School />}
+                label="Degree"
+                name="degree"
+                value={profile.degree}
+                options={DEGREES}
+                editing={editing}
+                onChange={handleChange}
+              />
+
+              <FieldItem
+                icon={<School />}
+                label="Branch"
+                name="branch"
+                value={profile.branch}
+                options={branches}
+                editing={editing}
+                onChange={handleChange}
+              />
+
+              <FieldItem
+                icon={<CalendarMonth />}
+                label="Passing Year"
+                name="passingYear"
+                value={profile.passingYear}
+                type="number"
+                editing={editing}
+                onChange={handleChange}
+                disabled
+              />
+
+              <FieldItem
+                icon={<Percent />}
+                label="Current CGPA"
+                name="cgpa"
+                value={profile.cgpa}
+                type="number"
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{
+                  min: 0,
+                  max: 10,
+                  step: 0.01,
+                }}
+              />
+
+              <FieldItem
+                icon={<Percent />}
+                label="Overall Percentage"
+                name="percentage"
+                value={profile.percentage}
+                type="number"
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{ min: 0, max: 100, step: 0.01 }}
+                disabled
+              />
+
+              <FieldItem
+                icon={<School />}
+                label="10th Percentage"
+                name="tenthPercentage"
+                value={profile.tenthPercentage}
+                type="number"
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{
+                  min: 0,
+                  max: 100,
+                  step: 0.01,
+                }}
+              />
+
+              <FieldItem
+                icon={<School />}
+                label="12th Percentage"
+                name="twelfthPercentage"
+                value={profile.twelfthPercentage}
+                type="number"
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{
+                  min: 0,
+                  max: 100,
+                  step: 0.01,
+                }}
+              />
+
+              <FieldItem
+                icon={<AssignmentInd />}
+                label="Active Backlogs"
+                name="backlogs"
+                value={profile.backlogs}
+                type="number"
+                editing={editing}
+                onChange={handleChange}
+                inputProps={{
+                  min: 0,
+                  step: 1,
+                }}
+              />
+            </Grid>
+
+            {/* FORM ACTIONS */}
+            {editing && (
+              <Stack
+                direction={{ xs: "column-reverse", sm: "row" }}
+                justifyContent="flex-end"
+                spacing={1.5}
+                mt={4}
+                pt={2.5}
+                sx={{
+                  borderTop: "1px solid #E8EDF4",
+                }}
+              >
+                <Button
+                  variant="outlined"
+                  onClick={handleCancel}
+                  disabled={saving}
+                  sx={{
+                    minWidth: 115,
+                    borderRadius: 2,
+                    py: 1,
+                    borderColor: "#CBD5E1",
+                    color: "#475569",
+                    fontSize: 13,
+                    fontWeight: 650,
+                    textTransform: "none",
+                    "&:hover": {
+                      bgcolor: "#F8FAFC",
+                      borderColor: "#94A3B8",
+                    },
+                  }}
+                >
+                  Cancel
+                </Button>
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={saving}
+                  startIcon={
+                    saving ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <Save fontSize="small" />
+                    )
+                  }
+                  sx={{
+                    minWidth: 155,
+                    borderRadius: 2,
+                    py: 1,
+                    bgcolor: "#1D4ED8",
+                    boxShadow: "none",
+                    fontSize: 13,
+                    fontWeight: 650,
+                    textTransform: "none",
+                    "&:hover": {
+                      bgcolor: "#1E40AF",
+                      boxShadow: "0 3px 10px rgba(37,99,235,0.18)",
+                    },
+                    "&:disabled": {
+                      bgcolor: "#94A3B8",
+                      color: "#FFFFFF",
+                    },
+                  }}
+                >
+                  {saving ? "Saving Changes..." : "Save Changes"}
+                </Button>
+              </Stack>
+            )}
+          </Box>
+        </Paper>
 
 
         {/* ================= RESUME MANAGEMENT ================= */}

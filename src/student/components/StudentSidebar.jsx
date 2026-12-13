@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AppBar,
   Avatar,
+  Badge,
   Box,
   Button,
   Drawer,
@@ -27,55 +28,53 @@ import {
 } from "@mui/icons-material";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { clearAuthSession, getStoredUser } from "../../utils/auth";
+import api from "../../api/api"; // ← change to the same path your Notifications page uses
 
 const drawerWidth = 250;
+const NOTIFICATIONS_PATH = "/student/notifications";
 
 const menuItems = [
-  {
-    title: "Dashboard",
-    icon: <Dashboard />,
-    path: "/student/dashboard",
-  },
-  {
-    title: "Jobs",
-    icon: <Work />,
-    path: "/student/jobs",
-  },
-  {
-    title: "Applications",
-    icon: <Assignment />,
-    path: "/student/applications",
-  },
-  {
-    title: "Interviews",
-    icon: <Event />,
-    path: "/student/interviews",
-  },
-  {
-    title: "Results",
-    icon: <EmojiEvents />,
-    path: "/student/results",
-  },
-  {
-    title: "Profile",
-    icon: <Person />,
-    path: "/student/profile",
-  },
-  {
-    title: "Notifications",
-    icon: <NotificationsActive />,
-    path: "/student/notifications",
-  },
+  { title: "Dashboard", icon: <Dashboard />, path: "/student/dashboard" },
+  { title: "Jobs", icon: <Work />, path: "/student/jobs" },
+  { title: "Applications", icon: <Assignment />, path: "/student/applications" },
+  { title: "Interviews", icon: <Event />, path: "/student/interviews" },
+  { title: "Results", icon: <EmojiEvents />, path: "/student/results" },
+  { title: "Profile", icon: <Person />, path: "/student/profile" },
+  { title: "Notifications", icon: <NotificationsActive />, path: NOTIFICATIONS_PATH },
 ];
 
 const StudentLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const loggedUser = getStoredUser() || {};
   const displayName = loggedUser.name || loggedUser.fullName || "Student";
   const displayInitial = displayName.charAt(0).toUpperCase();
+
+  // ===== Unread notification count =====
+  const fetchUnread = useCallback(async () => {
+    try {
+      const res = await api.get("/notifications");
+      setUnread(res.data.unread || 0);
+    } catch {
+      // ignore: badge just won't update
+    }
+  }, []);
+
+  // Load on page change + every 30 seconds
+  useEffect(() => {
+    fetchUnread();
+    const timer = setInterval(fetchUnread, 30000);
+    return () => clearInterval(timer);
+  }, [fetchUnread, location.pathname]);
+
+  // Refresh instantly when Notifications page fires the event
+  useEffect(() => {
+    window.addEventListener("notifications-updated", fetchUnread);
+    return () => window.removeEventListener("notifications-updated", fetchUnread);
+  }, [fetchUnread]);
 
   const logout = () => {
     clearAuthSession();
@@ -155,6 +154,7 @@ const StudentLayout = () => {
       <List sx={{ px: 1.5, py: 2, flexGrow: 1, overflowY: "auto" }}>
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
+          const isNotifications = item.path === NOTIFICATIONS_PATH;
 
           return (
             <ListItemButton
@@ -172,9 +172,7 @@ const StudentLayout = () => {
                   background: "rgba(22, 163, 74, 0.16)",
                   color: "#4ADE80",
                   borderLeft: "3px solid #16A34A",
-                  "& .MuiListItemIcon-root": {
-                    color: "#4ADE80",
-                  },
+                  "& .MuiListItemIcon-root": { color: "#4ADE80" },
                 },
 
                 "&.Mui-selected:hover": {
@@ -184,9 +182,7 @@ const StudentLayout = () => {
                 "&:hover": {
                   background: "rgba(255,255,255,0.07)",
                   color: "#ffffff",
-                  "& .MuiListItemIcon-root": {
-                    color: "#ffffff",
-                  },
+                  "& .MuiListItemIcon-root": { color: "#ffffff" },
                 },
               }}
             >
@@ -197,7 +193,18 @@ const StudentLayout = () => {
                   transition: "color 0.2s ease",
                 }}
               >
-                {item.icon}
+                {isNotifications ? (
+                  <Badge
+                    badgeContent={unread}
+                    color="error"
+                    max={99}
+                    invisible={unread === 0}
+                  >
+                    {item.icon}
+                  </Badge>
+                ) : (
+                  item.icon
+                )}
               </ListItemIcon>
 
               <ListItemText
@@ -209,6 +216,28 @@ const StudentLayout = () => {
                   },
                 }}
               />
+
+              {/* Count pill on the right side */}
+              {isNotifications && unread > 0 && (
+                <Box
+                  sx={{
+                    ml: 1,
+                    px: 1,
+                    minWidth: 22,
+                    height: 20,
+                    borderRadius: 10,
+                    bgcolor: "#DC2626",
+                    color: "#fff",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {unread > 99 ? "99+" : unread}
+                </Box>
+              )}
             </ListItemButton>
           );
         })}
@@ -237,12 +266,7 @@ const StudentLayout = () => {
           </Avatar>
 
           <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant="body2"
-              fontWeight={600}
-              noWrap
-              sx={{ color: "#ffffff" }}
-            >
+            <Typography variant="body2" fontWeight={600} noWrap sx={{ color: "#ffffff" }}>
               {displayName}
             </Typography>
 
@@ -272,7 +296,6 @@ const StudentLayout = () => {
             py: 1,
             fontWeight: 600,
             transition: "all 0.2s ease",
-
             "&:hover": {
               background: "#DC2626",
               borderColor: "#DC2626",
@@ -287,15 +310,7 @@ const StudentLayout = () => {
   );
 
   return (
-
-
-    <Box
-      sx={{
-        display: "flex",
-        minHeight: "100vh",
-        bgcolor: "#F7F7F5",
-      }}
-    >
+    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#F7F7F5" }}>
       {/* MOBILE TOP BAR */}
       <AppBar
         position="fixed"
@@ -316,32 +331,35 @@ const StudentLayout = () => {
             sx={{ mr: 1.5 }}
             aria-label="Open navigation menu"
           >
-            <MenuIcon />
+            <Badge color="error" variant="dot" invisible={unread === 0}>
+              <MenuIcon />
+            </Badge>
           </IconButton>
 
           <School sx={{ mr: 1.2, fontSize: 23, color: "#D4D4D4" }} />
 
           <Typography
-            sx={{
-              fontSize: 15,
-              fontWeight: 700,
-              letterSpacing: "-0.3px",
-            }}
+            sx={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.3px", flexGrow: 1 }}
             noWrap
           >
             TMSL Placement Hub
           </Typography>
+
+          {/* Bell icon with count on mobile */}
+          <IconButton
+            color="inherit"
+            onClick={() => navigate(NOTIFICATIONS_PATH)}
+            aria-label="Notifications"
+          >
+            <Badge badgeContent={unread} color="error" max={99} invisible={unread === 0}>
+              <NotificationsActive />
+            </Badge>
+          </IconButton>
         </Toolbar>
       </AppBar>
 
       {/* SIDEBAR */}
-      <Box
-        component="nav"
-        sx={{
-          width: { md: drawerWidth },
-          flexShrink: { md: 0 },
-        }}
-      >
+      <Box component="nav" sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}>
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -391,19 +409,11 @@ const StudentLayout = () => {
           bgcolor: "#F7F7F5",
         }}
       >
-        <Box
-          sx={{
-            p: { xs: 2, sm: 2.5, md: 3, lg: 3.5 },
-            maxWidth: 1800,
-            mx: "auto",
-          }}
-        >
+        <Box sx={{ p: { xs: 2, sm: 2.5, md: 3, lg: 3.5 }, maxWidth: 1800, mx: "auto" }}>
           <Outlet />
         </Box>
       </Box>
     </Box>
-
-
   );
 };
 

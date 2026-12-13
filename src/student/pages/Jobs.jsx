@@ -125,6 +125,8 @@ const Jobs = () => {
 
   const [selectedJob, setSelectedJob] = useState(null);
   const [open, setOpen] = useState(false);
+  console.log("student selected job",selectedJob);
+  
 
   const fetchJobs = useCallback(async (silent = false) => {
     try {

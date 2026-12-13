@@ -287,18 +287,18 @@ export default function BulkOperationsPanel({
             fontWeight={800}
             color="#172033"
           >
-            âš¡ Bulk Operations
+            Bulk Operations
           </Typography>
 
-          <Typography color="text.secondary">
-            {jobLabel && `â€” ${jobLabel}`}
-          </Typography>
+          {/* <Typography color="text.secondary">
+            {jobLabel && ` ${jobLabel}`}
+          </Typography> */}
 
           {locked && (
             <Chip
               size="small"
               color="warning"
-              label={`ðŸ”’ Results declared${
+              label={` Results declared${
                 job.resultDeclaredAt
                   ? ` on ${new Date(
                       job.resultDeclaredAt
@@ -349,10 +349,10 @@ export default function BulkOperationsPanel({
           {/* ================================= */}
 
           <Section
-            icon="ðŸ—“ï¸"
+            icon=""
             title="1. Round-wise Interview Scheduling"
             tint="#eef2ff"
-            summary={`${totalApplicants} applied Â· ${assignedToRoundOne} in Rnd 1+ Â· Max Rnd ${maxRound}`}
+            summary={` ${totalApplicants}  applied · ${assignedToRoundOne} in Rnd 1 · Max Rnd ${maxRound}`}
           >
             <Stack
               direction="row"
@@ -377,7 +377,7 @@ export default function BulkOperationsPanel({
                   })
                 }
               >
-                âš¡ Assign All to Round 1
+                Assign All to Round 1
               </Button>
 
               {/* Import Shortlisted Students */}
@@ -395,7 +395,7 @@ export default function BulkOperationsPanel({
                   })
                 }
               >
-                ðŸ“¥ Import Shortlisted Students
+               Import Shortlisted Students
               </Button>
               
 
@@ -415,7 +415,7 @@ export default function BulkOperationsPanel({
                   })
                 }
               >
-                ðŸ—“ï¸ Bulk Schedule
+              Bulk Schedule
               </Button>
 
               {/* Shortlist Template */}
@@ -430,7 +430,7 @@ export default function BulkOperationsPanel({
                 }}
                 onClick={() => download("shortlist")}
               >
-                ðŸ“„ Shortlist Template
+               Shortlist Template
               </Button>
             </Stack>
           </Section>
@@ -440,10 +440,10 @@ export default function BulkOperationsPanel({
           {/* ========================= */}
 
           <Section
-            icon="ðŸ†"
+            icon=""
             title="2. Declare Final Results"
             tint="#f3e8ff"
-            summary={`${stats?.totalSelected ?? 0} selected Â· ${stats?.totalRejected ?? 0} rejected`}
+            summary={`${stats?.totalSelected ?? 0} selected · ${stats?.totalRejected ?? 0} rejected`}
           >
             <Stack
             
@@ -470,7 +470,7 @@ export default function BulkOperationsPanel({
                   })
                 }
               >
-                ðŸ“¤ Upload Final Selected Excel
+              Upload Final Selected Excel
               </Button>
 
               {/* Retry Failed Emails */}
@@ -490,7 +490,7 @@ export default function BulkOperationsPanel({
                     })
                   }
                 >
-                  âœ‰ï¸ Retry Failed Emails (
+                  Retry Failed Emails (
                   {failures.list.length})
                 </Button>
               )}
@@ -511,7 +511,7 @@ export default function BulkOperationsPanel({
                     })
                   }
                 >
-                  ðŸ”“ Reopen Results
+                  Reopen Results
                 </Button>
               )}
 
@@ -526,7 +526,7 @@ export default function BulkOperationsPanel({
                 }}
                 onClick={() => download("selection")}
               >
-                ðŸ“„ Selection Template
+               Selection Template
               </Button>
             </Stack>
           </Section>

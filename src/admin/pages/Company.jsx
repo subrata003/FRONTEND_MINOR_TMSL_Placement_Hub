@@ -29,6 +29,7 @@ import {
   Add,
   Search,
   Close,
+  Business,
 } from "@mui/icons-material";
 
 import { toast } from "react-toastify";
@@ -222,50 +223,85 @@ const Company = () => {
       }}
     >
       {/* PAGE HEADER */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
-        spacing={2}
-        mb={4}
+     <Paper
+  elevation={0}
+  sx={{
+    mb: 3,
+    p: { xs: 2, sm: 2.5 },
+    borderRadius: 3,
+    border: "1px solid #E2E8F0",
+    bgcolor: "#FFFFFF",
+  }}
+>
+  <Stack
+    direction={{ xs: "column", sm: "row" }}
+    justifyContent="space-between"
+    alignItems={{ xs: "flex-start", sm: "center" }}
+    spacing={2}
+  >
+    {/* LEFT: ICON + TITLE */}
+    <Stack direction="row" spacing={1.8} alignItems="center" sx={{ minWidth: 0 }}>
+      <Box
+        sx={{
+          width: 48,
+          height: 48,
+          flexShrink: 0,
+          borderRadius: "12px",
+          bgcolor: "#EEF2FF",
+          border: "1px solid #E0E7FF",
+          color: "#4055C8",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
-        <Box>
-          <Typography
-            variant="h5"
-            fontSize={{ xs: 20, sm: 24 , md: 48 }}
-            fontWeight={800}
-            color="#202124"
-          >
-            Companies
-          </Typography>
-        </Box>
+        <Business sx={{ fontSize: 24 }} />
+      </Box>
 
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={handleAdd}
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
           sx={{
-            backgroundColor: "#4055C8",
-            color: "#FFFFFF",
-            borderRadius: 2,
-            px: 2.5,
-            py: 1.2,
-            textTransform: "none",
-            fontWeight: 600,
-            boxShadow: "none",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "end",
-
-            "&:hover": {
-              backgroundColor: "#3045B5",
-              boxShadow: "none",
-            },
+            fontSize: { xs: 20, md: 23 },
+            fontWeight: 750,
+            color: "#0F172A",
+            letterSpacing: "-0.5px",
+            lineHeight: 1.25,
           }}
         >
-          Add company
-        </Button>
-      </Stack>
+          Companies
+        </Typography>
+        <Typography sx={{ fontSize: 13, color: "#64748B", mt: 0.4 }}>
+          Manage recruiting companies and their details.
+        </Typography>
+      </Box>
+    </Stack>
+
+    {/* RIGHT: ACTION */}
+    <Button
+      variant="contained"
+      startIcon={<Add />}
+      onClick={handleAdd}
+      sx={{
+        height: 38,
+        px: 2.5,
+        borderRadius: 2,
+        bgcolor: "#4055C8",
+        textTransform: "none",
+        fontWeight: 650,
+        fontSize: 13.5,
+        flexShrink: 0,
+        width: { xs: "100%", sm: "auto" },
+        boxShadow: "0 4px 12px rgba(64, 85, 200, 0.25)",
+        "&:hover": {
+          bgcolor: "#3045B5",
+          boxShadow: "0 6px 16px rgba(64, 85, 200, 0.32)",
+        },
+      }}
+    >
+      Add Company
+    </Button>
+  </Stack>
+</Paper>
 
       {/* SEARCH */}
       <TextField

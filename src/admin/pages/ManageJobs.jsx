@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import useAutoRefresh from "../../hooks/useAutoRefresh";
 
-import { Work } from "@mui/icons-material";
-
 import {
   Box,
   Button,
@@ -29,6 +27,7 @@ import {
   TableContainer,
   Paper,
   Autocomplete,
+  
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
@@ -36,6 +35,10 @@ import DownloadIcon from "@mui/icons-material/Download";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import CloseIcon from "@mui/icons-material/Close";
 import LockIcon from "@mui/icons-material/Lock";
+import { Work } from "@mui/icons-material";      // ✅
+
+
+
 
 import {
   getAllJobs,
@@ -68,6 +71,7 @@ const initialForm = {
   status: "Open",
 };
 
+
 // ================= COMPONENT =================
 
 const ManageJobs = () => {
@@ -88,6 +92,21 @@ const ManageJobs = () => {
   const [selectedJob, setSelectedJob] = useState(null);
 
   // ================= FETCH DATA =================
+  const templateBtnSx = {
+  height: 38,
+  px: 1.8,
+  borderRadius: 2,
+  textTransform: "none",
+  fontWeight: 600,
+  fontSize: 13,
+  color: "#334155",
+  borderColor: "#E2E8F0",
+  bgcolor: "#FFFFFF",
+  "&:hover": {
+    bgcolor: "#F8FAFC",
+    borderColor: "#CBD5E1",
+  },
+};
 
   const fetchData = useCallback(async (silent = false) => {
     try {
@@ -132,6 +151,12 @@ const ManageJobs = () => {
     intervalMs: 15000,
     enabled: !open && !confirmOpen,
   });
+  // MAKAUT: Percentage = (CGPA − 0.75) × 10
+  const cgpaToPercentage = (cgpa) => {
+    const c = parseFloat(cgpa);
+    if (isNaN(c) || c <= 0) return '';
+    return Math.min(100, Math.max(0, (c - 0.75) * 10)).toFixed(2);
+  };
 
   // ================= FORM INPUT =================
 
@@ -141,6 +166,7 @@ const ManageJobs = () => {
     setForm((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === 'minCgpa' && { minPercentage: cgpaToPercentage(value) }),
     }));
   };
 
@@ -183,7 +209,7 @@ const ManageJobs = () => {
 
   //////
 
-// 
+  // 
   // ================= CLOSE FORM =================
 
   const handleCloseForm = () => {
@@ -321,21 +347,21 @@ const ManageJobs = () => {
 
   //================dilog box for confirmation========================
 
-const dialogInputStyle = {
-  "& .MuiOutlinedInput-root": {
-    borderRadius: 2,
-    backgroundColor: "#FFFFFF",
-    "&:hover fieldset": {
-      borderColor: "#4055C8",
+  const dialogInputStyle = {
+    "& .MuiOutlinedInput-root": {
+      borderRadius: 2,
+      backgroundColor: "#FFFFFF",
+      "&:hover fieldset": {
+        borderColor: "#4055C8",
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: "#4055C8",
+      },
     },
-    "&.Mui-focused fieldset": {
-      borderColor: "#4055C8",
+    "& .MuiInputLabel-root.Mui-focused": {
+      color: "#4055C8",
     },
-  },
-  "& .MuiInputLabel-root.Mui-focused": {
-    color: "#4055C8",
-  },
-};
+  };
 
 
   // ================= TEMPLATE DOWNLOAD =================
@@ -451,76 +477,111 @@ const dialogInputStyle = {
     >
       {/* ================= HEADER ================= */}
 
+     <Paper
+  elevation={0}
+  sx={{
+    mb: 3,
+    p: { xs: 2, sm: 2.5 },
+    borderRadius: 3,
+    border: "1px solid #E2E8F0",
+    bgcolor: "#FFFFFF",
+  }}
+>
+  <Stack
+    direction={{ xs: "column", md: "row" }}
+    justifyContent="space-between"
+    alignItems={{ xs: "flex-start", md: "center" }}
+    spacing={2}
+  >
+    {/* LEFT: ICON + TITLE */}
+    <Stack direction="row" spacing={1.8} alignItems="center" sx={{ minWidth: 0 }}>
       <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={2}
-        mb={4}
+        sx={{
+          width: 48,
+          height: 48,
+          flexShrink: 0,
+          borderRadius: "12px",
+          bgcolor: "#EEF2FF",
+          border: "1px solid #E0E7FF",
+          color: "#4055C8",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
+      <Work sx={{ fontSize: 24 }} />
+      </Box>
+
+      <Box sx={{ minWidth: 0 }}>
         <Typography
-          variant="h5"
-          fontWeight={700}
-          color="#252525"
+          sx={{
+            fontSize: { xs: 20, md: 23 },
+            fontWeight: 750,
+            color: "#0F172A",
+            letterSpacing: "-0.5px",
+            lineHeight: 1.25,
+          }}
         >
           Jobs & Eligibility
         </Typography>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          flexWrap="wrap"
-          useFlexGap
-        >
-          <Button
-            startIcon={<DownloadIcon />}
-            onClick={() => downloadTemplate("Shortlist")}
-            sx={{
-              color: "#444",
-              textTransform: "none",
-              fontWeight: 600,
-              fontSize: 13,
-            }}
-          >
-            Shortlist Template
-          </Button>
-
-          <Button
-            startIcon={<DownloadIcon />}
-            onClick={() => downloadTemplate("Selection")}
-            sx={{
-              color: "#444",
-              textTransform: "none",
-              fontWeight: 600,
-              fontSize: 13,
-            }}
-          >
-            Selection Template
-          </Button>
-
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={handleAdd}
-            sx={{
-              backgroundColor: "#4055C8",
-              borderRadius: 2,
-              textTransform: "none",
-              fontWeight: 600,
-              px: 2.5,
-              boxShadow: "none",
-
-              "&:hover": {
-                backgroundColor: "#3045B5",
-                boxShadow: "none",
-              },
-            }}
-          >
-            Create job
-          </Button>
-        </Stack>
+        <Typography sx={{ fontSize: 13, color: "#64748B", mt: 0.4 }}>
+          Create drives, set eligibility rules and manage results.
+        </Typography>
       </Box>
+    </Stack>
+
+    {/* RIGHT: ACTIONS */}
+    <Stack
+      direction="row"
+      spacing={1}
+      flexWrap="wrap"
+      useFlexGap
+      alignItems="center"
+    >
+      <Button
+        variant="outlined"
+        size="small"
+        startIcon={<DownloadIcon sx={{ fontSize: 18 }} />}
+        onClick={() => downloadTemplate("Shortlist")}
+        sx={templateBtnSx}
+      >
+        Shortlist Template
+      </Button>
+
+      <Button
+        variant="outlined"
+        size="small"
+        startIcon={<DownloadIcon sx={{ fontSize: 18 }} />}
+        onClick={() => downloadTemplate("Selection")}
+        sx={templateBtnSx}
+      >
+        Selection Template
+      </Button>
+
+      <Button
+        variant="contained"
+        startIcon={<AddIcon />}
+        onClick={handleAdd}
+        sx={{
+          height: 38,
+          px: 2.5,
+          borderRadius: 2,
+          bgcolor: "#4055C8",
+          textTransform: "none",
+          fontWeight: 650,
+          fontSize: 13.5,
+          boxShadow: "0 4px 12px rgba(64, 85, 200, 0.25)",
+          "&:hover": {
+            bgcolor: "#3045B5",
+            boxShadow: "0 6px 16px rgba(64, 85, 200, 0.32)",
+          },
+        }}
+      >
+        Create Job
+      </Button>
+    </Stack>
+  </Stack>
+</Paper>
 
       {/* ================= JOB TABLE ================= */}
 
@@ -928,435 +989,436 @@ const dialogInputStyle = {
 
       {/* ================= ADD / EDIT JOB DIALOG ================= */}
 
-{/*  */}
+      {/*  */}
 
-<Dialog
-  open={open}
-  onClose={handleCloseForm}
-  fullWidth
-  maxWidth="md"
-  PaperProps={{
-    sx: {
-      borderRadius: 3,
-      overflow: "hidden",
-      boxShadow: "0 15px 45px rgba(30,64,175,0.15)",
-      display: "flex",
-     
-    },
-  }}
->
-  {/* HEADER */}
-  <DialogTitle
-    sx={{
-     
-      color: "#fff",
-      background: "linear-gradient(135deg, #1565C0, #3949AB)",
-      
-    }}
-  >
-    <Stack direction="row" sx={{ width: "100%" , display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-      <Box>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Work />
-          <Typography variant="h6" fontWeight={700}>
-            {editId ? "Edit Job Details" : "Create New Job"}
-          </Typography>
-        </Stack>
+      <Dialog
+        open={open}
+        onClose={handleCloseForm}
+        fullWidth
+        maxWidth="md"
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            overflow: "hidden",
+            boxShadow: "0 15px 45px rgba(30,64,175,0.15)",
+            display: "flex",
 
-        <Typography variant="body2" sx={{ color: "#E3F2FD", mt: 0.5 }}>
-          {editId
-            ? "Update job information and eligibility criteria"
-            : "Create a new placement opportunity for students"}
-        </Typography>
-      </Box>
-
-      <IconButton
-        onClick={handleCloseForm}
-        disabled={saving}
-        sx={{
-          color: "#fff",
-          backgroundColor: "rgba(255,255,255,0.15)",
-          "&:hover": {
-            backgroundColor: "rgba(255,255,255,0.3)",
           },
         }}
       >
-        <CloseIcon />
-      </IconButton>
-    </Stack>
-  </DialogTitle>
+        {/* HEADER */}
+        <DialogTitle
+          sx={{
 
-  {/* FORM CONTENT */}
-  <DialogContent
-    sx={{
-      p: { xs: 2, sm: 3, md: 2 },
-      backgroundColor: "#F7F9FE",
-      // padding:" 24px 32px",
-      
-    }}
-  >
-    <Grid container spacing={4} sx={{ mt: 2}}>
+            color: "#fff",
+            background: "linear-gradient(135deg, #1565C0, #3949AB)",
 
-      {/* COMPANY INFORMATION */}
-      <Grid size={{ xs: 12 }}>
-        <Stack direction="row" spacing={1} alignItems="center">
-         
-          <Typography fontWeight={700} color="#1E40AF">
-            Company Information
-          </Typography>
-        </Stack>
-        
-      </Grid>
-
-      <Grid size={{ xs: 12 }} sx={{ spacing: 1 , height: "100%" , width:"200px "}}>
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="Select Company"
-          name="company"
-          value={form.company}
-          onChange={handleChange}
-          required
-          sx={dialogInputStyle}
+          }}
         >
-          {companies.map((company) => (
-            <MenuItem key={company._id} value={company._id}>
-              {company.name}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Grid>
+          <Stack direction="row" sx={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <Box>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Work />
+                <Typography variant="h6" fontWeight={700}>
+                  {editId ? "Edit Job Details" : "Create New Job"}
+                </Typography>
+              </Stack>
 
-      {/* JOB DETAILS */}
-      <Grid size={{ xs: 12 }}>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontWeight={700} color="#1E40AF">
-            Job Details
-          </Typography>
-        </Stack>
-      </Grid>
+              <Typography variant="body2" sx={{ color: "#E3F2FD", mt: 0.5 }}>
+                {editId
+                  ? "Update job information and eligibility criteria"
+                  : "Create a new placement opportunity for students"}
+              </Typography>
+            </Box>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
-          size="small"
-          label="Job Title"
-          name="title"
-          value={form.title}
-          onChange={handleChange}
-          required
-          sx={dialogInputStyle}
-        />
-      </Grid>
+            <IconButton
+              onClick={handleCloseForm}
+              disabled={saving}
+              sx={{
+                color: "#fff",
+                backgroundColor: "rgba(255,255,255,0.15)",
+                "&:hover": {
+                  backgroundColor: "rgba(255,255,255,0.3)",
+                },
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
+          </Stack>
+        </DialogTitle>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
-          size="small"
-          label="Location"
-          name="location"
-          value={form.location}
-          onChange={handleChange}
-          sx={dialogInputStyle}
-        />
-      </Grid>
+        {/* FORM CONTENT */}
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 3, md: 2 },
+            backgroundColor: "#F7F9FE",
+            // padding:" 24px 32px",
 
-      <Grid size={{ xs: 12 }}>
-        <TextField
-          fullWidth
-          multiline
-          rows={3}
-          size="small"
-          label="Job Description"
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          sx={dialogInputStyle}
-        />
-      </Grid>
-
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="Job Type"
-          name="jobType"
-          value={form.jobType}
-          onChange={handleChange}
-          sx={dialogInputStyle}
+          }}
         >
-          <MenuItem value="Full-time">Full-time</MenuItem>
-          <MenuItem value="Internship">Internship</MenuItem>
-          <MenuItem value="Internship + PPO">Internship + PPO</MenuItem>
-        </TextField>
-      </Grid>
+          <Grid container spacing={4} sx={{ mt: 2 }}>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
-          size="small"
-          type="number"
-          label="Package (LPA)"
-          name="package"
-          value={form.package}
-          onChange={handleChange}
-          inputProps={{ min: 0 }}
-          sx={dialogInputStyle}
-        />
-      </Grid>
+            {/* COMPANY INFORMATION */}
+            <Grid size={{ xs: 12 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
 
-      {/* DEPARTMENT AND BRANCH */}
-      <Grid size={{ xs: 12 }}>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontWeight={700} color="#1E40AF">
-            Department & Branch Eligibility
-          </Typography>
-        </Stack>
-      </Grid>
+                <Typography fontWeight={700} color="#1E40AF">
+                  Company Information
+                </Typography>
+              </Stack>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <Autocomplete
-          multiple
-          options={departments}
-          value={form.departments || []}
-          onChange={(event, newValue) =>
-            handleChange({
-              target: {
-                name: "departments",
-                value: newValue,
-              },
-            })
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              size="small"
-              label="Eligible Departments"
-              placeholder="Select departments"
-              sx={dialogInputStyle}
-            />
-          )}
-        />
-      </Grid>
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <Autocomplete
-          multiple
-          options={branches}
-          value={form.branches || []}
-          onChange={(event, newValue) =>
-            handleChange({
-              target: {
-                name: "branches",
-                value: newValue,
-              },
-            })
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              size="small"
-              label="Eligible Branches"
-              placeholder="Select branches"
-              sx={dialogInputStyle}
-            />
-          )}
-        />
-      </Grid>
+            <Grid size={{ xs: 12 }} sx={{ spacing: 1, height: "100%", width: "200px " }}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label="Select Company"
+                name="company"
+                value={form.company}
+                onChange={handleChange}
+                required
+                sx={dialogInputStyle}
+              >
+                {companies.map((company) => (
+                  <MenuItem key={company._id} value={company._id}>
+                    {company.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
 
-      <Grid size={{ xs: 12 }}>
-        <Autocomplete
-          multiple
-          options={["B.Tech", "M.Tech", "BCA", "MCA", "BBA", "MBA", "BHM", "Other"]}
-          value={form.degrees || []}
-          onChange={(event, newValue) =>
-            handleChange({
-              target: {
-                name: "degrees",
-                value: newValue,
-              },
-            })
-          }
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              size="small"
-              label="Eligible Degrees (Optional)"
-              placeholder="Leave empty for all degrees"
-              sx={dialogInputStyle}
-            />
-          )}
-        />
-      </Grid>
+            {/* JOB DETAILS */}
+            <Grid size={{ xs: 12 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography fontWeight={700} color="#1E40AF">
+                  Job Details
+                </Typography>
+              </Stack>
+            </Grid>
 
-      {/* ELIGIBILITY */}
-      <Grid size={{ xs: 12 }}>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontWeight={700} color="#1E40AF">
-            Academic Eligibility Criteria
-          </Typography>
-        </Stack>
-      </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Job Title"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                required
+                sx={dialogInputStyle}
+              />
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
-          size="small"
-          type="number"
-          label="Minimum CGPA"
-          name="minCgpa"
-          value={form.minCgpa}
-          onChange={handleChange}
-          inputProps={{ min: 0, max: 10, step: 0.1 }}
-          sx={dialogInputStyle}
-        />
-      </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Location"
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+                sx={dialogInputStyle}
+              />
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
-          size="small"
-          type="number"
-          label="Minimum Percentage"
-          name="minPercentage"
-          value={form.minPercentage}
-          onChange={handleChange}
-          inputProps={{ min: 0, max: 100 }}
-          sx={dialogInputStyle}
-        />
-      </Grid>
+            <Grid size={{ xs: 12 }}>
+              <TextField
+                fullWidth
+                multiline
+                rows={3}
+                size="small"
+                label="Job Description"
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                sx={dialogInputStyle}
+              />
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
-          size="small"
-          type="number"
-          label="Maximum Backlogs"
-          name="maxBacklogs"
-          value={form.maxBacklogs}
-          onChange={handleChange}
-          inputProps={{ min: 0 }}
-          sx={dialogInputStyle}
-        />
-      </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label="Job Type"
+                name="jobType"
+                value={form.jobType}
+                onChange={handleChange}
+                sx={dialogInputStyle}
+              >
+                <MenuItem value="Full-time">Full-time</MenuItem>
+                <MenuItem value="Internship">Internship</MenuItem>
+                <MenuItem value="Internship + PPO">Internship + PPO</MenuItem>
+              </TextField>
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }} >
-        <TextField
-          fullWidth
-          size="small"
-          type="number"
-          label="Passing Year"
-          name="passingYear"
-          value={form.passingYear}
-          onChange={handleChange}
-          placeholder="2027"
-          sx={dialogInputStyle}
-        />
-      </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="Package (LPA)"
+                name="package"
+                value={form.package}
+                onChange={handleChange}
+                inputProps={{ min: 0 }}
+                sx={dialogInputStyle}
+              />
+            </Grid>
 
-      {/* APPLICATION SETTINGS */}
-      <Grid size={{ xs: 12 }} alignItems="center" sx={{ mt:2 }}>
-        <Stack direction="row" spacing={5} alignItems="center">
-          <Typography fontWeight={700} color="#1E40AF">
-            Application Settings 
-          </Typography>
-        </Stack>
-      </Grid>
+            {/* DEPARTMENT AND BRANCH */}
+            <Grid size={{ xs: 12 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography fontWeight={700} color="#1E40AF">
+                  Department & Branch Eligibility
+                </Typography>
+              </Stack>
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        Application Deadline
-        <TextField
-          fullWidth
-          size="small"
-          type="date"
-          // label="Application Deadline"
-          name="deadline"
-          value={form.deadline}
-          onChange={handleChange}
-          InputLabelProps={{ shrink: true  }}
-          required
-          sx={dialogInputStyle}
-        />
-        
-      </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Autocomplete
+                multiple
+                options={departments}
+                value={form.departments || []}
+                onChange={(event, newValue) =>
+                  handleChange({
+                    target: {
+                      name: "departments",
+                      value: newValue,
+                    },
+                  })
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    label="Eligible Departments"
+                    placeholder="Select departments"
+                    sx={dialogInputStyle}
+                  />
+                )}
+              />
+            </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }} alignItems="center" sx={{ mt:2 }}>
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="Job Status"
-          name="status"
-          value={form.status}
-          onChange={handleChange}
-          sx={dialogInputStyle}
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Autocomplete
+                multiple
+                options={branches}
+                value={form.branches || []}
+                onChange={(event, newValue) =>
+                  handleChange({
+                    target: {
+                      name: "branches",
+                      value: newValue,
+                    },
+                  })
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    label="Eligible Branches"
+                    placeholder="Select branches"
+                    sx={dialogInputStyle}
+                  />
+                )}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+              <Autocomplete
+                multiple
+                options={["B.Tech", "M.Tech", "BCA", "MCA", "BBA", "MBA", "BHM", "Other"]}
+                value={form.degrees || []}
+                onChange={(event, newValue) =>
+                  handleChange({
+                    target: {
+                      name: "degrees",
+                      value: newValue,
+                    },
+                  })
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    label="Eligible Degrees (Optional)"
+                    placeholder="Leave empty for all degrees"
+                    sx={dialogInputStyle}
+                  />
+                )}
+              />
+            </Grid>
+
+            {/* ELIGIBILITY */}
+            <Grid size={{ xs: 12 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography fontWeight={700} color="#1E40AF">
+                  Academic Eligibility Criteria
+                </Typography>
+              </Stack>
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="Minimum CGPA"
+                name="minCgpa"
+                value={form.minCgpa}
+                onChange={handleChange}
+                inputProps={{ min: 0, max: 10, step: 0.01 }}
+                sx={dialogInputStyle}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="Minimum Percentage"
+                name="minPercentage"
+                value={form.minPercentage}
+                inputProps={{ min: 0, max: 100 }}
+                sx={dialogInputStyle}
+                disabled
+                helperText="Auto: (CGPA − 0.75) × 10"
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="Maximum Backlogs"
+                name="maxBacklogs"
+                value={form.maxBacklogs}
+                onChange={handleChange}
+                inputProps={{ min: 0 }}
+                sx={dialogInputStyle}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }} >
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="Passing Year"
+                name="passingYear"
+                value={form.passingYear}
+                onChange={handleChange}
+                placeholder="2027"
+                sx={dialogInputStyle}
+              />
+            </Grid>
+
+            {/* APPLICATION SETTINGS */}
+            <Grid size={{ xs: 12 }} alignItems="center" sx={{ mt: 2 }}>
+              <Stack direction="row" spacing={5} alignItems="center">
+                <Typography fontWeight={700} color="#1E40AF">
+                  Application Settings
+                </Typography>
+              </Stack>
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }}>
+              Application Deadline
+              <TextField
+                fullWidth
+                size="small"
+                type="date"
+                // label="Application Deadline"
+                name="deadline"
+                value={form.deadline}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+                required
+                sx={dialogInputStyle}
+              />
+
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6 }} alignItems="center" sx={{ mt: 2 }}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label="Job Status"
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                sx={dialogInputStyle}
+              >
+                <MenuItem value="Open">Open</MenuItem>
+                <MenuItem value="Closed">Closed</MenuItem>
+              </TextField>
+            </Grid>
+
+          </Grid>
+        </DialogContent>
+
+        {/* FOOTER */}
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: "1px solid #E5EAF5",
+            backgroundColor: "#fff",
+            gap: 1,
+          }}
         >
-          <MenuItem value="Open">Open</MenuItem>
-          <MenuItem value="Closed">Closed</MenuItem>
-        </TextField>
-      </Grid>
+          <Button
+            variant="outlined"
+            color="inherit"
+            onClick={handleCloseForm}
+            disabled={saving}
+            sx={{
+              borderRadius: 2,
+              textTransform: "none",
+              px: 3,
+            }}
+          >
+            Cancel
+          </Button>
 
-    </Grid>
-  </DialogContent>
+          <Button
+            variant="contained"
+            onClick={handleSubmit}
+            disabled={
+              saving ||
+              !form.company ||
+              !form.title.trim() ||
+              !form.deadline
+            }
+            sx={{
+              // background: "linear-gradient(135deg, #1565C0, #3949AB)",
+              borderRadius: 2,
+              textTransform: "none",
+              px: 3,
+              fontWeight: 600,
+              boxShadow: "none",
+              "&:hover": {
+                background: "#283593",
+                boxShadow: "none",
+                // color: "#fff",
 
-  {/* FOOTER */}
-  <DialogActions
-    sx={{
-      px: 3,
-      py: 2,
-      borderTop: "1px solid #E5EAF5",
-      backgroundColor: "#fff",
-      gap: 1,
-    }}
-  >
-    <Button
-      variant="outlined"
-      color="inherit"
-      onClick={handleCloseForm}
-      disabled={saving}
-      sx={{
-        borderRadius: 2,
-        textTransform: "none",
-        px: 3,
-      }}
-    >
-      Cancel
-    </Button>
-
-    <Button
-      variant="contained"
-      onClick={handleSubmit}
-      disabled={
-        saving ||
-        !form.company ||
-        !form.title.trim() ||
-        !form.deadline
-      }
-      sx={{
-        // background: "linear-gradient(135deg, #1565C0, #3949AB)",
-        borderRadius: 2,
-        textTransform: "none",
-        px: 3,
-        fontWeight: 600,
-        boxShadow: "none",
-        "&:hover": {
-          background: "#283593",
-          boxShadow: "none",
-                  // color: "#fff",
-
-        },
-      }}
-    >
-      {saving
-        ? "Saving..."
-        : editId
-          ? "Update Job"
-          : "Create Job"}
-    </Button>
-  </DialogActions>
-</Dialog>
+              },
+            }}
+          >
+            {saving
+              ? "Saving..."
+              : editId
+                ? "Update Job"
+                : "Create Job"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
 
 
