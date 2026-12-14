@@ -2,18 +2,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import API from "../../api/api.js";
+import useAutoRefresh from "../../hooks/useAutoRefresh.js";
 import {
   Alert,
-  Avatar,
   Box,
   Button,
-  Card,
   Chip,
   CircularProgress,
   FormControl,
   Grid,
   LinearProgress,
   MenuItem,
+  Paper,
   Select,
   Snackbar,
   Stack,
@@ -22,13 +22,11 @@ import {
 import {
   ArrowDownward,
   ArrowUpward,
-  BarChart as BarChartIcon,
   Business,
   CheckCircle,
   Email,
   Groups,
   Percent,
-  Refresh,
 } from "@mui/icons-material";
 
 import LoadingScreen from "../../components/common/LoadingScreen";
@@ -57,10 +55,12 @@ const Reports = () => {
     message: "",
   });
 
-  const fetchReports = useCallback(async () => {
+  const fetchReports = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
       const params = year === "all" ? {} : { year };
       const response = await API.get("/dashboard/reports", { params });
@@ -72,44 +72,26 @@ const Reports = () => {
 
       setReport(data);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Failed to load report data"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [year]);
-
-  useEffect(() => {
-    let active = true;
-    const params = year === "all" ? {} : { year };
-    API.get("/dashboard/reports", { params })
-      .then((response) => {
-        if (!active) return;
-        const data = response.data;
-        if (!data.success) {
-          throw new Error(data.message || "Unable to load reports");
-        }
-        setReport(data);
-        setError("");
-      })
-      .catch((err) => {
-        if (!active) return;
+      if (!silent) {
         setError(
           err.response?.data?.message ||
             err.message ||
             "Failed to load report data"
         );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
   }, [year]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchReports(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchReports]);
+
+  useAutoRefresh(fetchReports, { intervalMs: 20000 });
 
   /* ------------------------------ derived data ------------------------------ */
 
@@ -121,6 +103,10 @@ const Reports = () => {
   const packageStats = report?.packageStats || {};
 
   const allYearsSummary = useMemo(() => {
+    if (Array.isArray(report?.batchReport) && report.batchReport.length) {
+      return [...report.batchReport].sort((a, b) => Number(b.year) - Number(a.year));
+    }
+
     const byYear = new Map();
     departments.forEach((d) => {
       const y = Number(d.year);
@@ -131,6 +117,11 @@ const Reports = () => {
         placedStudents: 0,
         notPlaced: 0,
         departmentsCount: 0,
+        applications: 0,
+        selectedOffers: 0,
+        highestPackage: 0,
+        avgPackage: 0,
+        companiesHiredCount: 0,
       };
       const totalStudents = toNum(d.totalStudents);
       const placedStudents = toNum(d.placedStudents);
@@ -153,7 +144,7 @@ const Reports = () => {
           : 0,
       }))
       .sort((a, b) => b.year - a.year);
-  }, [departments]);
+  }, [report, departments]);
 
   const allYearsChart = useMemo(
     () => [...allYearsSummary].sort((a, b) => a.year - b.year),
@@ -290,6 +281,12 @@ const Reports = () => {
 
   const trackingRows = useMemo(
     () => [
+      ...(tracking.existingCompanies || []).map((c) => ({
+        company: c.companyName,
+        previous: c.previousYear ?? previousYear,
+        current: c.currentYear ?? currentYear,
+        status: "Existing",
+      })),
       ...(tracking.missingCompanies || []).map((c) => ({
         company: c.companyName,
         previous: c.previousYear ?? previousYear,
@@ -384,73 +381,50 @@ const Reports = () => {
   /* --------------------------------- render --------------------------------- */
 
     return (
-    <Box sx={{ p: { xs: 2, md: 4 }, bgcolor: "#f4f6fb", minHeight: "100vh" }}>
-      <Box sx={{ maxWidth: 1440, mx: "auto" }}>
+    <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#F8FAFC", minHeight: "100vh", width: "100%", minWidth: 0 }}>
+      <Box sx={{ maxWidth: 1280, mx: "auto", width: "100%" }}>
         {/* ================= HEADER ================= */}
-        <Card
+        <Paper
           elevation={0}
           sx={{
             mb: 3,
-            p: { xs: 2.5, md: 3.5 },
-            borderRadius: 4,
-            position: "relative",
-            overflow: "hidden",
-            color: "#fff",
-            background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%)",
-            boxShadow: "0 16px 40px rgba(30,58,138,0.22)",
+            p: { xs: 2, md: 2.5 },
+            borderRadius: 3,
+            border: "1px solid #E2E8F0",
+            bgcolor: "#FFFFFF",
           }}
         >
-          {/* decorative circles */}
-          <Box sx={{ position: "absolute", width: 260, height: 260, borderRadius: "50%", bgcolor: "rgba(255,255,255,0.06)", top: -120, right: -60 }} />
-          <Box sx={{ position: "absolute", width: 160, height: 160, borderRadius: "50%", bgcolor: "rgba(255,255,255,0.05)", bottom: -80, right: 220 }} />
-
           <Stack
             direction={{ xs: "column", md: "row" }}
-            spacing={2.5}
+            spacing={2}
             sx={{
-              position: "relative",
               justifyContent: "space-between",
               alignItems: { xs: "flex-start", md: "center" },
             }}
           >
-            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-              <Avatar
-                variant="rounded"
-                sx={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 3,
-                  bgcolor: "rgba(255,255,255,0.14)",
-                  color: "#fff",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                }}
-              >
-                <BarChartIcon sx={{ fontSize: 30 }} />
-              </Avatar>
-              <Box>
-                <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                  <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, md: 30 }, lineHeight: 1.2 }}>
-                    Placement Reports
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={scopeLabel}
-                    sx={{
-                      bgcolor: "rgba(255,255,255,0.16)",
-                      color: "#fff",
-                      fontWeight: 700,
-                      border: "1px solid rgba(255,255,255,0.25)",
-                    }}
-                  />
-                </Stack>
-                <Typography sx={{ color: "rgba(255,255,255,0.75)", fontSize: 14, mt: 0.5 }}>
-                  Year-wise placement performance, company hiring and student outcomes
+            <Box>
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                <Typography sx={{ fontWeight: 700, fontSize: { xs: 20, md: 22 }, color: "#0F172A" }}>
+                  Placement Reports
                 </Typography>
-              </Box>
-            </Stack>
+                <Chip
+                  size="small"
+                  label={scopeLabel}
+                  sx={{
+                    bgcolor: "#EFF6FF",
+                    color: "#1E40AF",
+                    fontWeight: 600,
+                    fontSize: 12,
+                  }}
+                />
+              </Stack>
+              <Typography sx={{ color: "#64748B", fontSize: 13.5, mt: 0.4 }}>
+                Year-wise placement performance, company hiring, and student outcomes
+              </Typography>
+            </Box>
 
             <Stack direction="row" spacing={1.2} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
-              <FormControl size="small" sx={{ minWidth: 140 }}>
+              <FormControl size="small" sx={{ minWidth: 130 }}>
                 <Select
                   value={year}
                   onChange={(e) => {
@@ -458,58 +432,40 @@ const Reports = () => {
                     setLoading(true);
                     setYear(val === "all" ? "all" : Number(val));
                   }}
-                  sx={{ bgcolor: "#fff", borderRadius: 2, fontWeight: 700, color: "#0f172a" }}
+                  sx={{ bgcolor: "#F8FAFC", borderRadius: 2, fontWeight: 600, color: "#0F172A" }}
                 >
-                  <MenuItem value="all">All Years</MenuItem>
+                  <MenuItem value="all">All Batches</MenuItem>
                   {yearOptions.map((y) => (
                     <MenuItem key={y} value={y}>
-                      {y}
+                      Batch {y}
                     </MenuItem>
                   ))}
                 </Select>
               </FormControl>
 
               <Button
-                variant="outlined"
-                startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Refresh />}
-                onClick={fetchReports}
-                disabled={loading}
-                sx={{
-                  borderRadius: 2,
-                  textTransform: "none",
-                  fontWeight: 700,
-                  color: "#fff",
-                  borderColor: "rgba(255,255,255,0.35)",
-                  bgcolor: "rgba(255,255,255,0.08)",
-                  "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.16)" },
-                  "&.Mui-disabled": { color: "rgba(255,255,255,0.6)" },
-                }}
-              >
-                Refresh
-              </Button>
-
-              <Button
                 variant="contained"
-                startIcon={sending ? <CircularProgress size={16} color="inherit" /> : <Email />}
+                size="small"
+                startIcon={sending ? <CircularProgress size={15} color="inherit" /> : <Email fontSize="small" />}
                 onClick={handleSendAlert}
                 disabled={sending || !missingCompanies.length}
                 sx={{
-                  bgcolor: "#fff",
-                  color: "#1e3a8a",
+                  bgcolor: "#1E40AF",
+                  color: "#FFFFFF",
                   borderRadius: 2,
                   textTransform: "none",
-                  fontWeight: 700,
-                  px: 2.2,
+                  fontWeight: 600,
+                  px: 2,
+                  py: 0.9,
                   boxShadow: "none",
-                  "&:hover": { bgcolor: "#eff6ff", boxShadow: "none" },
-                  "&.Mui-disabled": { bgcolor: "rgba(255,255,255,0.3)", color: "rgba(255,255,255,0.7)" },
+                  "&:hover": { bgcolor: "#1D4ED8", boxShadow: "none" },
                 }}
               >
                 {sending ? "Sending..." : "Send Company Alert"}
               </Button>
             </Stack>
           </Stack>
-        </Card>
+        </Paper>
 
         {/* ================= LOADING / ERROR ================= */}
         {loading && <LinearProgress sx={{ mb: 2, borderRadius: 2, height: 4 }} />}

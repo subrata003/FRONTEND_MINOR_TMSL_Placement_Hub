@@ -39,7 +39,7 @@ export default function YearWiseReportSection({
     <Grid container spacing={2.5} mb={3}>
       <Grid size={{ xs: 12, lg: 6 }}>
         <PanelCard
-          title="Year-wise Placement Report (Every Year)"
+          title="Batch-wise Placement Tracking (Every Batch)"
           subtitle="Click any batch year row to filter the dashboard"
           icon={<BarChartIcon />}
           action={
@@ -50,7 +50,7 @@ export default function YearWiseReportSection({
                 onClick={() => onSelectYear("all")}
                 sx={{ textTransform: "none", fontWeight: 700 }}
               >
-                View All Years
+                View All Batches
               </Button>
             )
           }
@@ -59,7 +59,7 @@ export default function YearWiseReportSection({
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={headCellSx}>Batch Year</TableCell>
+                  <TableCell sx={headCellSx}>Batch</TableCell>
                   <TableCell sx={headCellSx} align="center">
                     Depts
                   </TableCell>
@@ -71,6 +71,15 @@ export default function YearWiseReportSection({
                   </TableCell>
                   <TableCell sx={headCellSx} align="center">
                     Not Placed
+                  </TableCell>
+                  <TableCell sx={headCellSx} align="center">
+                    Apps
+                  </TableCell>
+                  <TableCell sx={headCellSx} align="center">
+                    Offers
+                  </TableCell>
+                  <TableCell sx={headCellSx} align="center">
+                    Best Pkg
                   </TableCell>
                   <TableCell sx={headCellSx} align="center">
                     Placement Rate
@@ -109,7 +118,7 @@ export default function YearWiseReportSection({
                           )}
                         </TableCell>
                         <TableCell align="center">
-                          {row.departmentsCount}
+                          {row.departmentsCount ?? 0}
                         </TableCell>
                         <TableCell align="center" sx={{ fontWeight: 600 }}>
                           {row.totalStudents}
@@ -125,6 +134,15 @@ export default function YearWiseReportSection({
                           sx={{ color: "#c2410c", fontWeight: 600 }}
                         >
                           {row.notPlaced}
+                        </TableCell>
+                        <TableCell align="center">
+                          {row.applications ?? 0}
+                        </TableCell>
+                        <TableCell align="center">
+                          {row.selectedOffers ?? 0}
+                        </TableCell>
+                        <TableCell align="center" sx={{ whiteSpace: "nowrap" }}>
+                          {row.highestPackage ? `${row.highestPackage} LPA` : "—"}
                         </TableCell>
                         <TableCell align="center" sx={{ minWidth: 145 }}>
                           <Stack
@@ -169,8 +187,8 @@ export default function YearWiseReportSection({
                   })
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6}>
-                      <EmptyState message="No year-wise placement data available" />
+                    <TableCell colSpan={9}>
+                      <EmptyState message="No batch placement data available" />
                     </TableCell>
                   </TableRow>
                 )}
@@ -187,9 +205,9 @@ export default function YearWiseReportSection({
           icon={<TrendingUp />}
           iconColor="#16a34a"
         >
-          <Box sx={{ px: 2, pt: 1.5, pb: 2 }} height={300}>
+          <Box sx={{ px: 2, pt: 1.5, pb: 2, width: "100%", height: 300 }}>
             {allYearsChart.length ? (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={275}>
                 <BarChart
                   data={allYearsChart}
                   margin={{ top: 20, right: 15, left: 0, bottom: 5 }}

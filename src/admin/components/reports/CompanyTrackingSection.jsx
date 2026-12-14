@@ -22,7 +22,7 @@ import {
   Star,
   Warning,
 } from "@mui/icons-material";
-import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { Cell, Pie, PieChart } from "recharts";
 import PanelCard from "../../../components/common/PanelCard";
 import EmptyState from "../../../components/common/EmptyState";
 import PillChip from "./PillChip";
@@ -72,25 +72,25 @@ export default function CompanyTrackingSection({
               justifyContent="space-around"
               sx={{ px: 2, py: 2 }}
             >
-              <Box position="relative" width={170} height={170}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={52}
-                      outerRadius={80}
-                      startAngle={90}
-                      endAngle={-270}
-                      stroke="none"
-                    >
-                      {pieData.map((e) => (
-                        <Cell key={e.name} fill={e.color} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
+              <Box sx={{ position: "relative", width: 170, height: 170, flexShrink: 0 }}>
+                <PieChart width={170} height={170}>
+                  <Pie
+                    data={pieData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={80}
+                    startAngle={90}
+                    endAngle={-270}
+                    stroke="none"
+                  >
+                    {pieData.map((e) => (
+                      <Cell key={e.name} fill={e.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
                 <Box
                   sx={{
                     position: "absolute",
@@ -172,6 +172,13 @@ export default function CompanyTrackingSection({
                         {r.status === "Returned" && (
                           <PillChip
                             label="Returned"
+                            color="success"
+                            icon={<CheckCircle />}
+                          />
+                        )}
+                        {r.status === "Existing" && (
+                          <PillChip
+                            label="Existing"
                             color="success"
                             icon={<CheckCircle />}
                           />

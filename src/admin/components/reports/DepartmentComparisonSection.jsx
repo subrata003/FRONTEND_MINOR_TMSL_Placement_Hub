@@ -141,9 +141,9 @@ export default function DepartmentComparisonSection({
           title="Placement Trend by Department"
           icon={<BarChartIcon />}
         >
-          <Box sx={{ px: 1.5, pb: 2 }} height={340}>
+          <Box sx={{ px: 1.5, pb: 2, width: "100%", height: 340 }}>
             {trendChart.length ? (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={315}>
                 <BarChart
                   data={trendChart}
                   margin={{ top: 25, right: 15, left: 0, bottom: 10 }}

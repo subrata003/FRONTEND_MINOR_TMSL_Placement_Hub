@@ -1,6 +1,6 @@
 import { Box, Grid, Stack, Typography } from "@mui/material";
 import { DonutLarge, Work } from "@mui/icons-material";
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import PanelCard from "../../../components/common/PanelCard";
 import EmptyState from "../../../components/common/EmptyState";
 import { BORDER, formatPackage } from "./reportHelpers";
@@ -32,9 +32,7 @@ export default function PackageAndStatusSection({ packageStats, statusChart }) {
               },
             ].map((item, i) => (
               <Grid
-                item
-                xs={12}
-                sm={4}
+                size={{ xs: 12, sm: 4 }}
                 key={item.label}
                 sx={{
                   textAlign: "center",
@@ -69,24 +67,24 @@ export default function PackageAndStatusSection({ packageStats, statusChart }) {
               sx={{ px: 2, py: 2 }}
               spacing={2}
             >
-              <Box width={150} height={150}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={statusChart}
-                      dataKey="value"
-                      nameKey="name"
-                      outerRadius={70}
-                      stroke="#fff"
-                      strokeWidth={2}
-                    >
-                      {statusChart.map((e) => (
-                        <Cell key={e.name} fill={e.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+              <Box sx={{ width: 150, height: 150, flexShrink: 0 }}>
+                <PieChart width={150} height={150}>
+                  <Pie
+                    data={statusChart}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={70}
+                    stroke="#fff"
+                    strokeWidth={2}
+                  >
+                    {statusChart.map((e) => (
+                      <Cell key={e.name} fill={e.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
               </Box>
 
               <Stack spacing={1.2}>
